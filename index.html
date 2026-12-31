@@ -2924,7 +2924,7 @@
       if (hintEl) {
         hintEl.textContent = isLinked
           ? `يتم الآن تشغيل الملف المحلي المربوط من جهازك مباشرة.`
-          : `يستخدم المشغل المسار الحقيقي (` + defaultPath + `). إذا لم تجد المجلد بجانب الصفحة، اضغط على زر «ربط ملف صوتي محلي من جهازك».`;
+          : `يستخدم المشغل المسار المحدد للتسجيل الصوتي (` + defaultPath + `).`;
       }
 
       // Summary + Key Points + Formulas
@@ -3126,7 +3126,7 @@
       if (matchedCount > 0) {
         showToast(`تمت مطابقة وربط ` + matchedCount + ` ملف صوتي تلقائياً بنجاح!`, false);
       } else {
-        showToast(`لم تتطابق الأسماء تلقائياً؛ افتح السكشن المطلوب واضغط «ربط ملف صوتي محلي».`, true);
+        showToast(`لم تتطابق أسماء الملفات مع التسجيلات المسجلة في المنصة.`, true);
       }
     }
 
@@ -3159,7 +3159,7 @@
       var hintId = target === `sec` ? `sec-audio-hint` : `lec-audio-hint`;
       var hint = document.getElementById(hintId);
       if (hint) {
-        hint.textContent = `تنبيه: لم يتم العثور على ملف الصوت في المسار الافتراضي (audio/). اضغط زر الربط المحلي لاختيار الملف من جهازك وتشغيله فوراً.`;
+        hint.textContent = `تنبيه: لم يتم العثور على ملف الصوت في المسار الافتراضي (audio/).`;
       }
     }
 
