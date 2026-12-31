@@ -2638,6 +2638,10 @@
         if (seed.error) throw seed.error;
       }
       await refreshOwnerMediaUrls();
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      renderCurrentLectureDetail();
+      renderExamsGrid();
     }
 
     async function loadInitialState() {
@@ -3108,16 +3112,13 @@
       showToast(matchedCount ? (ownerAuthVerified ? `تم رفع وربط ` : `تم ربط محلياً `) + matchedCount + ` ملف صوتي.` : `لم تتطابق أسماء الملفات مع أسماء الصوتيات المسجلة.`, matchedCount ? false : true);
     }
 
-    function unlinkCurrentSectionAudio() {
+    async function unlinkCurrentSectionAudio() {
       var id = appState.currentSectionId;
-      if (localAudioUrls[id]) {
-        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
-        delete localAudioUrls[id];
-        delete localAudioNames[id];
-      }
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      showToast(`تمت استعادة المسار الافتراضي لمجلد audio/.`, false);
+      if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; }
+      if (cloudMediaUrls[id]) { delete cloudMediaUrls[id]; if (appState.mediaFiles) delete appState.mediaFiles[id]; await persistState(); }
+      delete localAudioNames[id];
+      renderSectionsList(); renderCurrentSectionDetail();
+      showToast(`تم فك ربط الصوت واستعادة المسار الافتراضي. لم يتم حذف الملف المخزن.`, false);
     }
 
     function setAudioRate(target, rate, btn) {
