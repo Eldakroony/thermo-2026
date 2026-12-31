@@ -1,0 +1,3664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="showroom">
+  <title>منصة الديناميكا الحرارية (ثيرمودايناميك)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --secondary-container: #fff2ea;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --error-container: #fdebec;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #1d7a34;
+      --positive-container: #eaf6ed;
+      --warning: #a35a00;
+      --warning-container: #fff5e6;
+      --focus: #006bd6;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Fonts (Arabic-first + Showroom) */
+      --font-headline: 'Noto Sans Arabic', 'Inter Tight', sans-serif;
+      --font-body: 'Noto Sans Arabic', 'Inter', sans-serif;
+      --font-label: 'Noto Sans Arabic', 'Inter', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Noto Sans Arabic', monospace;
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Style effects */
+      --headline-tracking: -0.015em;
+      --figure-tracking: -0.02em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --floating-shadow: 0 12px 36px rgb(0 0 0 / 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Top Dhikr / Quran / Hadith Ticker Bar */
+    .dhikr-bar {
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-lg);
+    }
+
+    .dhikr-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .dhikr-content {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .dhikr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dhikr-badge.salawat {
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }
+
+    .dhikr-text {
+      margin: 0;
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .dhikr-text.is-fading {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .dhikr-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      min-width: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .icon-pill-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Main Container */
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .page-shell * { min-width: 0; }
+
+    /* Hero Header Stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-lg) var(--space-md);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-size: var(--label-size);
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .headline-stack h1 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.18;
+      color: var(--on-surface);
+    }
+
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: var(--space-sm) auto 0;
+      font-size: var(--subhead-size);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-lg) var(--space-md);
+    }
+
+    .tile.figure .label {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .tile.figure .value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tile.figure .caption {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    /* Navigation & Utility Row */
+    .nav-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .segmented-nav {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-lg);
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .nav-tab:hover {
+      color: var(--on-surface);
+    }
+
+    .nav-tab.is-active {
+      background: var(--background);
+      color: var(--primary);
+      box-shadow: var(--tile-shadow-hover);
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn-primary,
+    .btn-secondary,
+    .btn-soft,
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 0;
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+
+    .btn-soft {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-soft:hover {
+      background: var(--surface-container-high);
+    }
+
+    .btn-danger {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .btn-danger:hover {
+      background: var(--surface-container-high);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    /* Toast Notice */
+    .toast-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .toast-banner.is-visible {
+      display: flex;
+    }
+
+    .toast-banner.is-warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Hidden Secret Owner Panel */
+    .owner-panel {
+      display: none;
+      background: var(--secondary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      gap: var(--space-md);
+    }
+
+    .owner-panel.is-open {
+      display: grid;
+    }
+
+    .owner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .owner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* View Panels */
+    .view-section {
+      display: none;
+      gap: var(--space-lg);
+    }
+
+    .view-section.is-active {
+      display: grid;
+    }
+
+    /* Sections Workspace (Master-Detail) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .sidebar-panel {
+      display: grid;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-input {
+      padding-left: var(--space-xl);
+    }
+
+    .textarea-input {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .text-input:focus,
+    .select-input:focus,
+    .textarea-input:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      min-height: 34px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .section-list {
+      display: grid;
+      gap: var(--space-sm);
+      max-height: 680px;
+      overflow-y: auto;
+      padding-inline-end: var(--space-xs);
+    }
+
+    .section-item-btn {
+      width: 100%;
+      text-align: right;
+      background: var(--background);
+      border: 0;
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .section-item-btn:hover {
+      box-shadow: var(--tile-shadow-hover);
+    }
+
+    .section-item-btn.is-selected {
+      background: var(--primary-container);
+    }
+
+    .section-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .section-num-tag {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .status-pill.done {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+
+    .status-pill.linked {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .section-item-title {
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      line-height: 1.4;
+    }
+
+    .section-item-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Detail Workspace */
+    .detail-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .detail-title-wrap h2 {
+      margin: var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .sub-tab-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .sub-tab-btn.is-active {
+      background: var(--background);
+      color: var(--primary);
+    }
+
+    .sub-pane {
+      display: none;
+      gap: var(--space-lg);
+    }
+
+    .sub-pane.is-active {
+      display: grid;
+    }
+
+    /* Audio Card inside White Inner Surface */
+    .inner-card {
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .audio-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .mono-path {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-md);
+      direction: ltr;
+      unicode-bidi: isolate;
+      word-break: break-all;
+    }
+
+    audio {
+      width: 100%;
+      height: 44px;
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .speed-pills {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .speed-btn {
+      min-height: 34px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .audio-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+    }
+
+    /* Key Points & Formulas */
+    .points-list {
+      margin: 0;
+      padding-inline-start: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .formula-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .formula-math {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+      direction: ltr;
+      text-align: left;
+      font-size: var(--body-size);
+    }
+
+    /* Transcript Box */
+    .transcript-box {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+      max-height: 460px;
+      overflow-y: auto;
+      display: grid;
+      gap: var(--space-md);
+      line-height: 1.85;
+    }
+
+    .transcript-para {
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .transcript-para mark {
+      background: var(--warning-container);
+      color: var(--on-surface);
+      padding: 0 var(--space-xs);
+      border-radius: var(--space-xs);
+    }
+
+    /* Files Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .file-card {
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .file-card:hover {
+      box-shadow: var(--tile-shadow-hover);
+    }
+
+    .file-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .file-type-chip {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+      margin-top: var(--space-xs);
+    }
+
+    /* Embedded Local PDF Previewer */
+    .pdf-preview-box {
+      display: none;
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      gap: var(--space-md);
+    }
+
+    .pdf-preview-box.is-open {
+      display: grid;
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-md);
+      background: var(--surface-container-low);
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: right;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    th {
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: var(--label-size);
+      white-space: nowrap;
+    }
+
+    td.num, th.num {
+      font-family: var(--font-mono);
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Interpolation & Saturation Chart */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .chart-container {
+      min-height: 320px;
+      position: relative;
+      width: 100%;
+    }
+
+    /* Quiz Module */
+    .quiz-shell {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-question-card {
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: right;
+      min-height: 48px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-md);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-opt-btn:hover {
+      background: var(--surface-container-low);
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .quiz-feedback {
+      display: none;
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      background: var(--surface-container-low);
+    }
+
+    .quiz-feedback.is-visible {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .year-trigger {
+      cursor: default;
+      user-select: none;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .sr-only-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .section-list {
+        max-height: 360px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-sm);
+      }
+      .detail-panel {
+        padding: var(--space-md);
+      }
+      .nav-bar-wrap {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .segmented-nav {
+        width: 100%;
+      }
+      .nav-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Rotating Bar: Quranic Verses, Short Hadiths, and "صلِّ على النبي ﷺ" -->
+  <div class="dhikr-bar" role="region" aria-label="شريط الآيات والأحاديث والتذكير">
+    <div class="dhikr-inner">
+      <div class="dhikr-content">
+        <span id="dhikr-badge" class="dhikr-badge">آية قرآنية</span>
+        <p id="dhikr-text" class="dhikr-text">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾ — سورة طه: ١١٤</p>
+      </div>
+      <div class="dhikr-controls">
+        <button type="button" class="icon-pill-btn" onclick="prevDhikr()" title="السابق" aria-label="الذكر السابق">
+          <i data-lucide="chevron-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="dhikr-pause-btn" class="icon-pill-btn" onclick="toggleDhikrAuto()" title="إيقاف/تشغيل التبديل التلقائي">
+          <span id="dhikr-pause-label">إيقاف مؤقت</span>
+        </button>
+        <button type="button" class="icon-pill-btn" onclick="nextDhikr()" title="التالي" aria-label="الذكر التالي">
+          <i data-lucide="chevron-left" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs for local audio/PDF linking -->
+  <input type="file" id="batch-audio-input" class="sr-only-input" accept="audio/*" multiple onchange="handleBatchAudioSelect(this)">
+  <input type="file" id="single-audio-input" class="sr-only-input" accept="audio/*" onchange="handleSingleAudioSelect(this)">
+  <input type="file" id="lecture-audio-input" class="sr-only-input" accept="audio/*" onchange="handleLectureAudioSelect(this)">
+  <input type="file" id="local-pdf-input" class="sr-only-input" accept="application/pdf,.pdf" onchange="handleLocalPdfSelect(this)">
+
+  <main class="page-shell">
+    <!-- Main Page Header -->
+    <header class="headline-stack">
+      <span class="eyebrow">منهج الهندسة — الديناميكا الحرارية التطبيقية</span>
+      <h1>منصة الديناميكا الحرارية (ثيرمودايناميك)</h1>
+      <p class="lede">
+        بيئة مذاكرة تفاعلية تجمع تسجيلات السكاشن والمحاضرات، التفريغات النصية الكاملة، مراجع الكتب والامتحانات السابقة، وجداول الخواص الحرارية.
+      </p>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="إحصائيات المنهج والتقدم">
+      <div class="tile figure">
+        <div class="label">إنجاز السكاشن</div>
+        <div id="kpi-sections" class="value">0 / 14</div>
+        <div class="caption">سكشن صوتي وتفريغ كامل</div>
+      </div>
+      <div class="tile figure">
+        <div class="label">ملفات الصوت المربوطة محلياً</div>
+        <div id="kpi-linked-audio" class="value">0</div>
+        <div class="caption">مسارات حقيقية في audio/</div>
+      </div>
+      <div class="tile figure">
+        <div class="label">المحاضرات والمراجع</div>
+        <div id="kpi-resources" class="value">6 + 19</div>
+        <div class="caption">محاضرات وملفات pdfs/</div>
+      </div>
+      <div class="tile figure">
+        <div class="label">نتيجة اختبر نفسك</div>
+        <div id="kpi-quiz" class="value">0 / 12</div>
+        <div class="caption">أسئلة محلولة بالخطوات</div>
+      </div>
+    </section>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite">
+      <span id="toast-message"></span>
+      <button type="button" class="btn-secondary btn-sm" onclick="hideToast()">إغلاق</button>
+    </div>
+
+    <!-- Secret Hidden Owner Mode Panel (Unlocked via 5 clicks on 2026 or Ctrl+Shift+M) -->
+    <section id="owner-panel" class="owner-panel" aria-label="وضع المالك السري">
+      <div class="owner-header">
+        <div>
+          <span class="eyebrow">لوحة الإدارة الخاصة — وضع المالك</span>
+          <h2 style="margin:0;">تعديل المحتوى ومسارات الملفات والتصدير المتقدم</h2>
+        </div>
+        <div class="utility-actions">
+          <button type="button" class="btn-primary btn-sm" onclick="exportOwnerConfig()">تصدير إعدادات المنصة (.txt)</button>
+          <button type="button" class="btn-danger btn-sm" onclick="resetOwnerOverrides(this)">استعادة الإعدادات الأصلية</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="closeOwnerMode()">إغلاق وضع المالك</button>
+        </div>
+      </div>
+
+      <div class="owner-grid">
+        <div class="inner-card">
+          <h3 style="margin:0;">تعديل السكشن المحدد حالياً</h3>
+          <div class="field-group">
+            <label class="field-label" for="owner-section-select">اختر السكشن</label>
+            <select id="owner-section-select" class="select-input" onchange="loadOwnerSectionFields()"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owner-section-title">عنوان السكشن</label>
+            <input type="text" id="owner-section-title" class="text-input">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owner-section-audio">مسار ملف الصوت (مجلد audio/)</label>
+            <input type="text" id="owner-section-audio" class="text-input" dir="ltr">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owner-section-summary">ملخص السكشن</label>
+            <textarea id="owner-section-summary" class="textarea-input"></textarea>
+          </div>
+          <button type="button" class="btn-primary btn-sm" onclick="saveOwnerSectionEdit()">حفظ تعديلات السكشن</button>
+        </div>
+
+        <div class="inner-card">
+          <h3 style="margin:0;">إضافة ذكر أو تنبيه للشريط العلوي</h3>
+          <div class="field-group">
+            <label class="field-label" for="owner-dhikr-type">التصنيف</label>
+            <select id="owner-dhikr-type" class="select-input">
+              <option value="آية قرآنية">آية قرآنية</option>
+              <option value="حديث شريف">حديث شريف</option>
+              <option value="تذكير">تذكير</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owner-dhikr-text">النص</label>
+            <textarea id="owner-dhikr-text" class="textarea-input"></textarea>
+          </div>
+          <button type="button" class="btn-soft btn-sm" onclick="addOwnerDhikr()">إضافة للشريط العلوي</button>
+          <p class="audio-hint" style="margin:0;">
+            جميع التعديلات تُحفظ تلقائياً في حالة الجلسة وتنعكس فوراً في الواجهة دون ظهور أي أزرار إدارية للمستخدم العادي.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Navigation Bar + Batch Link / Export Controls -->
+    <nav class="nav-bar-wrap" aria-label="التنقل الرئيسي">
+      <div class="segmented-nav" role="tablist">
+        <button type="button" id="tab-btn-sections" class="nav-tab is-active" onclick="switchMainView('sections')">
+          <i data-lucide="headphones" aria-hidden="true"></i>
+          <span>السكاشن</span>
+        </button>
+        <button type="button" id="tab-btn-lectures" class="nav-tab" onclick="switchMainView('lectures')">
+          <i data-lucide="book-open" aria-hidden="true"></i>
+          <span>المحاضرات</span>
+        </button>
+        <button type="button" id="tab-btn-exams" class="nav-tab" onclick="switchMainView('exams')">
+          <i data-lucide="file-text" aria-hidden="true"></i>
+          <span>الامتحانات السابقة والجداول</span>
+        </button>
+        <button type="button" id="tab-btn-quiz" class="nav-tab" onclick="switchMainView('quiz')">
+          <i data-lucide="check-circle-2" aria-hidden="true"></i>
+          <span>اختبر نفسك</span>
+        </button>
+      </div>
+
+      <div class="utility-actions">
+        <button type="button" class="btn-soft btn-sm" onclick="triggerBatchAudioPicker()">
+          <i data-lucide="folder-up" aria-hidden="true"></i>
+          <span>ربط ملفات الصوت محلياً (دفعة واحدة)</span>
+        </button>
+        <button type="button" class="btn-secondary btn-sm" onclick="exportStudyProgress()">
+          <i data-lucide="download" aria-hidden="true"></i>
+          <span>تصدير سجل المذاكرة (.txt)</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- VIEW 1: SECTIONS MODULE -->
+    <section id="view-sections" class="view-section is-active" aria-label="قسم السكاشن الرئيسي">
+      <div class="workspace-grid">
+        <!-- Sections Sidebar -->
+        <aside class="sidebar-panel" aria-label="قائمة السكاشن">
+          <div class="field-group">
+            <label class="field-label" for="section-search-input">ابحث في السكاشن أو الموضوعات</label>
+            <input type="search" id="section-search-input" class="text-input" placeholder="مثال: الجداول، البستون، السكند لو، البالون..." oninput="renderSectionsList()">
+          </div>
+
+          <div class="filter-chips" role="group" aria-label="تصفية السكاشن">
+            <button type="button" id="filter-all" class="chip-btn is-active" onclick="setSectionFilter('all')">الكل (14)</button>
+            <button type="button" id="filter-todo" class="chip-btn" onclick="setSectionFilter('todo')">غير مكتمل</button>
+            <button type="button" id="filter-done" class="chip-btn" onclick="setSectionFilter('done')">مكتمل</button>
+            <button type="button" id="filter-linked" class="chip-btn" onclick="setSectionFilter('linked')">صوت مربوط محلياً</button>
+          </div>
+
+          <div id="sections-list" class="section-list"></div>
+        </aside>
+
+        <!-- Active Section Detail + Sub-Menu -->
+        <div class="detail-panel">
+          <div class="detail-header">
+            <div class="detail-title-wrap">
+              <span id="sec-eyebrow" class="eyebrow">السكشن 1</span>
+              <h2 id="sec-title">مقدمة في الديناميكا الحرارية ودرجة الحرارة</h2>
+              <div id="sec-badges" class="filter-chips" style="margin-top: var(--space-xs);"></div>
+            </div>
+            <div class="utility-actions">
+              <button type="button" id="sec-complete-btn" class="btn-secondary btn-sm" onclick="toggleCurrentSectionComplete()">
+                تحديد كمكتمل
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-menu required by user: Audio & Summary | Full Transcript | Real Linked Files -->
+          <div class="sub-tabs" role="tablist" aria-label="القائمة الفرعية للسكشن">
+            <button type="button" id="subtab-audio" class="sub-tab-btn is-active" onclick="switchSectionSubTab('audio')">
+              <i data-lucide="play-circle" aria-hidden="true"></i>
+              <span>مشغل الصوت والملخص</span>
+            </button>
+            <button type="button" id="subtab-transcript" class="sub-tab-btn" onclick="switchSectionSubTab('transcript')">
+              <i data-lucide="align-right" aria-hidden="true"></i>
+              <span>التفريغ النصي الكامل</span>
+            </button>
+            <button type="button" id="subtab-files" class="sub-tab-btn" onclick="switchSectionSubTab('files')">
+              <i data-lucide="paperclip" aria-hidden="true"></i>
+              <span>الملفات والمراجع المرتبطة</span>
+            </button>
+          </div>
+
+          <!-- Sub-pane 1: Audio Player + Summary -->
+          <div id="subpane-audio" class="sub-pane is-active">
+            <div class="inner-card">
+              <div class="audio-meta-row">
+                <div>
+                  <strong>مشغل التسجيل الصوتي للسكشن</strong>
+                  <div id="sec-audio-status" class="status-pill" style="margin-inline-start: var(--space-xs);">مسار المجلد audio/</div>
+                </div>
+                <button type="button" class="btn-soft btn-sm" onclick="triggerSingleAudioPicker()">
+                  <i data-lucide="upload" aria-hidden="true"></i>
+                  <span>ربط ملف صوتي محلي من جهازك</span>
+                </button>
+              </div>
+
+              <div id="sec-audio-path" class="mono-path">audio/سكشن ثيرمو ١.m4a</div>
+
+              <audio id="section-audio-player" controls preload="metadata" onerror="handleAudioLoadError('sec')"></audio>
+
+              <div class="speed-row">
+                <div class="speed-pills" aria-label="سرعة التشغيل">
+                  <button type="button" class="speed-btn" onclick="setAudioRate('sec', 0.75, this)">0.75x</button>
+                  <button type="button" class="speed-btn is-active" onclick="setAudioRate('sec', 1, this)">1.0x</button>
+                  <button type="button" class="speed-btn" onclick="setAudioRate('sec', 1.25, this)">1.25x</button>
+                  <button type="button" class="speed-btn" onclick="setAudioRate('sec', 1.5, this)">1.5x</button>
+                  <button type="button" class="speed-btn" onclick="setAudioRate('sec', 2, this)">2.0x</button>
+                </div>
+                <button type="button" id="sec-unlink-audio-btn" class="btn-secondary btn-sm" onclick="unlinkCurrentSectionAudio()" style="display:none;">
+                  العودة للمسار الافتراضي
+                </button>
+              </div>
+
+              <div id="sec-audio-hint" class="audio-hint">
+                إذا لم يعمل الصوت تلقائياً لعدم وجود مجلد <bdi dir="ltr">audio/</bdi> بجانب الصفحة، اضغط على زر «ربط ملف صوتي محلي من جهازك» واختر الملف مباشرة من حاسوبك أو هاتفك.
+              </div>
+            </div>
+
+            <div class="inner-card">
+              <div class="audio-meta-row">
+                <h3 style="margin:0;">الملخص المركز وأهم القوانين</h3>
+                <div class="utility-actions">
+                  <button type="button" class="btn-secondary btn-sm" onclick="copyCurrentSummary()">نسخ الملخص</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="downloadCurrentSummary()">تنزيل الملخص (.txt)</button>
+                </div>
+              </div>
+              <p id="sec-summary-text" style="margin:0;"></p>
+              <ul id="sec-key-points" class="points-list"></ul>
+              <div id="sec-formulas" class="formula-grid"></div>
+            </div>
+          </div>
+
+          <!-- Sub-pane 2: Full Transcript -->
+          <div id="subpane-transcript" class="sub-pane">
+            <div class="inner-card">
+              <div class="audio-meta-row">
+                <h3 style="margin:0;">التفريغ النصي الكامل للسكشن</h3>
+                <div class="utility-actions">
+                  <button type="button" class="btn-secondary btn-sm" onclick="copyCurrentTranscript()">نسخ التفريغ</button>
+                  <button type="button" class="btn-primary btn-sm" onclick="downloadCurrentTranscript()">تنزيل التفريغ (.txt)</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="transcript-search-input">ابحث داخل نص هذا السكشن</label>
+                <input type="search" id="transcript-search-input" class="text-input" placeholder="اكتب كلمة للبحث داخل التفريغ..." oninput="renderCurrentTranscript()">
+              </div>
+
+              <div id="sec-transcript-box" class="transcript-box"></div>
+            </div>
+          </div>
+
+          <!-- Sub-pane 3: Real Linked Files (PDFs, References, Slides) -->
+          <div id="subpane-files" class="sub-pane">
+            <div class="inner-card">
+              <div class="audio-meta-row">
+                <div>
+                  <h3 style="margin:0;">الملفات الحقيقية المرتبطة بالسكشن (<bdi dir="ltr">pdfs/</bdi>)</h3>
+                  <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant); font-size:var(--label-size);">
+                    ملفات المراجع، الكتب، الجداول، والسلايدات الحقيقية المطابقة لأسماء المجلد <bdi dir="ltr">pdfs/</bdi>، مع إمكانية المعاينة المحلية وتنزيل بطاقات المذاكرة.
+                  </p>
+                </div>
+                <button type="button" class="btn-soft btn-sm" onclick="triggerLocalPdfPicker()">
+                  <i data-lucide="file-up" aria-hidden="true"></i>
+                  <span>معاينة PDF محلي من جهازك</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="sec-files-grid" class="cards-grid"></div>
+
+            <div id="pdf-preview-box" class="pdf-preview-box">
+              <div class="audio-meta-row">
+                <strong id="pdf-preview-title">معاينة ملف PDF</strong>
+                <button type="button" class="btn-secondary btn-sm" onclick="closePdfPreview()">إغلاق المعاينة</button>
+              </div>
+              <iframe id="pdf-preview-frame" class="pdf-frame" title="عارض ملف PDF"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LECTURES MODULE -->
+    <section id="view-lectures" class="view-section" aria-label="قسم المحاضرات">
+      <div class="workspace-grid">
+        <aside class="sidebar-panel" aria-label="قائمة المحاضرات">
+          <div class="field-group">
+            <label class="field-label" for="lecture-search-input">ابحث في المحاضرات</label>
+            <input type="search" id="lecture-search-input" class="text-input" placeholder="مثال: ترشيد الطاقة، الجداول، العزل، التوربينة..." oninput="renderLecturesList()">
+          </div>
+          <div id="lectures-list" class="section-list"></div>
+        </aside>
+
+        <div class="detail-panel">
+          <div class="detail-header">
+            <div class="detail-title-wrap">
+              <span id="lec-eyebrow" class="eyebrow">المحاضرة 1</span>
+              <h2 id="lec-title">مدخل الديناميكا الحرارية وترشيد وتخزين الطاقة</h2>
+            </div>
+            <div class="utility-actions">
+              <button type="button" class="btn-primary btn-sm" onclick="downloadCurrentLecturePackage()">تنزيل ملخص وتفريغ المحاضرة (.txt)</button>
+            </div>
+          </div>
+
+          <div class="inner-card">
+            <div class="audio-meta-row">
+              <div>
+                <strong>تسجيل المحاضرة الصوتي</strong>
+                <div id="lec-audio-status" class="status-pill" style="margin-inline-start: var(--space-xs);">مسار المجلد audio/</div>
+              </div>
+              <button type="button" class="btn-soft btn-sm" onclick="triggerLectureAudioPicker()">
+                <i data-lucide="upload" aria-hidden="true"></i>
+                <span>ربط صوت المحاضرة من جهازك</span>
+              </button>
+            </div>
+
+            <div id="lec-audio-path" class="mono-path">audio/محاضرة ثيرمو-1.m4a</div>
+            <audio id="lecture-audio-player" controls preload="metadata" onerror="handleAudioLoadError('lec')"></audio>
+
+            <div class="speed-row">
+              <div class="speed-pills">
+                <button type="button" class="speed-btn" onclick="setAudioRate('lec', 0.75, this)">0.75x</button>
+                <button type="button" class="speed-btn is-active" onclick="setAudioRate('lec', 1, this)">1.0x</button>
+                <button type="button" class="speed-btn" onclick="setAudioRate('lec', 1.25, this)">1.25x</button>
+                <button type="button" class="speed-btn" onclick="setAudioRate('lec', 1.5, this)">1.5x</button>
+              </div>
+              <span id="lec-audio-hint" class="status-pill">جاهز للتشغيل أو الربط المحلي</span>
+            </div>
+          </div>
+
+          <div class="inner-card">
+            <h3 style="margin:0;">ملخص المحاضرة وأبرز ما ورد فيها</h3>
+            <p id="lec-summary" style="margin:0;"></p>
+            <ul id="lec-points" class="points-list"></ul>
+          </div>
+
+          <div class="inner-card">
+            <h3 style="margin:0;">مقتطفات التفريغ النصي للمحاضرة</h3>
+            <div id="lec-transcript" class="transcript-box" style="max-height: 280px;"></div>
+          </div>
+
+          <div class="inner-card">
+            <h3 style="margin:0;">السلايدات والمراجع الحقيقية المرتبطة (<bdi dir="ltr">pdfs/</bdi>)</h3>
+            <div id="lec-files-grid" class="cards-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PREVIOUS EXAMS, WORKED PROBLEMS & TABLES -->
+    <section id="view-exams" class="view-section" aria-label="الامتحانات السابقة والجداول">
+      <div class="tile" style="display:grid; gap:var(--space-md);">
+        <div class="audio-meta-row">
+          <div>
+            <span class="eyebrow">أرشيف الامتحانات والمراجعات</span>
+            <h2 style="margin:0;">ملفات الامتحانات السابقة ونماذج الحل الحقيقية (<bdi dir="ltr">pdfs/</bdi>)</h2>
+          </div>
+          <div class="utility-actions">
+            <button type="button" class="btn-primary btn-sm" onclick="downloadWorkedProblemsSheet()">تنزيل كراسة المسائل المحلولة (.txt)</button>
+          </div>
+        </div>
+
+        <div class="filter-chips">
+          <button type="button" id="exam-filter-all" class="chip-btn is-active" onclick="setExamFilter('all')">الكل (9)</button>
+          <button type="button" id="exam-filter-mid" class="chip-btn" onclick="setExamFilter('mid')">ميدتيرم</button>
+          <button type="button" id="exam-filter-final" class="chip-btn" onclick="setExamFilter('final')">فاينال</button>
+          <button type="button" id="exam-filter-review" class="chip-btn" onclick="setExamFilter('review')">مراجعات</button>
+        </div>
+
+        <div id="exams-grid" class="cards-grid"></div>
+      </div>
+
+      <!-- Worked Solutions Directly from PDFs -->
+      <div class="tile" style="display:grid; gap:var(--space-md);">
+        <div>
+          <span class="eyebrow">مسائل محلولة بالخطوات من المراجع</span>
+          <h2 style="margin:0;">بنك المسائل التطبيقية والأمثلة النموذجية</h2>
+        </div>
+        <div id="worked-problems-grid" class="cards-grid"></div>
+      </div>
+
+      <!-- Interactive Property Tables + Saturation Curve + Interpolation -->
+      <div class="calc-grid">
+        <div class="tile" style="display:grid; gap:var(--space-md);">
+          <div>
+            <span class="eyebrow">أداة مساعدة للامتحان</span>
+            <h2 style="margin:0;">حاسبة الاستيفاء الخطي ومعامل الجفاف (<bdi dir="ltr">x</bdi>)</h2>
+          </div>
+          <div class="calc-grid" style="gap:var(--space-sm);">
+            <div class="field-group">
+              <label class="field-label" for="interp-x1">القيمة الصغرى <bdi dir="ltr">X₁</bdi></label>
+              <input type="number" id="interp-x1" class="text-input" value="200" step="any" oninput="computeInterpolation()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="interp-x2">القيمة الكبرى <bdi dir="ltr">X₂</bdi></label>
+              <input type="number" id="interp-x2" class="text-input" value="205" step="any" oninput="computeInterpolation()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="interp-x">القيمة المطلوبة <bdi dir="ltr">X</bdi></label>
+              <input type="number" id="interp-x" class="text-input" value="202" step="any" oninput="computeInterpolation()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="interp-y1">الخاصية عند <bdi dir="ltr">X₁ (Y₁)</bdi></label>
+              <input type="number" id="interp-y1" class="text-input" value="1553.8" step="any" oninput="computeInterpolation()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="interp-y2">الخاصية عند <bdi dir="ltr">X₂ (Y₂)</bdi></label>
+              <input type="number" id="interp-y2" class="text-input" value="1723.0" step="any" oninput="computeInterpolation()">
+            </div>
+            <div class="field-group">
+              <label class="field-label">النتيجة المحسوبة <bdi dir="ltr">Y</bdi></label>
+              <div id="interp-result" class="mono-path" style="min-height:44px; display:flex; align-items:center; font-weight:700; color:var(--primary);">1621.4800</div>
+            </div>
+          </div>
+
+          <hr style="border:0; border-top:1px solid var(--outline-variant); width:100%;">
+
+          <div class="calc-grid" style="gap:var(--space-sm);">
+            <div class="field-group">
+              <label class="field-label" for="qual-vf">الحجم النوعي للسائل <bdi dir="ltr">v_f (m³/kg)</bdi></label>
+              <input type="number" id="qual-vf" class="text-input" value="0.001156" step="any" oninput="computeQuality()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="qual-vg">الحجم النوعي للبخار <bdi dir="ltr">v_g (m³/kg)</bdi></label>
+              <input type="number" id="qual-vg" class="text-input" value="0.12736" step="any" oninput="computeQuality()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="qual-v">الحجم المعطى <bdi dir="ltr">v (m³/kg)</bdi></label>
+              <input type="number" id="qual-v" class="text-input" value="0.08" step="any" oninput="computeQuality()">
+            </div>
+            <div class="field-group">
+              <label class="field-label">الطور ومعامل الجفاف <bdi dir="ltr">x</bdi></label>
+              <div id="qual-result" class="mono-path" style="min-height:44px; display:flex; align-items:center; font-weight:700; color:var(--positive);">خلط مشبع: x = 0.6247 (62.47%)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tile" style="display:grid; gap:var(--space-md);">
+          <div class="audio-meta-row">
+            <div>
+              <span class="eyebrow">تمثيل بياني من جدول البخار</span>
+              <h2 style="margin:0;">منحنى التشبع للماء (<bdi dir="ltr">T – v</bdi>) من 195°C إلى 374.1°C</h2>
+            </div>
+          </div>
+          <div id="saturation-chart-wrap" class="chart-container">
+            <canvas id="saturation-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saturated Water Table -->
+      <div class="tile" style="display:grid; gap:var(--space-md);">
+        <div class="audio-meta-row">
+          <div>
+            <span class="eyebrow">من جداول الخواص (195°C – 374.1°C)</span>
+            <h2 style="margin:0;">جدول الماء المشبع (<bdi dir="ltr">Saturated Water Table</bdi>)</h2>
+          </div>
+          <button type="button" class="btn-primary btn-sm" onclick="exportSteamTableCsv()">تصدير جدول البخار (.csv)</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">Temp (°C)</th>
+                <th class="num">Press (kPa)</th>
+                <th class="num">vf (m³/kg)</th>
+                <th class="num">vg (m³/kg)</th>
+                <th class="num">uf (kJ/kg)</th>
+                <th class="num">ug (kJ/kg)</th>
+                <th class="num">hf (kJ/kg)</th>
+                <th class="num">hg (kJ/kg)</th>
+                <th class="num">sf (kJ/kg·K)</th>
+                <th class="num">sg (kJ/kg·K)</th>
+              </tr>
+            </thead>
+            <tbody id="steam-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table A.2 Critical Constants -->
+      <div class="tile" style="display:grid; gap:var(--space-md);">
+        <div class="audio-meta-row">
+          <div>
+            <span class="eyebrow">Thermodynamic Tables-2024 — Table A.2</span>
+            <h2 style="margin:0;">جدول الثوابت الحرجة للموائع والغازات (<bdi dir="ltr">Critical Constants</bdi>)</h2>
+          </div>
+          <button type="button" class="btn-primary btn-sm" onclick="exportCriticalTableCsv()">تصدير جدول A.2 (.csv)</button>
+        </div>
+        <div class="field-group" style="max-width:360px;">
+          <label class="field-label" for="table-a2-search">ابحث باسم المادة أو الصيغة الكيميائية</label>
+          <input type="search" id="table-a2-search" class="text-input" placeholder="مثال: Water, R-134a, R-410a, NH3, Methane..." oninput="renderCriticalTable()">
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>المادة (Substance)</th>
+                <th class="num">Formula</th>
+                <th class="num">Molec. Mass</th>
+                <th class="num">Tc (K)</th>
+                <th class="num">Pc (MPa)</th>
+                <th class="num">vc (m³/kg)</th>
+              </tr>
+            </thead>
+            <tbody id="critical-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TEST YOURSELF QUIZ -->
+    <section id="view-quiz" class="view-section" aria-label="اختبر نفسك">
+      <div class="tile quiz-shell">
+        <div class="audio-meta-row">
+          <div>
+            <span class="eyebrow">تقييم الفهم التفاعلي</span>
+            <h2 style="margin:0;">اختبر نفسك في مفاهيم ومسائل الثيرمودايناميك</h2>
+          </div>
+          <div class="utility-actions">
+            <button type="button" class="btn-primary btn-sm" onclick="exportQuizReport()">تنزيل تقرير النتيجة (.txt)</button>
+            <button type="button" id="quiz-reset-btn" class="btn-danger btn-sm" onclick="resetQuizAnswers(this)">إعادة ضبط الاختبار</button>
+          </div>
+        </div>
+
+        <div class="filter-chips">
+          <button type="button" id="qcat-all" class="chip-btn is-active" onclick="setQuizCategory('all')">جميع الأسئلة (12)</button>
+          <button type="button" id="qcat-basics" class="chip-btn" onclick="setQuizCategory('basics')">الأساسيات والجداول</button>
+          <button type="button" id="qcat-firstlaw" class="chip-btn" onclick="setQuizCategory('firstlaw')">القانون الأول والشغل</button>
+          <button type="button" id="qcat-secondlaw" class="chip-btn" onclick="setQuizCategory('secondlaw')">القانون الثاني والدورات</button>
+        </div>
+
+        <div id="quiz-questions-container" class="quiz-shell"></div>
+      </div>
+    </section>
+
+    <!-- Footer with discreet 2026 trigger (5 clicks unlocks secret owner mode) -->
+    <footer class="site-footer">
+      <div>منصة الديناميكا الحرارية التفاعلية — السكاشن، المحاضرات، الجداول، والامتحانات السابقة</div>
+      <div>
+        العام الدراسي <span id="owner-year-trigger" class="year-trigger" onclick="handleYearTriggerClick()" title="">2026</span> · جميع الحقوق التعليمية محفوظة للطلبة والباحثين
+      </div>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================
+       1. DATA: ROTATING DHIKR, QURAN, HADITH & SALAWAT
+       ============================================================ */
+    var DEFAULT_DHIKR_ITEMS = [
+      { type: `آية قرآنية`, text: `﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾ — سورة طه: ١١٤` },
+      { type: `تذكير`, text: `صلِّ على النبي ﷺ` },
+      { type: `حديث شريف`, text: `قال رسول الله ﷺ: «مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ»` },
+      { type: `تذكير`, text: `صلِّ على النبي ﷺ` },
+      { type: `آية قرآنية`, text: `﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾ — سورة المجادلة: ١١` },
+      { type: `تذكير`, text: `صلِّ على النبي ﷺ` },
+      { type: `حديث شريف`, text: `قال رسول الله ﷺ: «إِذَا مَاتَ الْإِنسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلَّا مِنْ ثَلَاثٍ: صَدَقَةٍ جَارِيَةٍ، أَوْ عِلْمٍ يُنْتَفَعُ بِهِ، أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ»` },
+      { type: `تذكير`, text: `صلِّ على النبي ﷺ` },
+      { type: `آية قرآنية`, text: `﴿سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ﴾ — سورة فصلت: ٥٣` },
+      { type: `حديث شريف`, text: `قال رسول الله ﷺ: «طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ»` },
+      { type: `تذكير`, text: `صلِّ على النبي ﷺ` },
+      { type: `آية قرآنية`, text: `﴿وَمَا أُوتِيتُم مِّنَ الْعِلْمِ إِلَّا قَلِيلًا﴾ — سورة الإسراء: ٨٥` }
+    ];
+
+    /* ============================================================
+       2. DATA: REAL SECTIONS GROUNDED IN audio/ AND pdfs/
+       ============================================================ */
+    var SECTIONS_DATA = [
+      {
+        id: `sec-1`,
+        num: `سكشن 1`,
+        title: `مقدمة في الديناميكا الحرارية ودرجة الحرارة`,
+        topic: `المفاهيم الأساسية ومنهجية المذاكرة`,
+        audioFile: `سكشن ثيرمو ١.m4a`,
+        summary: `يفتتح هذا السكشن منهج الديناميكا الحرارية بتعريف مفهوم درجة الحرارة (Temperature) وتوضيح استراتيجية الفهم داخل السكشن: التركيز الكامل أثناء الشرح على السبورة دون تشتيت في الكتابة اليدوية، ثم تصوير السبورة المنظمة وتدوين الملاحظات النظرية الزائدة في المنزل.`,
+        keyPoints: [
+          `مفهوم درجة الحرارة (Temperature) كمقياس لحالة الطاقة الحرارية للنظام.`,
+          `أسلوب المذاكرة الفعّال: الاستماع والفهم الكامل أثناء الشرح ثم تنظيم الملاحظات وتفريغ الأفكار النظرية بعد المحاضرة أو السكشن.`,
+          `التمييز بين ما يُكتب كقوانين على السبورة وبين التنبيهات النظرية الشفهية الحاسمة في مسائل الامتحانات.`
+        ],
+        formulas: [
+          { label: `التحويل للكلفن`, math: `T(K) = T(°C) + 273.15` },
+          { label: `فرق درجات الحرارة`, math: `ΔT(K) = ΔT(°C)` }
+        ],
+        transcript: [
+          `النهارده هناخد السكشن ده اللي هو تعريف كده عن المنهج مش أكتر من كده ندردش مع بعض شوية. يلا كده ندردش مع بعض شوية: أنا عندي حاجة اسمها Temperature (درجة الحرارة).`,
+          `بص هتعمل إيه وأنا شغال شرح: عينك وحواسك وفهمك وكله هنا، وما تكتبش أثناء الشرح؛ خلّصت السبورة صوّر السبورة، أنت كده كتبت وبشكل منظم وملوّن. ولما تروح البيت تبدأ بعد كده تفنّد المعلومات النظرية الزيادة اللي اتقالت شفوي وما اتكتبتش على السبورة.`,
+          `خلي بالك مش كل الحاجات بتتكتب على السبورة، فركّز معايا عشان تعرف الكلام وتربط المفاهيم ببعضها، وطول ما حواسك معايا هتفهم الأساسيات صح من أول سكشن.`
+        ],
+        files: [
+          { name: `Thermodynamics 1.pdf`, type: `سلايدات ومحاضرات`, desc: `مدخل المفاهيم الأساسية، الأنظمة الحرارية، والخواص (Pressure, Temperature, Volume).` },
+          { name: `Fundamentals of Thermodynamics, 8th Edition.pdf`, type: `مرجع أساسي`, desc: `الفصل الأول والثاني: تعاريف النظام الحراري، الحالة، التوازن الحراري، ودرجة الحرارة.` }
+        ]
+      },
+      {
+        id: `sec-2`,
+        num: `سكشن 2`,
+        title: `الضغط والتفريغ وظاهرة الغليان`,
+        topic: `الضغط المطلق، الفاكيوم، وعلاقته بدرجة الغليان`,
+        audioFile: `سكشن2ثيرمو.m4a`,
+        summary: `يشرح السكشن طبيعة الضغط وتأثيره المباشر على درجة غليان السوائل. يوضح أن الماء سائل شبه غير قابل للانضغاط (تصل انضغاطيته إلى نحو 1% فقط)، وأن ارتفاع ضغط الهواء فوق سطح الماء يؤخر الغليان لدرجات أعلى مثل 125°C، بينما يتطلب التفريغ (Vacuum) أو زيادة الضغط وجود وعاء مغلق (Container).`,
+        keyPoints: [
+          `انضغاطية الماء ضئيلة جداً (حوالي 1% فقط) ولا ينضغط كالغازات.`,
+          `زيادة الضغط فوق سطح السائل ترفع درجة الغليان (مثلاً يغلي الماء عند 125°C بدل 100°C عند ضغط أعلى من الضغط الجوي).`,
+          `التفريغ (Vacuum) يعني سحب الهواء لخفض الضغط تحت الضغط الجوي فينخفض معها الغليان.`,
+          `لا يمكن رفع الضغط أو عمل Vacuum في إناء مفتوح للهواء الجوي؛ لا بد من وعاء مغلق (Closed Container).`
+        ],
+        formulas: [
+          { label: `الضغط المطلق والمقاس`, math: `P_abs = P_atm + P_gauge` },
+          { label: `ضغط التفريغ (Vacuum)`, math: `P_abs = P_atm - P_vac` },
+          { label: `توازن مكبس Example 2.3`, math: `F = P_cyl*A_cyl - P_0*(A_cyl - A_rod) - m_p*g` }
+        ],
+        transcript: [
+          `المياه غير قابلة للانضغاط عشان المسافات بين الجزيئات؛ نسبة انضغاطيتها (Compressibility) بتوصل لحوالي 1% فقط، يا دوب حتة صغيرة وتثبت. أمال إيه اللي بيحصل لما نضغط؟ شوية الهواء أو البخار اللي فوق السطح هما اللي بيضغطوا على المياه.`,
+          `لو سخّنا المياه لدرجة 30 ثم 50 ثم 80 ووصلنا لـ 100°C، الطبيعي نتوقع إنها تغلي؛ لكن لو الضغط فوقها أعلى من الضغط الجوي، المياه ما بتغليش عند 100، بنسخن زيادة لـ 120 أو 125°C لحد ما تبدأ تغلي عند الدرجة الجديدة.`,
+          `ونعمل العكس لما نسحب الهواء الموجود فوق المياه ونعمل تفريغ (Vacuum). هل ينفع أعمل Vacuum أو أضغط أعلى من الضغط الجوي والحلّة مفتوحة للجو؟ ما ينفعش؛ لأن أي زيادة هتروح للجو وأي سحب هييجي بداله هواء من الجو. لازم الـ Container بتاعي يكون مقفول.`
+        ],
+        files: [
+          { name: `Thermodynamics 2.pdf`, type: `سلايدات ومحاضرات`, desc: `شرح الضغط، أجهزة القياس (Manometer & Gauge)، ومفهوم الضغط المطلق والتفريغ.` },
+          { name: `Fundamentals-of-thermodynamics-Wiley-2009.pdf`, type: `مرجع أساسي`, desc: `مثال 2.3 (حساب قوة المكبس والضغط الجوي P0 = 101 kPa) والضغط المطلق والمقاس.` }
+        ]
+      },
+      {
+        id: `sec-3`,
+        num: `سكشن 3`,
+        title: `جداول البخار والماء المشبع (صفحة 776)`,
+        topic: `Saturated Water Tables & Superheated Check`,
+        audioFile: `سكشن ثيرمو 3.m4a`,
+        summary: `تطبيق عملي مباشر على فتح جداول الخواص (بدءاً من صفحة 776 — Saturated Water Temperature & Pressure Tables). يوضح ترتيب الصفحات: صفحة الطاقة الداخلية (vf, vfg, vg, uf, ufg, ug) وتقابلها صفحة الإنثالبي والإنتروبي (hf, hfg, hg, sf, sfg, sg)، وكيفية استخدام vfg لتوفير وقت الحساب، ومعيار المقارنة لتحديد البخار المحمص (Superheated).`,
+        keyPoints: [
+          `جداول الماء المشبع مقسمة لـ 4 صفحات تبدأ بدرجة الحرارة (Temperature Table) ثم تبدأ بالضغط (Pressure Table).`,
+          `الصفحة الأولى تحتوي على vf, vfg, vg, uf, ufg, ug للأنظمة المغلقة، والمقابلة لها تحتوي على hf, hfg, hg, sf, sfg, sg للأنظمة المفتوحة.`,
+          `القيمة vfg = vg - vf موضوعة جاهزة في الجدول لتوفير وقت الطرح بالآلة الحاسبة في الامتحان.`,
+          `عند مقارنة الحالة: إذا كان T > Tsat عند نفس الضغط (مثل 400°C عند 100 أو 700 kPa) فالحالة Superheated Vapor.`
+        ],
+        formulas: [
+          { label: `معادلة التغير بالتبخير`, math: `v_fg = v_g - v_f  |  h_fg = h_g - h_f` },
+          { label: `شرط البخار المحمص`, math: `T > T_sat(P)  or  P < P_sat(T)` },
+          { label: `عند بداية ونهاية الغليان (100°C)`, math: `P_sat = 101.3 kPa` }
+        ],
+        transcript: [
+          `يلا نفتح الجداول، أول صفحة عندكم في جداول المياه صفحة 776 (Saturated Water). العمود الأول على الشمال مكتوب عليه Temperature، والعمود اللي جنبه Pressure، وبعد كده vf و vfg و vg ثم uf و ufg و ug.`,
+          `طيب ليه فصل الصفحة اللي بعدها وحط فيها hf و hfg و hg و sf و sfg و sg؟ لأن العرض ما كفّاش في صفحة واحدة، فحط جدول الطاقة الداخلية في صفحة وجدول الإنثالبي والإنتروبي في الصفحة المقابلة ليها بنفس درجات الحرارة.`,
+          `وليه حط عمود vfg أو sfg؟ عشان عارف إنك هتحتاجه كتير في المسائل، وبدل ما تطرح vg - vf في 3 دقايق على الآلة الحاسبة، وفّر عليك واداك الرقم جاهز.`,
+          `لما تيجي تحدد الحالة وعندك ضغط 700 kPa ودرجة حرارة 400°C مثلاً، تدخل جدول الضغط تجيب Tsat؛ طالما T أكبر من Tsat يبقى الحالة Superheated. والعكس لو عندك 130°C تشوف Psat وتقارن الضغط المعطى به.`
+        ],
+        files: [
+          { name: `Thermodynamic Tables-2024 (2).pdf`, type: `جداول الخواص`, desc: `جداول الماء المشبع والمحمص والثوابت الحرجة (Table A.2) المعتمدة في السكاشن والامتحانات.` },
+          { name: `Fundamentals-of-thermodynamics-Wiley-2009.pdf`, type: `مرجع أساسي`, desc: `أمثلة 3.2 و 3.3 لتحديد الطور وجودة البخار على مخططات P-v و T-v.` }
+        ]
+      },
+      {
+        id: `sec-4`,
+        num: `سكشن 4`,
+        title: `الاستيفاء الخطي (Interpolation) وتحديد الطور`,
+        topic: `Subcooled Liquid, Linear Interpolation & Ideal Gas Trap`,
+        audioFile: `سكشن ثيرمو 4.m4a`,
+        summary: `يتناول هذا السكشن الحالات المتقدمة في استخراج الخواص: تنفيذ الاستيفاء الخطي (Linear Interpolation) عندما تقع القيمة بين سطرين في الجدول (مثل 450 أو 470 بين 400 و500)، وتحديد حالة السائل المضغوط/المبرد (Subcooled / Compressed Liquid) عندما تكون v < vf، بالإضافة لتحذير مهم من الوقوع في فخ جداول البخار عند حل مسائل الغاز المثالي.`,
+        keyPoints: [
+          `عند إعطاء ضغط أو حرارة غير موجودة مباشرة في الجدول (مثل 470 بين 400 و500)، نطبق الاستيفاء الخطي لإيجاد الخواص المناظرة.`,
+          `إذا أعطى T و v معاً وكان T غير مجدول في منطقة المحمص فقد نحتاج Double Interpolation.`,
+          `عند مقارنة v المعطاة مع vf و vg عند T = 60°C: إذا كانت v < vf فالحالة Compressed Liquid / Subcooled Liquid.`,
+          `تنبيه حاسم: في مسائل الغازات المثالية استخرج R, cp, cv من جدول الغازات ولا تدخل جداول البخار إطلاقاً.`
+        ],
+        formulas: [
+          { label: `الاستيفاء الخطي`, math: `Y = Y1 + ((X - X1)/(X2 - X1)) * (Y2 - Y1)` },
+          { label: `شرط السائل المضغوط`, math: `v < v_f  at given T (or P > P_sat)` },
+          { label: `قانون الغاز المثالي`, math: `P * v = R * T` }
+        ],
+        transcript: [
+          `المهم إنك تفضل تدور لحد ما تلاقي القيمة بتاعتك؛ طب لو مش موجودة بالضبط؟ لو مديك مثلاً 450 فهي في النص بالضبط بين 400 و500، لكن لو مديك 470 يبقى لازم تعمل Interpolation عشان تجيب القيمة المظبوطة.`,
+          `أصعب حالة ممكن تقابلك ومش بتيجي كتير في الامتحان هي إنه يديك T و v مع بعض والـ T نفسها مش موجودة في مربع الـ Superheated، فهتضطر تعمل Double Interpolation؛ بس ركّز دايماً على إن الـ Interpolation يكون وسيلة مساعدة سريعة.`,
+          `مثلاً عند T = 60°C، تدخل الجدول الأولاني اللي بيبدأ بالحرارة وتبص على vf و vg؛ لو لقيت الـ v بتاعتك أصغر من vf يبقى الحالة Subcooled أو Compressed Liquid.`,
+          `وفي مسائل الغاز المثالي، قبل ما تكمل الحل هات R و cp و cv من جدول الغازات، وبعدها ارمي جداول البخار من قدامك؛ لأن الجدول ساعات بيبقى شيطان في مسائل الغاز المثالي لو تهت ودخلت عليه بالخطأ!`
+        ],
+        files: [
+          { name: `Thermodynamic Tables-2024 (2).pdf`, type: `جداول الخواص`, desc: `جداول السائل المضغوط، البخار المحمص، وثوابت الغازات المثالية (R, cp, cv).` },
+          { name: `Thermodynamics 1.pdf`, type: `سلايدات ومحاضرات`, desc: `مخططات الأطوار (T-v, P-v) وحالات التشبع والسائل المبرد.` }
+        ]
+      },
+      {
+        id: `sec-5`,
+        num: `سكشن 5`,
+        title: `الكتلة الحاكمة، مسألة البالون، والغازات المثالية`,
+        topic: `Control Mass, Balloon Diameter Relation & CO2 / N2`,
+        audioFile: `سكشن ثيرمو 5.m4a`,
+        summary: `يركز السكشن على التفرقة بين Control Mass و Control Volume، وكيفية التعامل مع مسألة البالون المرن الذي يمنع تسرب الكتلة ويزداد حجمه مع القطر أو مربع القطر (r²). كما يوضح معاملة غاز النيتروجين N2 (78% من الهواء الجوي) وثاني أكسيد الكربون CO2 كغازات مثالية، وحل مسألة الأسطوانة عند P1 = 300 kPa المتكررة كثيراً في الامتحانات.`,
+        keyPoints: [
+          `البالون المرن نظام مغلق (Control Mass): الكتلة ثابتة لا تتسرب بينما الحجم يتغير.`,
+          `انتبه لعلاقة تغير الضغط أو الحجم في البالون: قد تتناسب طردياً مع القطر D أو مع مربع القطر (r² / D²) أو مع الحجم الكروي.`,
+          `الهواء الجوي يحتوي على 78% نيتروجين (N2)، لذا يُعامل النيتروجين وثاني أكسيد الكربون (CO2) كغاز مثالي في الشروط الاعتيادية.`,
+          `مسألة الأسطوانة التي تحتوي على CO2 عند ضغط ابتدائي 300 kPa من أكثر المسائل تكراراً في الامتحانات السابقة.`
+        ],
+        formulas: [
+          { label: `حجم الكرة والقطر`, math: `V = (1/6) * pi * D^3  =>  V2/V1 = (D2/D1)^3` },
+          { label: `معادلة الغاز المثالي لحالتين`, math: `(P1 * V1)/T1 = (P2 * V2)/T2` },
+          { label: `تناسب مع مربع القطر`, math: `P ~ D^2  =>  P2/P1 = (D2/D1)^2` }
+        ],
+        transcript: [
+          `في الـ Control Mass ممكن الحجم يتغير عادي؛ لو قالك عندك بالون، فالبالون ده مانع لأي تسريب للكتلة (Mass constant) لكن حجمه بيتمدد. لو قالك الحجم أو الضغط بيتغير مع القطر أو مع مربع القطر r²، اربط العلاقة صح عشان متتوهش في المسائل اللي قدام.`,
+          `الهواء الجوي فيه حوالي 78% نيتروجين، وبالتالي بقدر أتعامل مع النيتروجين كغاز مثالي (Ideal Gas) من غير تعقيد، ونفس الكلام مع ثاني أكسيد الكربون CO2 نقدر نتعامل معاه على أساس Ideal Gas.`,
+          `عندنا مسألة Cylinder بيحتوي على Carbon Dioxide عند ضغط ابتدائي P1 = 300 kPa وحجم معلوم؛ المسألة دي جت في الامتحانات السابقة أكتر من 11 مرة بأفكار متقاربة، فخلّي بالك منها كويس جداً.`
+        ],
+        files: [
+          { name: `محاضره 5 ثيرمو.pdf`, type: `سلايدات ومحاضرات`, desc: `تطبيقات الأنظمة المغلقة وحساب الشغل في الأسطوانة والمكبس والبالون.` },
+          { name: `Fundamentals of Thermodynamics, 8th Edition.pdf`, type: `مرجع أساسي`, desc: `مسائل الفصل الثالث (3.40–3.62) ومعادلة الحالة في الفصل الثاني (Eq. 2.14).` }
+        ]
+      },
+      {
+        id: `sec-7-1`,
+        num: `سكشن 7 (ج1)`,
+        title: `مسألة البستون والتوقفات (Stops) وحساب الشغل`,
+        topic: `Piston-Cylinder with Stops & Check State`,
+        audioFile: `سكشن 7 ثيرمو.m4a`,
+        summary: `يتناول الجزء الأول من السكشن السابع استراتيجية التعامل مع مسائل الامتحان الصعبة مثل مسألة المكبس ذي التوقفات (Check if piston hits/leaves stops)، وتحديد هل وصل المكبس للنهاية أم لا، وكيفية حساب الشغل كمتوسط ضغط مضروباً في التغير في الحجم، إضافة إلى استخراج الخواص عند حالة البخار المشبع (120°C, x = 1).`,
+        keyPoints: [
+          `في الامتحان: ابدأ بالمسائل المضمونة ذات الخطوتين (P, T -> h, x) قبل مسألة الـ Check الطويلة الخاصة بالمكبس والتوقفات.`,
+          `عند m = 50 kg و T1 = 120°C و x1 = 1: الحالة Saturated Vapor وبالتالي P1 = Psat(120°C) و v1 = vg(120°C).`,
+          `عند تغير الضغط خطياً مع الحجم (عملية النابض أو العلاقة الخطية) يكون الشغل W = 0.5*(P1 + P2)*(V2 - V1).`
+        ],
+        formulas: [
+          { label: `شغل العملية الخطية`, math: `W_1-2 = 0.5 * (P1 + P2) * (V2 - V1)` },
+          { label: `الحجم الكلي من النوعي`, math: `V1 = m * v1  (where v1 = v_g at x=1)` },
+          { label: `مثال 3.43 للنابض`, math: `F = k_s * (x - x0) , W = 0.5 * k_s * (Δx)^2` }
+        ],
+        transcript: [
+          `خلّي بالك في الامتحان من مسألة الـ Check؛ كلمة Check دي يعني أنت مش عارف البستون وصل للتوقفات ولا ما وصلش، ضد البستون ولا لأ. المسألة دي ممكن تاخد 45 دقيقة وتضيع وقت 3 مسائل تانيين في الامتحان خطوتين اتنين وتخلصهم. ابدأ بالمضمون وبعدين ارجعلها.`,
+          `المسألة الخامسة بيقولي الكتلة 50 kg يبقى m = 50 kg، وعندي State 1 فيها T1 = 120°C و x1 = 1، يعني شغال Saturated Vapor؛ معنى ذلك P1 = Psat عند 120، وأجيب v1 = vg عند 120 متر مكعب لكل كيلوجرام وأضربها في الكتلة أجيب V1.`,
+          `وبالنسبة للشغل، ممكن تخليها نص في (P1 + P2) مضروبة في (V2 - V1)، ولو عاوز تطبق من القانون العام مع التغير الخطي هتوصلك لنفس النتيجة بالدقة.`
+        ],
+        files: [
+          { name: `Fundamentals-of-thermodynamics-Wiley-2009.pdf`, type: `مرجع أساسي`, desc: `مسائل 3.59 و 3.62: مكبس محمل بتوقفات ونابض خطي وضغط رفع Plift.` },
+          { name: `Mid term Solution 24-25.pdf`, type: `امتحان محلول`, desc: `نماذج مسائل المكبس والتحقق من موضع التوقفات في امتحانات الميدتيرم.` }
+        ]
+      },
+      {
+        id: `sec-7-2`,
+        num: `سكشن 7 (ج2)`,
+        title: `العملية البوليتروبية وحساب الشغل والحرارة`,
+        topic: `Polytropic Process (PV^n = C)`,
+        audioFile: `سكشن 7ثيرمو 2.m4a`,
+        summary: `يستكمل الجزء الثاني من السكشن السابع اشتقاق وتطبيق قانون الشغل للعملية البوليتروبية (PV^n = const) عندما تكون n ≠ 1، مثل حالة n = 2 (PV² = const)، ثم التعويض المباشر لإيجاد الشغل W ومنه حساب كمية الحرارة Q من القانون الأول للديناميكا الحرارية.`,
+        keyPoints: [
+          `عند إعطاء علاقة مثل PV² = C يكون أس البوليتروبية n = 2.`,
+          `يُحسب الشغل مباشرة من العلاقة (P2*V2 - P1*V1) / (1 - n).`,
+          `بعد إيجاد الشغل W والتغير في الطاقة الداخلية ΔU، نُوجد كمية الحرارة Q من القانون الأول Q - W = ΔU.`
+        ],
+        formulas: [
+          { label: `شغل العملية البوليتروبية`, math: `W_1-2 = (P2*V2 - P1*V1) / (1 - n)   (n != 1)` },
+          { label: `العملية الأيزوثيرمية (n=1)`, math: `W_1-2 = P1*V1 * ln(V2 / V1)` },
+          { label: `القانون الأول للنظام المغلق`, math: `Q_1-2 - W_1-2 = m * (u2 - u1)` }
+        ],
+        transcript: [
+          `ممكن يخليها P V أس اتنين أو تروح توديها الناحية التانية، المهم كده أنا حوّلتها للشكل البوليتروبي (Polytropic Process) وحددت قيمة الأس n بكام.`,
+          `نعوّض على طول نجيب الـ Work بيساوي (P2*V2 - P1*V1) على (1 - n)، ومنها نجيب الـ Work وبعدين نجيب الـ Q من القانون الأول والدنيا تمام.`,
+          `السكشن ده عايز مذاكرة حلوة وحل بالإيد في البيت على طول، لأننا حلينا الثلاث مسائل الأساسية والباقي محتاج تدريب عملي على التعويض.`
+        ],
+        files: [
+          { name: `محاضره 5 ثيرمو.pdf`, type: `سلايدات ومحاضرات`, desc: `قوانين الشغل البوليتروبي والأيزوثيرمي والأديباتي.` },
+          { name: `Mechanical Engineering.pdf`, type: `مرجع ومسائل`, desc: `مثال 6.9 وتطبيقات القانون الأول للشغل والحرارة.` }
+        ]
+      },
+      {
+        id: `sec-8-1`,
+        num: `سكشن 8 (ج1)`,
+        title: `الأنظمة المفتوحة وإشارات الشغل والتوربينة`,
+        topic: `Control Volume, First Law & Turbine`,
+        audioFile: `سكشن_8_ثيرمو_1[1].m4a`,
+        summary: `يتناول السكشن الثامن الأنظمة المفتوحة (Open Systems / Control Volume)، مع توضيح قاعدة الإشارات المنطقية للشغل: الشغل الخارج من النظام (مثل التوربينة) موجب لأنه يعطي قدرة، والشغل الداخل للنظام (مثل المضخة والضاغط) سالب لأنه يستهلك قدرة. كما يشرح تطبيق معادلة اتزان الطاقة ومعدل التدفق الكتلي ṁ في التوربينة.`,
+        keyPoints: [
+          `قاعدة الإشارات: W_out > 0 (موجب للتوربينة)، بينما W_in < 0 (سالب للمضخة والضاغط).`,
+          `تُحفظ صيغة القانون الأول المفتوح: Q̇ - Ẇ = Σ ṁ_out*(h + V²/2 + gz) - Σ ṁ_in*(h + V²/2 + gz).`,
+          `في معظم مسائل التوربينات الأديباتية تُهمل طاقة الحركة والوضع (ΔKE ≈ 0, ΔPE ≈ 0) وتكون Q̇ = 0.`
+        ],
+        formulas: [
+          { label: `معادلة الطاقة للحجم الحاكم`, math: `Q_dot - W_dot = sum m_dot_e(h_e + V_e^2/2 + gz_e) - sum m_dot_i(h_i + V_i^2/2 + gz_i)` },
+          { label: `شغل التوربينة الأديباتية`, math: `W_dot_T = m_dot * (h_in - h_out)` }
+        ],
+        transcript: [
+          `تعال نتكلم في حتة الإشارات عشان الناس ما تتلخبطش: لو الشغل داخل النظام يبقى بالسالب، ولو الشغل خارج من النظام يبقى بالموجب. فكّر فيها كده: أنا بحب التوربينة لأنها بتديني Work فبيطلع Out بالموجب، أما الـ Pump والـ Compressor بتاخد مني شغل ومجهود فبتبقى بالسالب.`,
+          `بعد ما نجيب الخواص عند المدخل والمخرج مثلاً h2 و h3، نربط الفيرست لو للنظام المفتوح: Q̇_T - Ẇ_T = ṁ_3*(h3 + V3²/2 + gz3) - ṁ_2*(h2 + V2²/2 + gz2).`,
+          `ولو أهملنا السرعات والارتفاعات وكانت العملية أديباتية (Q = 0)، نقدر ناخد ṁ عامل مشترك ويطلع الشغل مباشرة من فرق الإنثالبي.`
+        ],
+        files: [
+          { name: `محاضره 6 ثيرمو.pdf`, type: `سلايدات ومحاضرات`, desc: `الأنظمة المفتوحة ومعادلة التدفق المستقر (Steady-Flow Energy Equation).` },
+          { name: `Thermodynamics 6.pdf`, type: `سلايدات إنجليزية`, desc: `تطبيقات الفوهة (Nozzle)، التوربينة، الضاغط، وصمام الخنق.` },
+          { name: `ثيرمو ٦.pdf`, type: `ملخص محاضرة 6`, desc: `شرح مسائل الأنظمة المفتوحة والمضخات والتوربينات.` }
+        ]
+      },
+      {
+        id: `sec-8-2`,
+        num: `سكشن 8 (ج2)`,
+        title: `الضاغط والمبادلات الحرارية والخلط`,
+        topic: `Compressor, Mixing Chamber & Heat Exchanger`,
+        audioFile: `سكشن8 ثيرمو 2.m4a`,
+        summary: `يستكمل الجزء الثاني من السكشن الثامن أجهزة التدفق المستقر: غرف الخلط (Mixing Chambers) التي قد تحوي مدخلين ومخرجاً أو العكس، وحساب الإنثالبي المجهولة ثم الرجوع للجداول لإيجاد الحرارة، إضافة إلى التمهيد للمبادلات الحرارية (Heat Exchangers) حيث يتبادل مائعان الطاقة دون اختلاط.`,
+        keyPoints: [
+          `اتزان الكتلة في غرف الخلط ذات مدخلين ومخرج: ṁ_1 + ṁ_2 = ṁ_3.`,
+          `اتزان الطاقة للخلط الأديباتي: ṁ_1*h_1 + ṁ_2*h_2 = ṁ_3*h_3.`,
+          `في المبادل الحراري لا يوجد شغل (Ẇ = 0) وتكون الحرارة المفقودة من المائع الساخن تساوي المكتسبة للبارد: ṁ_h*(h_in - h_out) = ṁ_c*(h_out - h_in).`
+        ],
+        formulas: [
+          { label: `اتزان الطاقة في المبادل`, math: `m_dot_w * (h2 - h1) = m_dot_R * (h3 - h4)` },
+          { label: `غرفة الخلط`, math: `m_dot_1*h1 + m_dot_2*h2 = (m_dot_1 + m_dot_2)*h3` }
+        ],
+        transcript: [
+          `ممكن أديك مدخل ومخرجين أو مدخلين ومخرج في أجهزة الخلط والضواغط؛ تشتغل على اتزان الكتلة واتزان الطاقة وتجيب قيمة الـ h من القانون، وبعد كده تدخل بها الجدول وتجيب T و x.`,
+          `آخر جهاز موجود معانا في الأنظمة المفتوحة هو المبادل الحراري (Heat Exchanger)، وفكرته إن المائع الساخن بيسخّن البارد من غير ما يختلطوا ببعض، وبنعمل عليه Energy Balance مباشرة، والمرة الجاية نربط الأجهزة دي كلها مع بعض في الدورات (Cycles).`
+        ],
+        files: [
+          { name: `Mechanical Engineering.pdf`, type: `مرجع ومسائل`, desc: `معادلة المبادل الحراري بين الماء والفريون (mw*h1 + mR*h3 = mw*h2 + mR*h4).` },
+          { name: `محاضره 6 ثيرمو.pdf`, type: `سلايدات ومحاضرات`, desc: `أمثلة أجهزة الخلط والمبادلات الحرارية.` }
+        ]
+      },
+      {
+        id: `sec-9`,
+        num: `سكشن 9`,
+        title: `دورة التبريد، معامل الأداء (COP)، ومسألة البالون`,
+        topic: `Vapor-Compression, COP & Tank-Balloon Charging`,
+        audioFile: `سكشن 9 ثيرمو.m4a`,
+        summary: `يشرح السكشن التاسع مكونات دورة التبريد بالضغط: الضاغط (Compressor يرفع الضغط ويأخذ شغلاً سالباً)، المكثف (Condenser يطرد حرارة -Q_H)، وصمام التمدد. كما يوضح قاعدة إشارات W و Q عند التعويض، وحساب معامل الأداء COP، وحساب Q = m*c_v*(T2 - T1) للغاز المثالي، ثم يشرح مسألة شحن البالون من خزان حتى يصل الضغط لـ 600 kPa ثم غلق المحبس.`,
+        keyPoints: [
+          `الضاغط يرفع الضغط؛ والمكثف يبرد الفريون ويطرد حرارة (-Q_cond).`,
+          `عند حساب Q للضاغط من القانون Q - W = m*(u2 - u1) للغاز المثالي: نحتاج لإيجاد T2 من PV=mRT ثم نضرب في cv.`,
+          `في الامتحان يتكرر حساب معامل الأداء COP = Q_L / W_in.`,
+          `في مسألة الخزان والبالون (Unsteady State): m1 = m2 + m3 حيث الحالة 2 للبالون قبل الغلق والحالة 3 للخزان.`
+        ],
+        formulas: [
+          { label: `معامل الأداء للتبريد`, math: `COP_R = Q_L / |W_comp| = (h1 - h4) / (h2 - h1)` },
+          { label: `الغاز المثالي في الضاغط`, math: `Q - W = m * c_v * (T2 - T1)` },
+          { label: `اتزان الكتلة للشحن/التفريغ`, math: `m_initial = m_final_tank + m_balloon` }
+        ],
+        transcript: [
+          `أول جهاز في دورة الفريون هو الكومبريسور وبيزود الضغط، وبعده الكوندنسر بيبرد الفريون ويرمي حرارته (-Q_cond)، وبعده صمام التمدد والمبخر. في مسائل الكومبريسور لو عاوز الـ Q لازم تحسب T2 من علاقة الغاز المثالي وبعدها تعوض في m*cv*(T2 - T1).`,
+          `وزي ما دايماً بيجي في الامتحان، بيطلب الـ COP = (h_out - h_in) على شغل الضاغط.`,
+          `وفي مسألة الخزان والبالون: فتحنا المحبس لحد ما الضغط في البالون وصل لـ 600 kPa وقفلنا المحبس. هنا عندنا 3 حالات: m1 = m2 + m3، وتركز إن State 1 للبالون و State 2 للبالون وقت قفل المحبس، مالناش دعوة بالخزان إلا في فرق الكتلة.`
+        ],
+        files: [
+          { name: `Fundamentals of Thermodynamics, 8th Edition.pdf`, type: `مرجع أساسي`, desc: `الفصل التاسع (9.13 و Cascade Cycle R-410a / R-23) ومعامل الأداء.` },
+          { name: `مراجعة ثيرمو - كهرباء.pdf`, type: `مراجعة`, desc: `مسائل الضاغط ومعامل الأداء والتدفق غير المستقر.` }
+        ]
+      },
+      {
+        id: `sec-10`,
+        num: `سكشن 10`,
+        title: `القانون الثاني للديناميكا الحرارية (مسألة 7.44)`,
+        topic: `Second Law, Heat Engine, Refrigerator & AC`,
+        audioFile: `سكشن ثيرمو 10.m4a`,
+        summary: `مدخل تطبيقي شامل للقانون الثاني للديناميكا الحرارية وحل المسألة 7.44. يشرح الفرق الجوهري بين المحرك الحراري (Heat Engine يستقبل QH من TH ويُخرج W ويلقي QL) وبين الثلاجة والتكييف (يسحبان QL من الغرفة ذات 22°C أو 5°C ويلقيان QH للشارع ذي 40°C)، موضحاً لماذا يجب رسم مخطط الأسهم في مسائل القانون الثاني.`,
+        keyPoints: [
+          `في القانون الثاني لا تعتمد على القراءة السريعة؛ ارسم الخزان الساخن TH والبارد TL واتجاه أسهم QH و QL و W أولاً.`,
+          `المحرك الحراري (Heat Engine): يستمد QH من المصدر الساخن لينتج W_net ويلقي QL.`,
+          `التكييف والثلاجة: يسحبان حرارة QL من الوسط البارد (مثل غرفة 22°C أو ثلاجة 5°C) باستخدام شغل كهربائي ليطرداها إلى الجو الساخن (40°C).`,
+          `يفصل حساس التكييف ويعود للعمل بسبب تسرب الحرارة المستمر من الجو الخارجي الأعلى حرارة.`
+        ],
+        formulas: [
+          { label: `كفاءة المحرك الحراري`, math: `eta_th = W_net / Q_H = 1 - (Q_L / Q_H)` },
+          { label: `كفاءة كارنو العكوسة`, math: `eta_Carnot = 1 - (T_L / T_H)   (T in Kelvin)` },
+          { label: `معامل أداء كارنو للثلاجة`, math: `COP_R,max = T_L / (T_H - T_L)` }
+        ],
+        transcript: [
+          `النهارده في السكند لو بنحل مسألة 7.44 من شيت 7: أول خطوة تفتح المسألة تلاقيها بتتكلم عن Heat Engine، تروح ترسم المستودع الساخن T_H بيدي كمية حرارة Q_H للمحرك وبيطلع شغل W وبيرمي Q_L للمستودع البارد.`,
+          `أما التكييف والثلاجة فعكس الاتجاه: لو درجة حرارة الغرفة 22°C والشارع 40°C، التكييف بيسحب حرارة Q_L من جوه الغرفة ويرميها بره في الشارع بمساعدة شغل الضاغط. وفي الشتاء الثلاجة بتشتغل أقل لأن فرق الحرارة مع الوسط المحيط أقل، فكمية الحرارة المتسربة لجوه أقل.`
+        ],
+        files: [
+          { name: `Fundamentals-of-thermodynamics-Wiley-2009.pdf`, type: `مرجع أساسي`, desc: `الشكل 7.20 وإثبات أن دورة كارنو هي الأعلى كفاءة بين خزانين حراريين.` },
+          { name: `مراجعة ثيرمو.pdf`, type: `مراجعة شاملة`, desc: `مسائل القانون الثاني ومحركات كارنو الحرارية والثلاجات.` }
+        ]
+      },
+      {
+        id: `sec-11`,
+        num: `سكشن 11`,
+        title: `الدورات الحرارية (Rankine & Brayton) والإنتروبي`,
+        topic: `Steam Power Cycle, Gas Power & Entropy`,
+        audioFile: `سكشن_ثيرمو_11[1].m4a`,
+        summary: `يربط السكشن الحادي عشر الأجهزة الأربعة في دورة مغلقة (Cycle) ومفتوحة ميكانيكياً (مثل دورة الغاز). يقارن بين محطة القدرة البخارية (Steam Power Plant حيث شغل المضخة ضئيل جداً مقارنة بالتوربينة) ودورة التوربينة الغازية (حيث يستهلك الضاغط نسبة عالية من شغل التوربينة)، مع تقديم مبسط لمفهوم الإنتروبي والعشوائية وعدم الانعكاسية.`,
+        keyPoints: [
+          `90% من الدورات التي ندرسها مغلقة (مثل Rankine البخارية) و10% مفتوحة ميكانيكياً (مثل محرك الاحتراق الداخلي والتوربينة الغازية).`,
+          `في محطة البخار (Steam Power Plant): شغل المضخة صغير جداً ويمكن تشغيله كهربائياً من جزء ضئيل من إنتاج التوربينة.`,
+          `في دورة الغاز: شغل الضاغط (Compressor Work) عالٍ جداً مقارنة بشغل المضخة، لذا يوصل ميكانيكياً مباشرة على عمود التوربينة.`,
+          `الإنتروبي (Entropy) يعبر عن اتجاه العمليات وعدم الانعكاسية (Irreversibility) وازدياد العشوائية.`
+        ],
+        formulas: [
+          { label: `الشغل الصافي لدورة رانكن`, math: `W_net = W_turbine - W_pump = (h3 - h4) - (h2 - h1)` },
+          { label: `شغل المضخة غير القابل للانضغاط`, math: `w_pump = v1 * (P2 - P1)` },
+          { label: `الكفاءة الحرارية للدورة`, math: `eta_th = W_net / Q_in` }
+        ],
+        transcript: [
+          `بنوصل مخرج الجهاز الأول بمدخل التاني ومخرج التاني بمدخل التالت لحد ما نكوّن Cycle. في الـ Steam Power Plant شغل الـ Pump صغير جداً مقارنة بالتوربينة؛ إنما في الـ Gas Turbine شغل الـ Compressor عالي جداً فبنوصّله ميكانيكياً على طول بعمود التوربينة عشان نقلل الفواقد (Losses).`,
+          `أما الإنتروبي فهي مقياس للعشوائية وعدم الانعكاسية؛ أي عملية حقيقية فيها فواقد بتزود العشوائية ومستحيل ترجع للحالة الأولى من غير طاقة خارجية.`
+        ],
+        files: [
+          { name: `Fundamentals of Thermodynamics, 8th Edition.pdf`, type: `مرجع أساسي`, desc: `الفصل التاسع: دورات القدرة والتبريد مع تغير الطور (Rankine & Absorption).` },
+          { name: `Fundamentals-of-thermodynamics-Wiley-2009.pdf`, type: `مرجع أساسي`, desc: `مسائل 129 و 130 (محطة بخار 5 MPa, 400°C بقدرة 20,000 kW وكفاءة أيزنتروبية 85%).` }
+        ]
+      },
+      {
+        id: `sec-12`,
+        num: `سكشن 12`,
+        title: `دورة محرك الطائرة النفاثة والدورات المركبة`,
+        topic: `Jet Engine (Diffuser-Compressor-Turbine-Nozzle) & Combined Cycle`,
+        audioFile: `سكشن ثيرمو 12.m4a`,
+        summary: `يتناول السكشن الثاني عشر مسألة محرك الطائرة النفاثة (Turbojet Cycle) المتكررة جداً في الامتحانات (35 من أصل 40 امتحان سابق)، موضحاً تسلسل الأجهزة الخمسة: Diffuser (يحول سرعة الهواء إلى ضغط مبدئي) -> Compressor -> Combustor -> Gas Turbine -> Nozzle، مع التنبيه لدخول الدورات المركبة (Combined Cycle) كفكرة متقدمة حديثة.`,
+        keyPoints: [
+          `تسلسل النقاط في محرك الطائرة: 1 مدخل الضاغط (أو الناشر Diffuser) -> 2 مخرج الضاغط -> 3 مخرج غرفة الاحتراق -> 4 مخرج التوربينة -> 5 مخرج الفوهة (Nozzle).`,
+          `وظيفة الـ Diffuser: استغلال سرعة الهواء الداخل لرفعه إلى ضغط أعلى قبل دخوله الضاغط لتخفيف الحمل عن الكومبريسور.`,
+          `تساوي الشغل في التوربينة النفاثة المثالية: شغل التوربينة يساوي شغل الضاغط تماماً (W_T = W_C) والباقي يُسرّع الهواء في الفوهة لتوليد الدفع.`,
+          `انتبه في المذاكرة إلى المسائل المتقدمة في آخر كل فصل (مثل 70، 120، 130) والأفكار المركبة (Combined Cycles).`
+        ],
+        formulas: [
+          { label: `الإنثالبي الكلية للناشر/الفوهة`, math: `h + V^2 / 2 = h_0` },
+          { label: `اتزان القدرة في التربوجيت`, math: `W_dot_turbine = W_dot_compressor` },
+          { label: `سرعة الخروج من الفوهة`, math: `V_5 = sqrt(2 * (h4 - h5) * 1000)` }
+        ],
+        transcript: [
+          `محرك الطيارة فكرته إن الهواء اللي داخل بسرعة عالية عاوز أستغل السرعة دي بالـ Diffuser وأحولها لضغط مبدئي عشان أريّح الكومبريسور شوية؛ بعدها الكومبريسور، ثم الـ Combustor، ثم الـ Gas Turbine، وأخيراً الـ Nozzle.`,
+          `المسألة دي جت في حوالي 35 امتحان من أصل 40 امتحان سابق! الحاجة الوحيدة اللي ممكن تقلل احتمال نزولها منفردة هي إن تدخل مسألة Combined Cycle.`,
+          `نسمّي النقاط 1 عند مدخل الكومبريسور، 2 مخرجه، 3 بعد الاحتراق، 4 بعد التوربينة، 5 مخرج الفوهة؛ وخلي عينك دايماً على مسائل آخر الشابتر لأنها بتتكرر بأفكارها في الامتحانات.`
+        ],
+        files: [
+          { name: `Fundamentals-of-thermodynamics-Wiley-2009.pdf`, type: `مرجع أساسي`, desc: `الفصل السابع عشر (الشكل 17.9 للناشر والفوهة مع رقم ماخ M < 1 و M > 1) ومعادلة h + V²/2 = h0.` },
+          { name: `امتحانات ثيرمو 2026.pdf`, type: `امتحانات سابقة`, desc: `تطبيقات مسائل الدورات الغازية والمحركات النفاثة في الامتحانات.` }
+        ]
+      },
+      {
+        id: `sec-13`,
+        num: `سكشن 13`,
+        title: `المراجعة النهائية وتوجيهات حل الامتحان`,
+        topic: `Exam Strategy & Final Review`,
+        audioFile: `سكشن_ثيرمو_13[1].m4a`,
+        summary: `جلسة مراجعة وتوجيه ختامية تركز على الفهم الصافي بدون تشتيت الحفظ العددي المجرد، وإدارة وقت الامتحان، والتحقق من تحويل الوحدات (kJ vs J، MPa vs kPa، °C vs K) ومراجعة خطوات الحل المنظمة لضمان الدرجة الكاملة.`,
+        keyPoints: [
+          `الفهم هو الأساس: لا تعتمد على حفظ الأرقام دون تتبع الرسم البياني ومعادلات الاتزان.`,
+          `إدارة الوقت في الامتحان: ابدأ بالمسائل المباشرة (الجداول والدورات القياسية) ثم المسائل المركبة.`,
+          `قائمة المراجعة السريعة قبل التسليم: التحقق من الكتلة m (kJ أم kJ/kg)، الضغط المطلق، ووحدات السرعة (m²/s² ÷ 2000 للتحويل إلى kJ/kg).`
+        ],
+        formulas: [
+          { label: `تحويل طاقة الحركة إلى kJ/kg`, math: `ke = V^2 / 2000  (kJ/kg)` },
+          { label: `تحويل طاقة الوضع إلى kJ/kg`, math: `pe = (g * z) / 1000  (kJ/kg)` }
+        ],
+        transcript: [
+          `النهارده مش هنكتب أرقام كتير ولا هنصور سبورة، عايزين نركّز على الفهم الصافي ونلم المنهج كله في دماغنا بهدوء. لما تدخل الامتحان رتب أفكارك: حدد النظام مفتوح ولا مغلق، المائع ماء ولا غاز مثالي، وطبق معادلة الاتزان صح قبل ما تمسك الآلة الحاسبة.`
+        ],
+        files: [
+          { name: `مراجعة ثيرمو.pdf`, type: `مراجعة نهائية`, desc: `ملخص القوانين والمسائل الشاملة قبل الفاينال.` },
+          { name: `فاينال وميد ثيرمو2025.pdf`, type: `امتحانات سابقة`, desc: `نماذج امتحانات الميدتيرم والفاينال لعام 2025.` }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       3. DATA: LECTURES GROUNDED IN audio/ AND pdfs/
+       ============================================================ */
+    var LECTURES_DATA = [
+      {
+        id: `lec-1`,
+        num: `محاضرة 1`,
+        title: `مدخل الديناميكا الحرارية وترشيد وتخزين الطاقة`,
+        audioFile: `محاضرة ثيرمو-1.m4a`,
+        summary: `توضح المحاضرة الأولى الأهمية الاقتصادية والهندسية للديناميكا الحرارية في توليد الكهرباء وتكلفة الوقود للتوربينات، مع التفرقة الدقيقة بين مصطلحي ترشيد الطاقة (Energy Saving) وتخزين الطاقة (Energy Storage) داخل القاعات والمباني.`,
+        points: [
+          `تكلفة الوقود لتشغيل التوربينات وتوليد الكهرباء تمثل عبئاً اقتصادياً يتطلب رفع الكفاءة الحرارية.`,
+          `الفرق بين Energy Saving (ترشيد الاستهلاك وتقليل الفاقد) و Energy Storage (تخزين الطاقة لحين الحاجة).`,
+          `تطبيق عملي لحساب الأحمال الكهربائية داخل قاعة المحاضرات (التكييفات، المراوح، الإضاءة).`
+        ],
+        transcript: [
+          `توليد الكهرباء اللي بنستخدمه ده بيكلفني عملة صعبة وقيمة الوقود (Fuel) اللي بنضخه للتربينات عشان تولد كهرباء.`,
+          `طيب إيه اللي ممكن نعمله في قاعة زي دي فيها أربع تكييفات وتسع مراوح ولمبات عشان نعمل Energy Saving؟ فيه فرق كبير بين مصطلحين: Saving يعني ترشيد الاستهلاك، و Storage يعني تخزين الطاقة.`
+        ],
+        files: [
+          { name: `Thermodynamics 1.pdf`, type: `ملف المحاضرة 1`, desc: `مقدمة الديناميكا الحرارية، أنظمة الطاقة، والوحدات.` },
+          { name: `Fundamentals of Thermodynamics, 8th Edition.pdf`, type: `مرجع`, desc: `الفصل الأول: تطبيقات الطاقة والمحطات الحرارية.` }
+        ]
+      },
+      {
+        id: `lec-2`,
+        num: `محاضرة 2`,
+        title: `الأنظمة المفتوحة والمغلقة وتدفق الكتلة والطاقة`,
+        audioFile: `ثيرمو دايناميك١.m4a`,
+        summary: `تشرح المحاضرة الفرق الجوهري بين النظام المغلق (Closed System) والنظام المفتوح (Open System / Control Volume) باستخدام أمثلة واقعية مثل ضاغط الهواء ذي الرداخ (صمام السحب والطرد) وماسورة المياه المنزلية، وتوضح كيف يركز علم الثيرمودايناميك على اتزان الطاقة والمدخلات والمخرجات الكلية دون التعمق في تفاصيل الاحتكاك (التي يدرسها علم الموائع وانتقال الحرارة).`,
+        points: [
+          `النظام المفتوح (Control Volume) يشترط دخول أو خروج كتلة (Mass Flow Rate ṁ) عبر حدود النظام.`,
+          `مثال عملي: ضاغط الكاوتش (Compressor) يدخله الهواء عبر رداخ السحب ويخرج مضغوطاً عبر رداخ الطرد للخزان.`,
+          `الخواص الشاملة (Extensive مثل الحجم V) تنقسم بتقسيم النظام لنصفين، بينما الخواص المركزة (Intensive مثل T, P, ρ) لا تنقسم.`
+        ],
+        transcript: [
+          `أي نظام مفتوح فيه Mass in و Mass out (معدل انتقال الكتلة الزمني ṁ)، زي ماسورة المياه من المحطة لحد الحنفية أو زي الكومبريسور اللي فيه رداخ سحب ورداخ ديسشارج.`,
+          `علم الثيرموديناميك بيدرس Energy Balance كلي بين الداخل والخارج للمحطة، وبعدها في التصميم بتستعين بمعلومات ميكانيكا الموائع (Fluid Mechanics) وانتقال الحرارة (Heat Transfer) لحساب الفريكشن ومواسير Schedule 40 و 80.`,
+          `سؤال مهم: لما نقسم النظام نصين، الحجم يتقسم نصين (V/2)، طب ليه درجة الحرارة T والضغط P والكثافة ρ ما اتقسموش نصين؟ لأنها خواص مركزة (Intensive Properties) لا تعتمد على الكتلة.`
+        ],
+        files: [
+          { name: `Thermodynamics 2.pdf`, type: `ملف المحاضرة 2`, desc: `النظام المفتوح والمغلق، الخواص الشاملة والمركزة، والضغط.` }
+        ]
+      },
+      {
+        id: `lec-3`,
+        num: `محاضرة 3`,
+        title: `قراءة جداول الخواص والمقارنة عند 120°C و 500 kPa`,
+        audioFile: `محاضرة 3 ثيرمو.m4a`,
+        summary: `تدريب تفاعلي من المحاضرة الثالثة على فتح جداول الماء المشبع ومقارنة حالتين: الدخول بجدول الحرارة (عند 120°C لمعرفة Psat) أو الدخول بجدول الضغط (عند 500 kPa لمعرفة Tsat)، وتوضيح وجود جدول الطاقة الداخلية u للأنظمة المغلقة وجدول الإنثالبي h والإنتروبي s للأنظمة المفتوحة.`,
+        points: [
+          `الجدول المرتب بدرجة الحرارة يبدأ من أول صفحة حتى 190°C و 1254.4 kPa ثم يكمل في الصفحة التالية من 195°C.`,
+          `الجزء الخاص بـ u (الطاقة الداخلية) للنظام المغلق، والجزء المقابل الخاص بـ h (الإنثالبي) و s (الإنتروبي) للنظام المفتوح.`,
+          `عبارة "تُحدَّد الحالة بخاصيتين مستقلتين" (Two independent properties): عند معرفة P و T نقارن T مع Tsat أو P مع Psat.`
+        ],
+        transcript: [
+          `افتحوا معايا أول صفحة في جداول البخار (Saturated Water): العمود الأول على الشمال فيه Temperature لحد 190، والصفحة دي بتاعة الـ Internal Energy (u). الصفحة اللي بعدها بتكرر نفس درجات الحرارة لكن بتجيب الإنثالبي (h) بتاعة الأوبن سيستم والإنتروبي (s).`,
+          `عندنا خاصيتين: ضغط 500 kPa ودرجة حرارة معينة؛ جروب يدخل بجدول الحرارة عند 120°C يجيب Psat، وجروب يدخل بجدول الضغط عند 500 kPa يجيب Tsat ونقارن عشان نعرف الحالة مشبعة ولا محمصة.`
+        ],
+        files: [
+          { name: `Thermodynamic Tables-2024 (2).pdf`, type: `جداول الخواص`, desc: `صفحات جداول الماء المشبع بالضغط ودرجة الحرارة.` }
+        ]
+      },
+      {
+        id: `lec-4`,
+        num: `محاضرة 4`,
+        title: `انتقال الحرارة والعزل الحراري على حدود النظام`,
+        audioFile: `محاضرة 4ثيرمو.m4a`,
+        summary: `تتناول المحاضرة الرابعة شروط انتقال الحرارة عبر حدود النظام (System Boundary): عند انعدام فرق درجات الحرارة (ΔT = 0) لا يحدث انتقال حرارة، وكيفية وضع مادة عازلة (Thermal Insulation) على السطح الخارجي للماسورة لتقليل الفاقد الحراري إلى الصفر تقريباً (عملية أديباتية).`,
+        points: [
+          `انتقال الحرارة يتطلب فرقاً في درجات الحرارة (ΔT ≠ 0)؛ إذا كان ΔT = 0 فإن Q = 0.`,
+          `حدود النظام (System Boundary) هي الغلاف الخارجي الذي تُقاس عبره الطاقة الداخلة والخارجة.`,
+          `وضع العزل الحراري (Insulation Material) على جسم الماسورة يقلل معدل انتقال الحرارة لحماية التصميم وتقليل الفقد.`
+        ],
+        transcript: [
+          `لو كانت ΔT بزيرو طبعاً مافيش انتقال حرارة. هنا بيقولك Placing insulation material over the pipe؛ يعني عندي ماسورة بحط عليها مادة عازلة على حدود النظام (Boundary) من بره عشان أقلل الـ Heat Transfer rate وأمنع الفقد في المناطق الخطرة أو الحساسة في التصميم.`
+        ],
+        files: [
+          { name: `Mechanical Engineering.pdf`, type: `ملف مرجعي`, desc: `مسائل انتقال الحرارة، العزل الحراري، وحساب الطاقة الداخلة والخارجة.` }
+        ]
+      },
+      {
+        id: `lec-5`,
+        num: `محاضرة 5`,
+        title: `حساب الشغل بالكيلو جول وتطبيقات التوربينة`,
+        audioFile: `محاضرة ثيرمو.m4a`,
+        summary: `تحذر المحاضرة الخامسة من خطأ شائع في الامتحانات وهو إغفال ضرب الشغل النوعي (kJ/kg) في الكتلة (m kg) للحصول على الشغل الكلي بالكيلو جول (kJ) — مثل مثال 80 kJ/kg × 2 kg = 160 kJ — كما تطبق على حساب الطاقة المفقودة بالإشارة السالبة (-210) واستخراج قيمة الإنثالبي h2 للتوربينة (3002.5 kJ/kg).`,
+        points: [
+          `انتبه جيداً للوحدة المطلوبة في السؤال: الشغل النوعي (w بالـ kJ/kg) أم الشغل الكلي (W = m * w بالـ kJ).`,
+          `الفقد الحراري من النظام يُعوض بإشارة سالبة (مثل Q = -210).`,
+          `في مسائل التوربينة البخارية ارسم التوربينة وحدد نقاط الدخول والخروج (مثل h2 = 3002.5 kJ/kg) قبل حساب القدرة.`
+        ],
+        transcript: [
+          `أنت ممكن تحل المسألة Specific وتطلع معاك الشغل 80 kJ/kg، وتنسى تضرب في الكتلة اللي هي 2 kg بينما زميلك يضرب ويطلعها 160 kJ؛ فتأكد دايماً من المطلوب هل هو بالكيلو جول ولا بالكيلو جول على الكيلوجرام.`,
+          `وبالنسبة للحرارة المفقودة: ده فقد (Loss) يبقى نخليه بالماينس (-210). بعدها نرسم التوربينة من 2 إلى 3 ونجيب h2 = 3002.5 kJ/kg ونعوض في معادلة التوربينة.`
+        ],
+        files: [
+          { name: `محاضره 5 ثيرمو.pdf`, type: `سلايدات المحاضرة 5`, desc: `تطبيقات الشغل، الطاقة الداخلية، والقانون الأول.` }
+        ]
+      },
+      {
+        id: `lec-6`,
+        num: `محاضرة 6`,
+        title: `القانون الأول للأنظمة المفتوحة وأمثلة حجم التحكم`,
+        audioFile: ``,
+        summary: `محتوى المحاضرة السادسة المرتبط بملفات السلايدات الثلاثة في المجلد pdfs/: تحليل معادلة استمرارية الكتلة ومعادلة حفظ الطاقة في حجم التحكم (Control Volume) عبر الأجهزة الهندسية الستة: الفوهة، الناشر، التوربينة، الضاغط، صمام الخنق، والمبادل الحراري.`,
+        points: [
+          `معادلة حفظ الكتلة للتدفق المستقر: Σ ṁ_in = Σ ṁ_out، و ṁ = ρ * A * V = A * V / v.`,
+          `صمام الخنق (Throttling Valve): إجراء أديباتي بلا شغل يؤدي إلى ثبات الإنثالبي h1 = h2.`,
+          `الفوهة (Nozzle): تحول الإنثالبي إلى طاقة حركة لزيادة السرعة (V2 >> V1) مع إهمال الشغل والحرارة.`
+        ],
+        transcript: [
+          `تضم هذه المحاضرة العرض التقديمي الكامل للفصل السادس (الأنظمة المفتوحة) في ملفات محاضره 6 ثيرمو.pdf و Thermodynamics 6.pdf و ثيرمو ٦.pdf.`,
+          `يمكنك معاينة وفتح ملفات السلايدات أدناه أو ربط تسجيل صوتي محلي لها إذا توفر لديك على جهازك.`
+        ],
+        files: [
+          { name: `محاضره 6 ثيرمو.pdf`, type: `سلايدات المحاضرة 6`, desc: `العرض العربي/المعتمد لقوانين الأنظمة المفتوحة.` },
+          { name: `Thermodynamics 6.pdf`, type: `سلايدات إنجليزية`, desc: `أمثلة الفوهات والتوربينات والمبادلات الحرارية.` },
+          { name: `ثيرمو ٦.pdf`, type: `ملخص إضافي`, desc: `تمارين محلولة على حجم التحكم وتدفق البخار.` }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       4. DATA: REAL EXAM PDFs & WORKED PROBLEMS FROM SOURCES
+       ============================================================ */
+    var EXAMS_DATA = [
+      { name: `نموذج_إجابة_امتحان_ميد_تيرم_20261.pdf`, cat: `mid`, title: `نموذج إجابة امتحان ميدتيرم 2026`, desc: `النموذج الرسمي المعتمد لخطوات توزيع الدرجات وإجابات الميدتيرم.` },
+      { name: `امتحانات ثيرمو 2026.pdf`, cat: `final`, title: `تجميعة امتحانات ثيرمو 2026`, desc: `أحدث نماذج الامتحانات الشاملة للعام 2026.` },
+      { name: `فاينال وميد ثيرمو2025.pdf`, cat: `final`, title: `امتحانات فاينال وميدتيرم 2025`, desc: `أفكار امتحانات 2025 للأنظمة المغلقة والمفتوحة والدورات.` },
+      { name: `Mid term Solution 24-25.pdf`, cat: `mid`, title: `حل امتحان ميدتيرم 2024–2025`, desc: `حلول تفصيلية لمسائل المكبس والغاز المثالي وجداول البخار.` },
+      { name: `فاينال 2024.pdf`, cat: `final`, title: `امتحان فاينال 2024`, desc: `مسائل القانون الثاني ودورات القدرة والتبريد.` },
+      { name: `حل ميد ٢٠٢٢ آلية.pdf`, cat: `mid`, title: `حل ميدتيرم 2022 — قوى آلية`, desc: `حلول خطوة بخطوة لمسائل القوى الميكانيكية والمكابس.` },
+      { name: `امتحانات مدني.pdf`, cat: `final`, title: `نماذج امتحانات ثيرمودايناميك (مدني)`, desc: `تمارين تطبيقية متنوعة في الخواص والحرارة والشغل.` },
+      { name: `مراجعة ثيرمو - كهرباء.pdf`, cat: `review`, title: `مذكرة مراجعة ثيرمو — قسم كهرباء`, desc: `مراجعة مركزة على المسائل الأكثر تكراراً لطلبة كهرباء.` },
+      { name: `مراجعة ثيرمو.pdf`, cat: `review`, title: `المراجعة الشاملة لمادة الثيرمودايناميك`, desc: `ملخص القوانين الذهبية ومسائل التدريب النهائية.` }
+    ];
+
+    var WORKED_PROBLEMS = [
+      {
+        title: `مسألة 3.40 — الطاقة المتبددة لمقاومة الهواء`,
+        source: `Fundamentals of Thermodynamics, 8th Edition`,
+        given: `A = 4 m², P = 100 kPa, T = 290 K, V = 90 km/h = 25 m/s, t = 30 min = 1800 s`,
+        steps: [
+          `كثافة الهواء: rho = P / (R*T) = 100 / (0.287 * 290) = 1.2015 kg/m³`,
+          `قوة السحب: F_drag = 0.225 * A * rho * V² = 0.225 * 4 * 1.2015 * 25² = 675.8 N`,
+          `المسافة المقطوعة: d = V * t = 25 * 1800 = 45,000 m`,
+          `الطاقة المستهلكة: W = F_drag * d = 675.8 * 45,000 = 30.41 MJ`
+        ]
+      },
+      {
+        title: `مسألة البخار الأديباتي عند 300 kPa`,
+        source: `Mechanical Engineering.pdf`,
+        given: `P2 = 300 kPa, x2 = 0.962, u_f = 561.15 kJ/kg, u_fg = 1982.4 kJ/kg, m = 0.80645 kg, u1 = 2772.6 kJ/kg, Q = 0`,
+        steps: [
+          `حساب الطاقة الداخلية النهائية: u2 = 561.15 + 0.962 * 1982.4 = 2468.21 kJ/kg`,
+          `القانون الأول الأديباتي: 0 = m*(u2 - u1) + W_1-2`,
+          `الشغل الخارج: W_1-2 = -0.80645 * (2468.21 - 2772.6) = +245.46 kJ (إشارة موجبة = شغل خارج من البخار)`
+        ]
+      },
+      {
+        title: `مسألة 3.43 — تمدد نابض خطي`,
+        source: `Fundamentals of Thermodynamics, 8th Edition`,
+        given: `k_s = 500 N/m, Δx = 100 mm = 0.1 m`,
+        steps: [
+          `القوة المطلوبة عند أقصى استطالة: F = k_s * Δx = 500 * 0.1 = 50 N`,
+          `الشغل المبذول على النابض: W = 0.5 * k_s * (Δx)² = 0.5 * 500 * (0.1)² = 2.5 J`
+        ]
+      },
+      {
+        title: `مثال 13.5 — نسبة الهواء للوقود النظري للميثان`,
+        source: `Fundamentals of Thermodynamics, 8th Edition (Ch. 13)`,
+        given: `CH4 + 2 O2 + 2(3.76) N2 -> CO2 + 2 H2O + 7.52 N2`,
+        steps: [
+          `مولات الهواء لكل مول ميثان = 2 + 7.52 = 9.52 kmol`,
+          `الكتلة المولية للهواء = 28.97 kg/kmol، وللميثان = 16.0 kg/kmol`,
+          `نسبة الهواء إلى الوقود النظري: AF_theo = (9.52 * 28.97) / 16.0 = 17.23 kg air / kg fuel`,
+          `عند استخدام 18.97 kg air/kg fuel تكون نسبة الهواء النظري = 18.97 / 17.23 = 110%`
+        ]
+      }
+    ];
+
+    /* ============================================================
+       5. DATA: REAL STEAM TABLE & TABLE A.2 FROM SOURCES
+       ============================================================ */
+    var STEAM_TABLE_DATA = [
+      { t: 195, p: 1397.8, vf: 0.001149, vg: 0.14105, uf: 828.36, ug: 2592.79, hf: 829.96, hg: 2789.96, sf: 2.2835, sg: 6.4697 },
+      { t: 200, p: 1553.8, vf: 0.001156, vg: 0.12736, uf: 850.64, ug: 2595.29, hf: 852.43, hg: 2793.18, sf: 2.3308, sg: 6.4322 },
+      { t: 210, p: 1906.3, vf: 0.001173, vg: 0.10441, uf: 895.51, ug: 2599.44, hf: 897.75, hg: 2798.48, sf: 2.4247, sg: 6.3584 },
+      { t: 220, p: 2317.8, vf: 0.001190, vg: 0.08619, uf: 940.85, ug: 2602.35, hf: 943.61, hg: 2802.12, sf: 2.5177, sg: 6.2860 },
+      { t: 230, p: 2794.9, vf: 0.001209, vg: 0.07158, uf: 986.72, ug: 2603.89, hf: 990.10, hg: 2803.95, sf: 2.6099, sg: 6.2146 },
+      { t: 240, p: 3344.2, vf: 0.001229, vg: 0.05976, uf: 1033.19, ug: 2603.95, hf: 1037.31, hg: 2803.81, sf: 2.7015, sg: 6.1436 },
+      { t: 250, p: 3973.0, vf: 0.001251, vg: 0.05013, uf: 1080.37, ug: 2602.37, hf: 1085.34, hg: 2801.52, sf: 2.7927, sg: 6.0729 },
+      { t: 260, p: 4688.6, vf: 0.001276, vg: 0.04220, uf: 1128.37, ug: 2599.01, hf: 1134.35, hg: 2796.89, sf: 2.8837, sg: 6.0018 },
+      { t: 270, p: 5498.7, vf: 0.001302, vg: 0.03564, uf: 1177.33, ug: 2593.66, hf: 1184.49, hg: 2789.65, sf: 2.9750, sg: 5.9301 },
+      { t: 280, p: 6411.7, vf: 0.001332, vg: 0.03017, uf: 1227.43, ug: 2586.09, hf: 1235.97, hg: 2779.53, sf: 3.0667, sg: 5.8570 },
+      { t: 290, p: 7436.0, vf: 0.001366, vg: 0.02557, uf: 1278.89, ug: 2575.99, hf: 1289.04, hg: 2766.13, sf: 3.1593, sg: 5.7821 },
+      { t: 300, p: 8581.0, vf: 0.001404, vg: 0.02167, uf: 1331.97, ug: 2562.96, hf: 1344.01, hg: 2748.94, sf: 3.2533, sg: 5.7044 },
+      { t: 310, p: 9856.6, vf: 0.001447, vg: 0.01835, uf: 1387.03, ug: 2546.40, hf: 1401.29, hg: 2727.27, sf: 3.3492, sg: 5.6229 },
+      { t: 320, p: 11274.0, vf: 0.001499, vg: 0.01549, uf: 1444.55, ug: 2525.48, hf: 1461.45, hg: 2700.08, sf: 3.4479, sg: 5.5361 },
+      { t: 330, p: 12845.0, vf: 0.001561, vg: 0.01300, uf: 1505.24, ug: 2498.91, hf: 1525.29, hg: 2665.85, sf: 3.5506, sg: 5.4416 },
+      { t: 340, p: 14586.0, vf: 0.001638, vg: 0.01080, uf: 1570.26, ug: 2464.53, hf: 1594.15, hg: 2622.01, sf: 3.6593, sg: 5.3356 },
+      { t: 350, p: 16514.0, vf: 0.001740, vg: 0.00881, uf: 1641.81, ug: 2418.39, hf: 1670.54, hg: 2563.92, sf: 3.7776, sg: 5.2111 },
+      { t: 360, p: 18651.0, vf: 0.001892, vg: 0.00694, uf: 1725.19, ug: 2351.47, hf: 1760.48, hg: 2481.00, sf: 3.9146, sg: 5.0525 },
+      { t: 370, p: 21028.0, vf: 0.002213, vg: 0.00493, uf: 1843.84, ug: 2228.53, hf: 1890.37, hg: 2332.12, sf: 4.1104, sg: 4.7972 },
+      { t: 374.1, p: 22089.0, vf: 0.003155, vg: 0.00315, uf: 2029.58, ug: 2029.58, hf: 2099.26, hg: 2099.26, sf: 4.4297, sg: 4.4297 }
+    ];
+
+    var CRITICAL_CONSTANTS = [
+      { sub: `Ammonia`, formula: `NH3`, mw: `17.031`, tc: `405.5`, pc: `11.35`, vc: `0.00426` },
+      { sub: `Argon`, formula: `Ar`, mw: `39.948`, tc: `150.8`, pc: `4.87`, vc: `0.00188` },
+      { sub: `Carbon dioxide`, formula: `CO2`, mw: `44.01`, tc: `304.1`, pc: `7.38`, vc: `0.00212` },
+      { sub: `Carbon monoxide`, formula: `CO`, mw: `28.01`, tc: `132.9`, pc: `3.50`, vc: `0.00333` },
+      { sub: `Helium`, formula: `He`, mw: `4.003`, tc: `5.19`, pc: `0.227`, vc: `0.0143` },
+      { sub: `Hydrogen (normal)`, formula: `H2`, mw: `2.016`, tc: `33.2`, pc: `1.30`, vc: `0.0323` },
+      { sub: `Methane`, formula: `CH4`, mw: `16.043`, tc: `190.4`, pc: `4.60`, vc: `0.00615` },
+      { sub: `Nitrogen`, formula: `N2`, mw: `28.013`, tc: `126.2`, pc: `3.39`, vc: `0.0032` },
+      { sub: `Oxygen`, formula: `O2`, mw: `31.999`, tc: `154.6`, pc: `5.04`, vc: `0.00229` },
+      { sub: `Propane`, formula: `C3H8`, mw: `44.094`, tc: `369.8`, pc: `4.25`, vc: `0.00454` },
+      { sub: `Refrigerant mixture (R-410a)`, formula: `R-410a`, mw: `72.585`, tc: `344.5`, pc: `4.90`, vc: `0.00218` },
+      { sub: `Tetrafluoroethane (R-134a)`, formula: `CF3CH2F`, mw: `102.03`, tc: `374.2`, pc: `4.06`, vc: `0.00197` },
+      { sub: `Chlorodifluoromethane (R-22)`, formula: `CHClF2`, mw: `86.469`, tc: `369.3`, pc: `4.97`, vc: `0.00191` },
+      { sub: `Water`, formula: `H2O`, mw: `18.015`, tc: `647.3`, pc: `22.12`, vc: `0.00317` }
+    ];
+
+    /* ============================================================
+       6. DATA: QUIZ QUESTIONS (TEST YOURSELF)
+       ============================================================ */
+    var QUIZ_DATA = [
+      {
+        id: `q1`,
+        cat: `basics`,
+        q: `عند تقسيم نظام حراري متجانس إلى نصفين متماثلين، أي الخواص التالية ينقسم إلى النصف؟`,
+        opts: [`درجة الحرارة (T) والضغط (P)`, `الحجم الكلي (V) والكتلة (m)`, `الكثافة (ρ) والضغط (P)`, `جميع الخواص تنقسم للنصف`],
+        ans: 1,
+        exp: `الحجم والكتلة خواص شاملة (Extensive Properties) تعتمد على كمية المادة فتنقسم للنصف، بينما T و P و ρ خواص مركزة (Intensive) لا تتغير بتقسيم النظام.`
+      },
+      {
+        id: `q2`,
+        cat: `basics`,
+        q: `إذا كانت درجة حرارة الماء 60°C والحجم النوعي له أقل من القيمة الجدولية vf (v < vf)، فما حالة الماء؟`,
+        opts: [`بخار محمص (Superheated Vapor)`, `خليط مشبع (Saturated Mixture)`, `سائل مضغوط/مبرد (Compressed / Subcooled Liquid)`, `نقطة حرجة (Critical Point)`],
+        ans: 2,
+        exp: `عند مقارنة الحجم النوعي المعطى عند درجة الحرارة: إذا كان v < vf فالمادة في طور السائل المضغوط أو المبرد (Subcooled / Compressed Liquid).`
+      },
+      {
+        id: `q3`,
+        cat: `basics`,
+        q: `لماذا لا ترتفع درجة غليان الماء عند 100°C إذا كان الإناء مفتوحاً ونسحب الهواء أو نضغط من فوقه؟`,
+        opts: [`لأن الماء سائل غير قابل للانضغاط بنسبة 100%`, `لأن الضغط أو التفريغ يتطلب وعاءً مغلقاً (Closed Container) لعزل السطح عن الجو`, `لأن البخار يختفي عند 100°C`, `لأن الحرارة النوعية تصبح صفراً`],
+        ans: 1,
+        exp: `كما وُضح في سكشن 2: في الإناء المفتوح يتساوى السطح دائماً مع الضغط الجوي، لذا يتطلب رفع الضغط أو عمل Vacuum وعاءً مغلقاً.`
+      },
+      {
+        id: `q4`,
+        cat: `basics`,
+        q: `ما الغازان اللذان يمكن معاملتهما كغاز مثالي (Ideal Gas) بسهولة في الظروف الاعتيادية كما ورد في سكشن 5؟`,
+        opts: [`الماء والفريون R-134a`, `النيتروجين N2 وثاني أكسيد الكربون CO2`, `الأمونيا المشبعة فقط`, `بخار الماء عند النقطة الحرجة`],
+        ans: 1,
+        exp: `الهواء الجوي يتكون من 78% نيتروجين N2، ويُعامل N2 و CO2 كغازين مثاليين في مسائل الأسطوانة والضغط المنخفض نسبياً.`
+      },
+      {
+        id: `q5`,
+        cat: `firstlaw`,
+        q: `حسب قاعدة الإشارات المعتمدة في سكشن 8، ما إشارة الشغل لكل من التوربينة (Turbine) والضاغط (Compressor)؟`,
+        opts: [`التوربينة سالبة والضاغط موجب`, `التوربينة موجبة (شغل خارج) والضاغط سالب (شغل داخل)`, `كلاهما موجب دائماً`, `كلاهما سالب دائماً`],
+        ans: 1,
+        exp: `التوربينة تعطي شغلاً مفيداً للخارج (W_out > 0)، بينما يستهلك الضاغط أو المضخة شغلاً من الخارج (W_in < 0).`
+      },
+      {
+        id: `q6`,
+        cat: `firstlaw`,
+        q: `في مسألة البخار الأديباتية عند 300 kPa: إذا كانت m = 0.80645 kg و u1 = 2772.6 kJ/kg و u2 = 2468.21 kJ/kg، فكم يبلغ الشغل الخارج؟`,
+        opts: [`-245.46 kJ`, `+245.46 kJ`, `+304.39 kJ`, `صفر لأنها أديباتية`],
+        ans: 1,
+        exp: `من القانون الأول 0 = m(u2 - u1) + W، إذن W = -0.80645 * (2468.21 - 2772.6) = +245.46 kJ.`
+      },
+      {
+        id: `q7`,
+        cat: `firstlaw`,
+        q: `إذا تضاعفت استطالة نابض خطي معامله k_s = 500 N/m إلى Δx = 100 mm، فما الشغل المبذول؟`,
+        opts: [`50 J`, `25 J`, `2.5 J`, `5.0 J`],
+        ans: 2,
+        exp: `Δx = 0.1 m، إذن W = 0.5 * k_s * (Δx)² = 0.5 * 500 * 0.01 = 2.5 J (بينما القوة النهائية F = 50 N).`
+      },
+      {
+        id: `q8`,
+        cat: `firstlaw`,
+        q: `عند حل مسألة بالون مرن مغلق يتغير حجمه مع تمدد الغاز، ما الكمية الثابتة يقيناً بين الحالتين؟`,
+        opts: [`الضغط الداخلي P`, `الحجم V`, `الكتلة m (Control Mass)`, `درجة الحرارة T`],
+        ans: 2,
+        exp: `البالون المغلق يمنع تسرب المائع، لذا فالكتلة m ثابتة (m1 = m2) رغم تغير الحجم والضغط ودرجة الحرارة.`
+      },
+      {
+        id: `q9`,
+        cat: `secondlaw`,
+        q: `في التكييف عندما تكون الغرفة 22°C والشارع 40°C، ما وظيفة التكييف ديناميكياً؟`,
+        opts: [`سحب حرارة QL من الغرفة وطرد حرارة أكبر QH للشارع باستخدام شغل الضاغط`, `توليد شغل كهربائي من فرق الحرارتين`, `تجميد الهواء دون طرد حرارة للخارج`, `إلغاء القانون الثاني`],
+        ans: 0,
+        exp: `التكييف يعمل كمضخة تبريد (Refrigerator): يسحب حرارة QL من الحيز البارد (22°C) ويلقي QH = QL + W_in للوسط الساخن (40°C).`
+      },
+      {
+        id: `q10`,
+        cat: `secondlaw`,
+        q: `لماذا يُوصَل الضاغط مباشرة على عمود التوربينة في دورة التوربينة الغازية بينما تُدار المضخة كهربائياً في محطة البخار؟`,
+        opts: [`لأن شغل الضاغط كبير جداً مقارنة بشغل المضخة الصغيرة`, `لأن المضخة لا تعمل بالكهرباء`, `لأن البخار لا يمر بالتوربينة`, `لتقليل سرعة الفوهة`],
+        ans: 0,
+        exp: `شغل ضخ السائل (v·ΔP) صغير جداً مقارنة بشغل ضغط الغازات، لذا فإن توصيل الضاغط ميكانيكياً مباشرة يوفر فواقد التحويل الكهربائي.`
+      },
+      {
+        id: `q11`,
+        cat: `secondlaw`,
+        q: `ما وظيفة الناشر (Diffuser) في مقدمة محرك الطائرة النفاثة قبل الضاغط؟`,
+        opts: [`تخفيض الضغط لزيادة السرعة`, `تحويل جزء من طاقة حركة الهواء الداخل إلى ضغط لتخفيف العبء عن الضاغط`, `حرق الوقود`, `تكثيف البخار`],
+        ans: 1,
+        exp: `الناشر يستغل سرعة اندفاع الهواء نحو المحرك فيرفع ضغطه قبل دخوله الضاغط، وفقاً لمعادلة h + V²/2 = h0.`
+      },
+      {
+        id: `q12`,
+        cat: `secondlaw`,
+        q: `من جدول الثوابت الحرجة (Table A.2)، ما الضغط الحرج ودرجة الحرارة الحرجة للماء (H2O)؟`,
+        opts: [`Tc = 374.1 K, Pc = 2.21 MPa`, `Tc = 647.3 K, Pc = 22.12 MPa`, `Tc = 405.5 K, Pc = 11.35 MPa`, `Tc = 344.5 K, Pc = 4.90 MPa`],
+        ans: 1,
+        exp: `حسب جدول Table A.2: للماء H2O تكون Tc = 647.3 K (أي 374.15°C) و Pc = 22.12 MPa.`
+      }
+    ];
+
+    /* ============================================================
+       7. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+       ============================================================ */
+    var appState = {
+      activeView: `sections`,
+      currentSectionId: `sec-1`,
+      currentSubTab: `audio`,
+      sectionFilter: `all`,
+      currentLectureId: `lec-1`,
+      examFilter: `all`,
+      quizCategory: `all`,
+      completedSections: {},
+      quizAnswers: {},
+      ownerOverrides: {},
+      customDhikrs: []
+    };
+
+    var localAudioUrls = {};     // { 'sec-1': 'blob:...', 'lec-1': 'blob:...' }
+    var localAudioNames = {};    // { 'sec-1': 'file.m4a' }
+    var dhikrIndex = 0;
+    var dhikrPaused = false;
+    var dhikrTimer = null;
+    var ownerClicks = 0;
+    var ownerClickTimer = null;
+    var ownerUnlocked = false;
+    var saturationChartInstance = null;
+
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === `function`) {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, isWarning) {
+      var banner = document.getElementById(`toast-banner`);
+      var msgEl = document.getElementById(`toast-message`);
+      if (!banner || !msgEl) return;
+      msgEl.textContent = msg;
+      banner.classList.remove(`is-warning`);
+      if (isWarning) banner.classList.add(`is-warning`);
+      banner.classList.add(`is-visible`);
+    }
+
+    function hideToast() {
+      var banner = document.getElementById(`toast-banner`);
+      if (banner) banner.classList.remove(`is-visible`);
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            activeView: appState.activeView,
+            currentSectionId: appState.currentSectionId,
+            currentSubTab: appState.currentSubTab,
+            completedSections: appState.completedSections,
+            quizAnswers: appState.quizAnswers,
+            ownerOverrides: appState.ownerOverrides,
+            customDhikrs: appState.customDhikrs
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function loadInitialState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.activeView) appState.activeView = saved.activeView;
+            if (saved.currentSectionId) appState.currentSectionId = saved.currentSectionId;
+            if (saved.currentSubTab) appState.currentSubTab = saved.currentSubTab;
+            if (saved.completedSections) appState.completedSections = saved.completedSections;
+            if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+            if (saved.ownerOverrides) appState.ownerOverrides = saved.ownerOverrides;
+            if (Array.isArray(saved.customDhikrs)) appState.customDhikrs = saved.customDhikrs;
+          }
+        }
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       8. TOP DHIKR / QURAN / HADITH / SALAWAT TICKER
+       ============================================================ */
+    function getAllDhikrs() {
+      return DEFAULT_DHIKR_ITEMS.concat(appState.customDhikrs || []);
+    }
+
+    function renderDhikr() {
+      var list = getAllDhikrs();
+      if (!list.length) return;
+      if (dhikrIndex >= list.length) dhikrIndex = 0;
+      if (dhikrIndex < 0) dhikrIndex = list.length - 1;
+      var item = list[dhikrIndex];
+      var badge = document.getElementById(`dhikr-badge`);
+      var textEl = document.getElementById(`dhikr-text`);
+      if (!badge || !textEl) return;
+
+      textEl.classList.add(`is-fading`);
+      setTimeout(function() {
+        badge.textContent = item.type;
+        badge.classList.remove(`salawat`);
+        if (item.text.indexOf(`صلِّ على النبي`) !== -1) {
+          badge.classList.add(`salawat`);
+        }
+        textEl.textContent = item.text;
+        textEl.classList.remove(`is-fading`);
+      }, 140);
+    }
+
+    function nextDhikr() {
+      dhikrIndex = (dhikrIndex + 1) % getAllDhikrs().length;
+      renderDhikr();
+    }
+
+    function prevDhikr() {
+      var len = getAllDhikrs().length;
+      dhikrIndex = (dhikrIndex - 1 + len) % len;
+      renderDhikr();
+    }
+
+    function toggleDhikrAuto() {
+      dhikrPaused = !dhikrPaused;
+      var label = document.getElementById(`dhikr-pause-label`);
+      if (label) label.textContent = dhikrPaused ? `تشغيل تلقائي` : `إيقاف مؤقت`;
+    }
+
+    function startDhikrLoop() {
+      if (dhikrTimer) clearInterval(dhikrTimer);
+      dhikrTimer = setInterval(function() {
+        if (!dhikrPaused) nextDhikr();
+      }, 6500);
+    }
+
+    /* ============================================================
+       9. WORKING BROWSER DOWNLOAD & EXPORT ENGINE
+       ============================================================ */
+    function safeDownloadFile(filename, content, contentType) {
+      var safeType = contentType || `text/plain`;
+      var didTrigger = false;
+
+      // 1. Standard browser Blob download (works directly in Chrome/Edge/Firefox)
+      try {
+        var blob = new Blob([`\uFEFF` + content], { type: safeType + `;charset=utf-8` });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        link.style.display = `none`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+        didTrigger = true;
+      } catch (e) {}
+
+      // 2. Host Notebook shim download when running inside sandboxed viewer
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          var shimType = safeType === `text/csv` ? `text/csv` : `text/plain`;
+          window.notebookAppApi.triggerFileDownload({
+            content: content,
+            contentType: shimType,
+            encoding: `UTF-8`,
+            filename: filename
+          });
+          didTrigger = true;
+        }
+      } catch (e) {}
+
+      if (didTrigger) {
+        showToast(`تم تصدير وتنزيل الملف: ` + filename, false);
+      } else {
+        showToast(`تعذر بدء التنزيل تلقائياً، يمكنك نسخ النص من البطاقة.`, true);
+      }
+    }
+
+    function copyTextToClipboard(text, label) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast(`تم نسخ ` + label + ` إلى الحافظة بنجاح.`, false);
+        }).catch(function() {
+          showToast(`تعذر النسخ التلقائي؛ استخدم زر التنزيل لحفظ الملف.`, true);
+        });
+      } else {
+        showToast(`استخدم زر التنزيل لحفظ ` + label + `.`, false);
+      }
+    }
+
+    /* ============================================================
+       10. SECTION HELPERS & RENDERING
+       ============================================================ */
+    function getSectionMerged(sec) {
+      var ov = (appState.ownerOverrides && appState.ownerOverrides[sec.id]) || {};
+      return {
+        id: sec.id,
+        num: sec.num,
+        title: ov.title || sec.title,
+        topic: sec.topic,
+        audioFile: ov.audioFile !== undefined ? ov.audioFile : sec.audioFile,
+        summary: ov.summary || sec.summary,
+        keyPoints: sec.keyPoints,
+        formulas: sec.formulas,
+        transcript: sec.transcript,
+        files: sec.files
+      };
+    }
+
+    function getCurrentSection() {
+      for (var i = 0; i < SECTIONS_DATA.length; i++) {
+        if (SECTIONS_DATA[i].id === appState.currentSectionId) {
+          return getSectionMerged(SECTIONS_DATA[i]);
+        }
+      }
+      return getSectionMerged(SECTIONS_DATA[0]);
+    }
+
+    function updateKPIs() {
+      var doneCount = 0;
+      for (var i = 0; i < SECTIONS_DATA.length; i++) {
+        if (appState.completedSections[SECTIONS_DATA[i].id]) doneCount++;
+      }
+      var kpiSec = document.getElementById(`kpi-sections`);
+      if (kpiSec) kpiSec.textContent = doneCount + ` / ` + SECTIONS_DATA.length;
+
+      var linkedCount = Object.keys(localAudioUrls).length;
+      var kpiAud = document.getElementById(`kpi-linked-audio`);
+      if (kpiAud) kpiAud.textContent = String(linkedCount);
+
+      var correctCount = 0;
+      for (var j = 0; j < QUIZ_DATA.length; j++) {
+        var q = QUIZ_DATA[j];
+        if (appState.quizAnswers[q.id] === q.ans) correctCount++;
+      }
+      var kpiQuiz = document.getElementById(`kpi-quiz`);
+      if (kpiQuiz) kpiQuiz.textContent = correctCount + ` / ` + QUIZ_DATA.length;
+    }
+
+    function switchMainView(viewName) {
+      appState.activeView = viewName;
+      var views = [`sections`, `lectures`, `exams`, `quiz`];
+      for (var i = 0; i < views.length; i++) {
+        var v = views[i];
+        var secEl = document.getElementById(`view-` + v);
+        var btnEl = document.getElementById(`tab-btn-` + v);
+        if (secEl) secEl.classList.toggle(`is-active`, v === viewName);
+        if (btnEl) btnEl.classList.toggle(`is-active`, v === viewName);
+      }
+      if (viewName === `exams`) {
+        setTimeout(initSaturationChart, 50);
+      }
+      persistState();
+    }
+
+    function setSectionFilter(filterName) {
+      appState.sectionFilter = filterName;
+      var filters = [`all`, `todo`, `done`, `linked`];
+      for (var i = 0; i < filters.length; i++) {
+        var f = filters[i];
+        var btn = document.getElementById(`filter-` + f);
+        if (btn) btn.classList.toggle(`is-active`, f === filterName);
+      }
+      renderSectionsList();
+    }
+
+    function renderSectionsList() {
+      var listEl = document.getElementById(`sections-list`);
+      if (!listEl) return;
+      var searchInput = document.getElementById(`section-search-input`);
+      var query = searchInput ? searchInput.value.trim().toLowerCase() : ``;
+
+      var html = ``;
+      var matched = 0;
+      for (var i = 0; i < SECTIONS_DATA.length; i++) {
+        var s = getSectionMerged(SECTIONS_DATA[i]);
+        var isDone = !!appState.completedSections[s.id];
+        var isLinked = !!localAudioUrls[s.id];
+
+        if (appState.sectionFilter === `todo` && isDone) continue;
+        if (appState.sectionFilter === `done` && !isDone) continue;
+        if (appState.sectionFilter === `linked` && !isLinked) continue;
+
+        if (query) {
+          var haystack = (s.num + ` ` + s.title + ` ` + s.topic + ` ` + s.summary).toLowerCase();
+          if (haystack.indexOf(query) === -1) continue;
+        }
+
+        matched++;
+        var selectedCls = s.id === appState.currentSectionId ? ` is-selected` : ``;
+        var statusTag = isDone
+          ? `<span class="status-pill done">مكتمل ✓</span>`
+          : (isLinked ? `<span class="status-pill linked">صوت محلي</span>` : `<span class="status-pill">جاهز</span>`);
+
+        html += `<button type="button" class="section-item-btn` + selectedCls + `" onclick="selectSection('` + s.id + `')">` +
+          `<div class="section-item-top">` +
+          `<span class="section-num-tag">` + s.num + `</span>` +
+          statusTag +
+          `</div>` +
+          `<div class="section-item-title">` + s.title + `</div>` +
+          `<div class="section-item-sub">` + s.topic + `</div>` +
+          `</button>`;
+      }
+
+      if (!matched) {
+        html = `<div class="audio-hint">لا توجد سكاشن مطابقة لبحثك. جرّب مسح نص البحث أو اختيار «الكل».</div>`;
+      }
+      listEl.innerHTML = html;
+    }
+
+    function selectSection(secId) {
+      appState.currentSectionId = secId;
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      persistState();
+    }
+
+    function switchSectionSubTab(subTab) {
+      appState.currentSubTab = subTab;
+      var tabs = [`audio`, `transcript`, `files`];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var btn = document.getElementById(`subtab-` + t);
+        var pane = document.getElementById(`subpane-` + t);
+        if (btn) btn.classList.toggle(`is-active`, t === subTab);
+        if (pane) pane.classList.toggle(`is-active`, t === subTab);
+      }
+      persistState();
+    }
+
+    function renderCurrentSectionDetail() {
+      var sec = getCurrentSection();
+      var isDone = !!appState.completedSections[sec.id];
+      var isLinked = !!localAudioUrls[sec.id];
+
+      var eyebrow = document.getElementById(`sec-eyebrow`);
+      var titleEl = document.getElementById(`sec-title`);
+      var badgesEl = document.getElementById(`sec-badges`);
+      var completeBtn = document.getElementById(`sec-complete-btn`);
+
+      if (eyebrow) eyebrow.textContent = sec.num + ` — ` + sec.topic;
+      if (titleEl) titleEl.textContent = sec.title;
+      if (completeBtn) {
+        completeBtn.textContent = isDone ? `تم الإنجاز ✓ (اضغط للإلغاء)` : `تحديد كمكتمل`;
+        completeBtn.className = isDone ? `btn-primary btn-sm` : `btn-secondary btn-sm`;
+      }
+      if (badgesEl) {
+        badgesEl.innerHTML =
+          `<span class="status-pill ` + (isDone ? `done` : ``) + `">` + (isDone ? `مكتمل` : `قيد المذاكرة`) + `</span>` +
+          `<span class="status-pill">` + sec.files.length + ` ملفات مرتبطة</span>`;
+      }
+
+      // Audio Player Setup
+      var player = document.getElementById(`section-audio-player`);
+      var pathEl = document.getElementById(`sec-audio-path`);
+      var statusEl = document.getElementById(`sec-audio-status`);
+      var unlinkBtn = document.getElementById(`sec-unlink-audio-btn`);
+      var hintEl = document.getElementById(`sec-audio-hint`);
+
+      var defaultPath = sec.audioFile ? `audio/` + sec.audioFile : ``;
+      var activeSrc = isLinked ? localAudioUrls[sec.id] : defaultPath;
+
+      if (player) {
+        player.src = activeSrc;
+      }
+      if (pathEl) {
+        pathEl.textContent = isLinked
+          ? `ملف محلي مربوط: ` + (localAudioNames[sec.id] || `ملف جهازك`)
+          : (defaultPath || `لا يوجد مسار افتراضي`);
+      }
+      if (statusEl) {
+        statusEl.textContent = isLinked ? `مربوط محلياً ✓` : `مسار المجلد audio/`;
+        statusEl.className = isLinked ? `status-pill done` : `status-pill`;
+      }
+      if (unlinkBtn) {
+        unlinkBtn.style.display = isLinked ? `inline-flex` : `none`;
+      }
+      if (hintEl) {
+        hintEl.textContent = isLinked
+          ? `يتم الآن تشغيل الملف المحلي المربوط من جهازك مباشرة.`
+          : `يستخدم المشغل المسار الحقيقي (` + defaultPath + `). إذا لم تجد المجلد بجانب الصفحة، اضغط على زر «ربط ملف صوتي محلي من جهازك».`;
+      }
+
+      // Summary + Key Points + Formulas
+      var sumEl = document.getElementById(`sec-summary-text`);
+      var ptsEl = document.getElementById(`sec-key-points`);
+      var formEl = document.getElementById(`sec-formulas`);
+
+      if (sumEl) sumEl.textContent = sec.summary;
+      if (ptsEl) {
+        ptsEl.innerHTML = sec.keyPoints.map(function(pt) {
+          return `<li>` + pt + `</li>`;
+        }).join(``);
+      }
+      if (formEl) {
+        formEl.innerHTML = sec.formulas.map(function(f) {
+          return `<div class="formula-card">` +
+            `<span class="field-label">` + f.label + `</span>` +
+            `<div class="formula-math">` + f.math + `</div>` +
+            `</div>`;
+        }).join(``);
+      }
+
+      renderCurrentTranscript();
+      renderCurrentSectionFiles(sec);
+      updateKPIs();
+      refreshIcons();
+    }
+
+    function renderCurrentTranscript() {
+      var sec = getCurrentSection();
+      var box = document.getElementById(`sec-transcript-box`);
+      var input = document.getElementById(`transcript-search-input`);
+      if (!box) return;
+      var q = input ? input.value.trim() : ``;
+
+      box.innerHTML = sec.transcript.map(function(p) {
+        var text = p;
+        if (q) {
+          var idx = p.toLowerCase().indexOf(q.toLowerCase());
+          if (idx !== -1) {
+            text = p.slice(0, idx) + `<mark>` + p.slice(idx, idx + q.length) + `</mark>` + p.slice(idx + q.length);
+          }
+        }
+        return `<p class="transcript-para">` + text + `</p>`;
+      }).join(``);
+    }
+
+    function renderCurrentSectionFiles(sec) {
+      var grid = document.getElementById(`sec-files-grid`);
+      if (!grid) return;
+      grid.innerHTML = sec.files.map(function(file, idx) {
+        var relPath = `pdfs/` + file.name;
+        return `<div class="file-card">` +
+          `<div>` +
+          `<div class="file-card-head">` +
+          `<span class="file-type-chip">` + file.type + `</span>` +
+          `</div>` +
+          `<h4 style="margin:var(--space-sm) 0 var(--space-xs); word-break:break-word;">` + file.name + `</h4>` +
+          `<p style="margin:0; color:var(--on-surface-variant); font-size:var(--label-size);">` + file.desc + `</p>` +
+          `<div class="mono-path" style="margin-top:var(--space-sm);">` + relPath + `</div>` +
+          `</div>` +
+          `<div class="file-actions">` +
+          `<a class="btn-primary btn-sm" href="` + relPath + `" download="` + file.name + `">تنزيل PDF</a>` +
+          `<button type="button" class="btn-soft btn-sm" onclick="previewRelativePdf('` + relPath + `', '` + file.name + `')">معاينة</button>` +
+          `<button type="button" class="btn-secondary btn-sm" onclick="downloadFileNoteCard('` + file.name + `', '` + file.desc + `')">بطاقة المرجع (.txt)</button>` +
+          `</div>` +
+          `</div>`;
+      }).join(``);
+    }
+
+    function toggleCurrentSectionComplete() {
+      var id = appState.currentSectionId;
+      if (appState.completedSections[id]) {
+        delete appState.completedSections[id];
+      } else {
+        appState.completedSections[id] = true;
+      }
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      persistState();
+    }
+
+    /* ============================================================
+       11. AUDIO CONTROLS & LOCAL AUDIO FILE LINKING
+       ============================================================ */
+    function triggerSingleAudioPicker() {
+      var inp = document.getElementById(`single-audio-input`);
+      if (inp) {
+        inp.value = ``;
+        inp.click();
+      }
+    }
+
+    function triggerBatchAudioPicker() {
+      var inp = document.getElementById(`batch-audio-input`);
+      if (inp) {
+        inp.value = ``;
+        inp.click();
+      }
+    }
+
+    function triggerLectureAudioPicker() {
+      var inp = document.getElementById(`lecture-audio-input`);
+      if (inp) {
+        inp.value = ``;
+        inp.click();
+      }
+    }
+
+    function handleSingleAudioSelect(input) {
+      if (!input || !input.files || !input.files[0]) return;
+      var file = input.files[0];
+      var id = appState.currentSectionId;
+      if (localAudioUrls[id]) {
+        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
+      }
+      localAudioUrls[id] = URL.createObjectURL(file);
+      localAudioNames[id] = file.name;
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      showToast(`تم ربط وتشغيل الملف المحلي: ` + file.name, false);
+      var player = document.getElementById(`section-audio-player`);
+      if (player && typeof player.play === `function`) {
+        player.play().catch(function() {});
+      }
+    }
+
+    function handleLectureAudioSelect(input) {
+      if (!input || !input.files || !input.files[0]) return;
+      var file = input.files[0];
+      var id = appState.currentLectureId;
+      if (localAudioUrls[id]) {
+        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
+      }
+      localAudioUrls[id] = URL.createObjectURL(file);
+      localAudioNames[id] = file.name;
+      renderCurrentLectureDetail();
+      showToast(`تم ربط صوت المحاضرة محلياً: ` + file.name, false);
+      var player = document.getElementById(`lecture-audio-player`);
+      if (player && typeof player.play === `function`) {
+        player.play().catch(function() {});
+      }
+    }
+
+    function normalizeArabicFilename(name) {
+      return (name || ``).toLowerCase().replace(/[\s_\-\[\]١٢٣٤٥٦٧٨٩٠]/g, function(ch) {
+        var map = { '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٠': '0' };
+        return map[ch] || ``;
+      });
+    }
+
+    function handleBatchAudioSelect(input) {
+      if (!input || !input.files || !input.files.length) return;
+      var files = Array.prototype.slice.call(input.files);
+      var matchedCount = 0;
+
+      for (var f = 0; f < files.length; f++) {
+        var file = files[f];
+        var normUpload = normalizeArabicFilename(file.name);
+        var linked = false;
+
+        for (var i = 0; i < SECTIONS_DATA.length; i++) {
+          var sec = SECTIONS_DATA[i];
+          if (sec.audioFile && (file.name === sec.audioFile || normalizeArabicFilename(sec.audioFile) === normUpload)) {
+            if (localAudioUrls[sec.id]) { try { URL.revokeObjectURL(localAudioUrls[sec.id]); } catch (e) {} }
+            localAudioUrls[sec.id] = URL.createObjectURL(file);
+            localAudioNames[sec.id] = file.name;
+            matchedCount++;
+            linked = true;
+            break;
+          }
+        }
+
+        if (!linked) {
+          for (var j = 0; j < LECTURES_DATA.length; j++) {
+            var lec = LECTURES_DATA[j];
+            if (lec.audioFile && (file.name === lec.audioFile || normalizeArabicFilename(lec.audioFile) === normUpload)) {
+              if (localAudioUrls[lec.id]) { try { URL.revokeObjectURL(localAudioUrls[lec.id]); } catch (e) {} }
+              localAudioUrls[lec.id] = URL.createObjectURL(file);
+              localAudioNames[lec.id] = file.name;
+              matchedCount++;
+              break;
+            }
+          }
+        }
+      }
+
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      renderCurrentLectureDetail();
+      updateKPIs();
+
+      if (matchedCount > 0) {
+        showToast(`تمت مطابقة وربط ` + matchedCount + ` ملف صوتي تلقائياً بنجاح!`, false);
+      } else {
+        showToast(`لم تتطابق الأسماء تلقائياً؛ افتح السكشن المطلوب واضغط «ربط ملف صوتي محلي».`, true);
+      }
+    }
+
+    function unlinkCurrentSectionAudio() {
+      var id = appState.currentSectionId;
+      if (localAudioUrls[id]) {
+        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
+        delete localAudioUrls[id];
+        delete localAudioNames[id];
+      }
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      showToast(`تمت استعادة المسار الافتراضي لمجلد audio/.`, false);
+    }
+
+    function setAudioRate(target, rate, btn) {
+      var playerId = target === `sec` ? `section-audio-player` : `lecture-audio-player`;
+      var player = document.getElementById(playerId);
+      if (player) player.playbackRate = rate;
+      if (btn && btn.parentElement) {
+        var siblings = btn.parentElement.querySelectorAll(`.speed-btn`);
+        for (var i = 0; i < siblings.length; i++) {
+          siblings[i].classList.remove(`is-active`);
+        }
+        btn.classList.add(`is-active`);
+      }
+    }
+
+    function handleAudioLoadError(target) {
+      var hintId = target === `sec` ? `sec-audio-hint` : `lec-audio-hint`;
+      var hint = document.getElementById(hintId);
+      if (hint) {
+        hint.textContent = `تنبيه: لم يتم العثور على ملف الصوت في المسار الافتراضي (audio/). اضغط زر الربط المحلي لاختيار الملف من جهازك وتشغيله فوراً.`;
+      }
+    }
+
+    /* ============================================================
+       12. PDF PREVIEW & DOWNLOAD HELPERS
+       ============================================================ */
+    function triggerLocalPdfPicker() {
+      var inp = document.getElementById(`local-pdf-input`);
+      if (inp) {
+        inp.value = ``;
+        inp.click();
+      }
+    }
+
+    function handleLocalPdfSelect(input) {
+      if (!input || !input.files || !input.files[0]) return;
+      var file = input.files[0];
+      var blobUrl = URL.createObjectURL(file);
+      previewRelativePdf(blobUrl, file.name);
+      showToast(`تم فتح ملف PDF محلياً داخل العارض: ` + file.name, false);
+    }
+
+    function previewRelativePdf(src, title) {
+      var box = document.getElementById(`pdf-preview-box`);
+      var frame = document.getElementById(`pdf-preview-frame`);
+      var titleEl = document.getElementById(`pdf-preview-title`);
+      if (!box || !frame || !titleEl) return;
+      titleEl.textContent = `معاينة: ` + title;
+      frame.src = src;
+      box.classList.add(`is-open`);
+    }
+
+    function closePdfPreview() {
+      var box = document.getElementById(`pdf-preview-box`);
+      var frame = document.getElementById(`pdf-preview-frame`);
+      if (frame) frame.src = `about:blank`;
+      if (box) box.classList.remove(`is-open`);
+    }
+
+    /* ============================================================
+       13. SECTION / LECTURE / PROGRESS EXPORTS
+       ============================================================ */
+    function downloadCurrentSummary() {
+      var sec = getCurrentSection();
+      var txt = sec.num + ` — ` + sec.title + `\n` +
+        `الموضوع: ` + sec.topic + `\n` +
+        `====================================\n\n` +
+        `الملخص:\n` + sec.summary + `\n\n` +
+        `أهم النقاط:\n- ` + sec.keyPoints.join(`\n- `) + `\n\n` +
+        `القوانين:\n` + sec.formulas.map(function(f) { return f.label + `: ` + f.math; }).join(`\n`);
+      safeDownloadFile(sec.id + `-summary.txt`, txt, `text/plain`);
+    }
+
+    function copyCurrentSummary() {
+      var sec = getCurrentSection();
+      var txt = sec.num + ` — ` + sec.title + `\n\n` + sec.summary + `\n\n- ` + sec.keyPoints.join(`\n- `);
+      copyTextToClipboard(txt, `ملخص ` + sec.num);
+    }
+
+    function downloadCurrentTranscript() {
+      var sec = getCurrentSection();
+      var txt = `التفريغ النصي الكامل — ` + sec.num + `: ` + sec.title + `\n` +
+        `ملف الصوت: audio/` + sec.audioFile + `\n` +
+        `====================================\n\n` +
+        sec.transcript.join(`\n\n`);
+      safeDownloadFile(sec.id + `-transcript.txt`, txt, `text/plain`);
+    }
+
+    function copyCurrentTranscript() {
+      var sec = getCurrentSection();
+      copyTextToClipboard(sec.transcript.join(`\n\n`), `تفريغ ` + sec.num);
+    }
+
+    function downloadFileNoteCard(filename, desc) {
+      var txt = `بطاقة مرجع ديناميكا حرارية\n` +
+        `اسم الملف الحقيقي: pdfs/` + filename + `\n` +
+        `الوصف: ` + desc + `\n`;
+      safeDownloadFile(`ref-` + filename.replace(/[^a-zA-Z0-9\u0600-\u06FF._-]/g, `_`) + `.txt`, txt, `text/plain`);
+    }
+
+    function exportStudyProgress() {
+      var completedList = SECTIONS_DATA.filter(function(s) {
+        return !!appState.completedSections[s.id];
+      }).map(function(s) { return `- ` + s.num + `: ` + s.title; });
+
+      var score = 0;
+      for (var i = 0; i < QUIZ_DATA.length; i++) {
+        if (appState.quizAnswers[QUIZ_DATA[i].id] === QUIZ_DATA[i].ans) score++;
+      }
+
+      var report = `تقرير التقدم في مادة الديناميكا الحرارية (2026)\n` +
+        `=============================================\n` +
+        `السكاشن المكتملة (` + completedList.length + ` / ` + SECTIONS_DATA.length + `):\n` +
+        (completedList.length ? completedList.join(`\n`) : `لم يتم تحديد سكاشن مكتملة بعد.`) + `\n\n` +
+        `نتيجة اختبر نفسك: ` + score + ` / ` + QUIZ_DATA.length + `\n`;
+      safeDownloadFile(`thermo-study-progress.txt`, report, `text/plain`);
+    }
+
+    /* ============================================================
+       14. LECTURES MODULE
+       ============================================================ */
+    function getCurrentLecture() {
+      for (var i = 0; i < LECTURES_DATA.length; i++) {
+        if (LECTURES_DATA[i].id === appState.currentLectureId) return LECTURES_DATA[i];
+      }
+      return LECTURES_DATA[0];
+    }
+
+    function renderLecturesList() {
+      var listEl = document.getElementById(`lectures-list`);
+      if (!listEl) return;
+      var input = document.getElementById(`lecture-search-input`);
+      var q = input ? input.value.trim().toLowerCase() : ``;
+
+      var html = ``;
+      for (var i = 0; i < LECTURES_DATA.length; i++) {
+        var lec = LECTURES_DATA[i];
+        if (q && (lec.num + ` ` + lec.title + ` ` + lec.summary).toLowerCase().indexOf(q) === -1) continue;
+        var selected = lec.id === appState.currentLectureId ? ` is-selected` : ``;
+        html += `<button type="button" class="section-item-btn` + selected + `" onclick="selectLecture('` + lec.id + `')">` +
+          `<div class="section-item-top">` +
+          `<span class="section-num-tag">` + lec.num + `</span>` +
+          `<span class="status-pill">` + (lec.audioFile ? `صوت + PDF` : `ملفات PDF`) + `</span>` +
+          `</div>` +
+          `<div class="section-item-title">` + lec.title + `</div>` +
+          `</button>`;
+      }
+      listEl.innerHTML = html || `<div class="audio-hint">لا توجد محاضرات مطابقة للبحث.</div>`;
+    }
+
+    function selectLecture(lecId) {
+      appState.currentLectureId = lecId;
+      renderLecturesList();
+      renderCurrentLectureDetail();
+    }
+
+    function renderCurrentLectureDetail() {
+      var lec = getCurrentLecture();
+      var eye = document.getElementById(`lec-eyebrow`);
+      var titleEl = document.getElementById(`lec-title`);
+      var sumEl = document.getElementById(`lec-summary`);
+      var ptsEl = document.getElementById(`lec-points`);
+      var transEl = document.getElementById(`lec-transcript`);
+      var filesEl = document.getElementById(`lec-files-grid`);
+      var player = document.getElementById(`lecture-audio-player`);
+      var pathEl = document.getElementById(`lec-audio-path`);
+      var statusEl = document.getElementById(`lec-audio-status`);
+      var hintEl = document.getElementById(`lec-audio-hint`);
+
+      if (eye) eye.textContent = lec.num;
+      if (titleEl) titleEl.textContent = lec.title;
+      if (sumEl) sumEl.textContent = lec.summary;
+      if (ptsEl) {
+        ptsEl.innerHTML = lec.points.map(function(p) { return `<li>` + p + `</li>`; }).join(``);
+      }
+      if (transEl) {
+        transEl.innerHTML = lec.transcript.map(function(p) { return `<p class="transcript-para">` + p + `</p>`; }).join(``);
+      }
+
+      var isLinked = !!localAudioUrls[lec.id];
+      var defaultPath = lec.audioFile ? `audio/` + lec.audioFile : ``;
+      if (player) player.src = isLinked ? localAudioUrls[lec.id] : defaultPath;
+      if (pathEl) pathEl.textContent = isLinked ? `ملف محلي مربوط: ` + localAudioNames[lec.id] : (defaultPath || `هذه المحاضرة تعتمد على ملفات السلايدات pdfs/`);
+      if (statusEl) {
+        statusEl.textContent = isLinked ? `مربوط محلياً ✓` : (defaultPath ? `مسار المجلد audio/` : `سلايدات فقط`);
+        statusEl.className = isLinked ? `status-pill done` : `status-pill`;
+      }
+      if (hintEl) hintEl.textContent = isLinked ? `يعمل من جهازك مباشرة` : `جاهز للتشغيل أو الربط المحلي`;
+
+      if (filesEl) {
+        filesEl.innerHTML = lec.files.map(function(f) {
+          var rel = `pdfs/` + f.name;
+          return `<div class="file-card">` +
+            `<div>` +
+            `<span class="file-type-chip">` + f.type + `</span>` +
+            `<h4 style="margin:var(--space-sm) 0 var(--space-xs); word-break:break-word;">` + f.name + `</h4>` +
+            `<p style="margin:0; color:var(--on-surface-variant); font-size:var(--label-size);">` + f.desc + `</p>` +
+            `<div class="mono-path" style="margin-top:var(--space-sm);">` + rel + `</div>` +
+            `</div>` +
+            `<div class="file-actions">` +
+            `<a class="btn-primary btn-sm" href="` + rel + `" download="` + f.name + `">تنزيل PDF</a>` +
+            `<button type="button" class="btn-secondary btn-sm" onclick="downloadFileNoteCard('` + f.name + `', '` + f.desc + `')">بطاقة المرجع (.txt)</button>` +
+            `</div>` +
+            `</div>`;
+        }).join(``);
+      }
+    }
+
+    function downloadCurrentLecturePackage() {
+      var lec = getCurrentLecture();
+      var txt = lec.num + ` — ` + lec.title + `\n` +
+        `====================================\n\n` +
+        `الملخص:\n` + lec.summary + `\n\n` +
+        `النقاط:\n- ` + lec.points.join(`\n- `) + `\n\n` +
+        `التفريغ:\n` + lec.transcript.join(`\n\n`);
+      safeDownloadFile(lec.id + `-notes.txt`, txt, `text/plain`);
+    }
+
+    /* ============================================================
+       15. EXAMS, WORKED PROBLEMS & PROPERTY TABLES
+       ============================================================ */
+    function setExamFilter(cat) {
+      appState.examFilter = cat;
+      var cats = [`all`, `mid`, `final`, `review`];
+      for (var i = 0; i < cats.length; i++) {
+        var btn = document.getElementById(`exam-filter-` + cats[i]);
+        if (btn) btn.classList.toggle(`is-active`, cats[i] === cat);
+      }
+      renderExamsGrid();
+    }
+
+    function renderExamsGrid() {
+      var grid = document.getElementById(`exams-grid`);
+      if (!grid) return;
+      var catLabels = { mid: `ميدتيرم`, final: `فاينال`, review: `مراجعة` };
+
+      grid.innerHTML = EXAMS_DATA.filter(function(item) {
+        return appState.examFilter === `all` || item.cat === appState.examFilter;
+      }).map(function(item) {
+        var rel = `pdfs/` + item.name;
+        return `<div class="file-card">` +
+          `<div>` +
+          `<span class="file-type-chip">` + (catLabels[item.cat] || `ملف`) + `</span>` +
+          `<h4 style="margin:var(--space-sm) 0 var(--space-xs);">` + item.title + `</h4>` +
+          `<p style="margin:0; color:var(--on-surface-variant); font-size:var(--label-size);">` + item.desc + `</p>` +
+          `<div class="mono-path" style="margin-top:var(--space-sm);">` + rel + `</div>` +
+          `</div>` +
+          `<div class="file-actions">` +
+          `<a class="btn-primary btn-sm" href="` + rel + `" download="` + item.name + `">تنزيل الامتحان PDF</a>` +
+          `<button type="button" class="btn-secondary btn-sm" onclick="downloadFileNoteCard('` + item.name + `', '` + item.desc + `')">ملخص الملف (.txt)</button>` +
+          `</div>` +
+          `</div>`;
+      }).join(``);
+    }
+
+    function renderWorkedProblems() {
+      var grid = document.getElementById(`worked-problems-grid`);
+      if (!grid) return;
+      grid.innerHTML = WORKED_PROBLEMS.map(function(prob) {
+        return `<div class="file-card">` +
+          `<div>` +
+          `<span class="file-type-chip">` + prob.source + `</span>` +
+          `<h4 style="margin:var(--space-sm) 0 var(--space-xs);">` + prob.title + `</h4>` +
+          `<div class="mono-path" style="margin-bottom:var(--space-sm);">` + prob.given + `</div>` +
+          `<ul class="points-list" style="font-size:var(--label-size);">` +
+          prob.steps.map(function(st) { return `<li>` + st + `</li>`; }).join(``) +
+          `</ul>` +
+          `</div>` +
+          `</div>`;
+      }).join(``);
+    }
+
+    function downloadWorkedProblemsSheet() {
+      var content = WORKED_PROBLEMS.map(function(p, i) {
+        return (i + 1) + `. ` + p.title + ` (` + p.source + `)\nالمعطيات: ` + p.given + `\nالخطوات:\n- ` + p.steps.join(`\n- `);
+      }).join(`\n\n====================================\n\n`);
+      safeDownloadFile(`thermo-worked-problems.txt`, content, `text/plain`);
+    }
+
+    function computeInterpolation() {
+      var x1 = parseFloat((document.getElementById(`interp-x1`) || {}).value);
+      var x2 = parseFloat((document.getElementById(`interp-x2`) || {}).value);
+      var x = parseFloat((document.getElementById(`interp-x`) || {}).value);
+      var y1 = parseFloat((document.getElementById(`interp-y1`) || {}).value);
+      var y2 = parseFloat((document.getElementById(`interp-y2`) || {}).value);
+      var out = document.getElementById(`interp-result`);
+      if (!out) return;
+      if (isNaN(x1) || isNaN(x2) || isNaN(x) || isNaN(y1) || isNaN(y2) || x2 === x1) {
+        out.textContent = `أدخل قيماً صحيحة (X₂ ≠ X₁)`;
+        return;
+      }
+      var y = y1 + ((x - x1) / (x2 - x1)) * (y2 - y1);
+      out.textContent = y.toFixed(4);
+    }
+
+    function computeQuality() {
+      var vf = parseFloat((document.getElementById(`qual-vf`) || {}).value);
+      var vg = parseFloat((document.getElementById(`qual-vg`) || {}).value);
+      var v = parseFloat((document.getElementById(`qual-v`) || {}).value);
+      var out = document.getElementById(`qual-result`);
+      if (!out) return;
+      if (isNaN(vf) || isNaN(vg) || isNaN(v) || vg <= vf) {
+        out.textContent = `تحقق من القيم (vg > vf)`;
+        return;
+      }
+      if (v < vf) {
+        out.textContent = `سائل مضغوط/مبرد (Subcooled Liquid: v < vf)`;
+      } else if (v > vg) {
+        out.textContent = `بخار محمص (Superheated Vapor: v > vg)`;
+      } else {
+        var x = (v - vf) / (vg - vf);
+        out.textContent = `خليط مشبع: x = ` + x.toFixed(4) + ` (` + (x * 100).toFixed(2) + `%)`;
+      }
+    }
+
+    function renderSteamTable() {
+      var tbody = document.getElementById(`steam-table-body`);
+      if (!tbody) return;
+      tbody.innerHTML = STEAM_TABLE_DATA.map(function(r) {
+        return `<tr>` +
+          `<td class="num">` + r.t + `</td>` +
+          `<td class="num">` + r.p.toFixed(1) + `</td>` +
+          `<td class="num">` + r.vf.toFixed(6) + `</td>` +
+          `<td class="num">` + r.vg.toFixed(5) + `</td>` +
+          `<td class="num">` + r.uf.toFixed(2) + `</td>` +
+          `<td class="num">` + r.ug.toFixed(2) + `</td>` +
+          `<td class="num">` + r.hf.toFixed(2) + `</td>` +
+          `<td class="num">` + r.hg.toFixed(2) + `</td>` +
+          `<td class="num">` + r.sf.toFixed(4) + `</td>` +
+          `<td class="num">` + r.sg.toFixed(4) + `</td>` +
+          `</tr>`;
+      }).join(``);
+    }
+
+    function exportSteamTableCsv() {
+      var lines = [`Temp_C,Press_kPa,vf_m3_kg,vg_m3_kg,uf_kJ_kg,ug_kJ_kg,hf_kJ_kg,hg_kJ_kg,sf_kJ_kgK,sg_kJ_kgK`];
+      for (var i = 0; i < STEAM_TABLE_DATA.length; i++) {
+        var r = STEAM_TABLE_DATA[i];
+        lines.push([r.t, r.p, r.vf, r.vg, r.uf, r.ug, r.hf, r.hg, r.sf, r.sg].join(`,`));
+      }
+      safeDownloadFile(`saturated-water-table.csv`, lines.join(`\n`), `text/csv`);
+    }
+
+    function renderCriticalTable() {
+      var tbody = document.getElementById(`critical-table-body`);
+      if (!tbody) return;
+      var q = ((document.getElementById(`table-a2-search`) || {}).value || ``).trim().toLowerCase();
+      tbody.innerHTML = CRITICAL_CONSTANTS.filter(function(r) {
+        return !q || (r.sub + ` ` + r.formula).toLowerCase().indexOf(q) !== -1;
+      }).map(function(r) {
+        return `<tr>` +
+          `<td><strong>` + r.sub + `</strong></td>` +
+          `<td class="num">` + r.formula + `</td>` +
+          `<td class="num">` + r.mw + `</td>` +
+          `<td class="num">` + r.tc + `</td>` +
+          `<td class="num">` + r.pc + `</td>` +
+          `<td class="num">` + r.vc + `</td>` +
+          `</tr>`;
+      }).join(``);
+    }
+
+    function exportCriticalTableCsv() {
+      var lines = [`Substance,Formula,Molec_Mass,Temp_K,Press_MPa,Vol_m3_kg`];
+      for (var i = 0; i < CRITICAL_CONSTANTS.length; i++) {
+        var r = CRITICAL_CONSTANTS[i];
+        lines.push([`"` + r.sub + `"`, r.formula, r.mw, r.tc, r.pc, r.vc].join(`,`));
+      }
+      safeDownloadFile(`table-a2-critical-constants.csv`, lines.join(`\n`), `text/csv`);
+    }
+
+    function initSaturationChart() {
+      var canvas = document.getElementById(`saturation-chart`);
+      if (!canvas || typeof window.Chart === `undefined`) return;
+      if (saturationChartInstance) {
+        saturationChartInstance.destroy();
+      }
+      var labels = STEAM_TABLE_DATA.map(function(r) { return r.t + `°C`; });
+      var vfSeries = STEAM_TABLE_DATA.map(function(r) { return r.vf; });
+      var vgSeries = STEAM_TABLE_DATA.map(function(r) { return r.vg; });
+      var rootStyles = getComputedStyle(document.documentElement);
+      var cData1 = rootStyles.getPropertyValue(`--data-1`).trim();
+      var cData2 = rootStyles.getPropertyValue(`--data-2`).trim();
+      var cBg1 = rootStyles.getPropertyValue(`--primary-container`).trim();
+      var cBg2 = rootStyles.getPropertyValue(`--secondary-container`).trim();
+
+      try {
+        saturationChartInstance = new Chart(canvas, {
+          type: `line`,
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: `السائل المشبع vf (m³/kg)`,
+                data: vfSeries,
+                borderColor: cData1,
+                backgroundColor: cBg1,
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: 2
+              },
+              {
+                label: `البخار المشبع vg (m³/kg)`,
+                data: vgSeries,
+                borderColor: cData2,
+                backgroundColor: cBg2,
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                type: `logarithmic`,
+                title: { display: true, text: `Specific Volume (m³/kg — Log)` }
+              }
+            }
+          }
+        });
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       16. QUIZ MODULE (TEST YOURSELF)
+       ============================================================ */
+    function setQuizCategory(cat) {
+      appState.quizCategory = cat;
+      var cats = [`all`, `basics`, `firstlaw`, `secondlaw`];
+      for (var i = 0; i < cats.length; i++) {
+        var btn = document.getElementById(`qcat-` + cats[i]);
+        if (btn) btn.classList.toggle(`is-active`, cats[i] === cat);
+      }
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      var container = document.getElementById(`quiz-questions-container`);
+      if (!container) return;
+
+      var items = QUIZ_DATA.filter(function(q) {
+        return appState.quizCategory === `all` || q.cat === appState.quizCategory;
+      });
+
+      container.innerHTML = items.map(function(q, idx) {
+        var chosen = appState.quizAnswers[q.id];
+        var isAnswered = chosen !== undefined;
+
+        var optsHtml = q.opts.map(function(optText, optIdx) {
+          var cls = `quiz-opt-btn`;
+          var tag = ``;
+          if (isAnswered) {
+            if (optIdx === q.ans) {
+              cls += ` is-correct`;
+              tag = `<span>إجابة صحيحة ✓</span>`;
+            } else if (optIdx === chosen) {
+              cls += ` is-wrong`;
+              tag = `<span>اختيارك ✕</span>`;
+            }
+          }
+          return `<button type="button" class="` + cls + `" onclick="answerQuizQuestion('` + q.id + `', ` + optIdx + `)">` +
+            `<span>` + optText + `</span>` + tag +
+            `</button>`;
+        }).join(``);
+
+        var fbClass = isAnswered ? `quiz-feedback is-visible` : `quiz-feedback`;
+        return `<div class="quiz-question-card">` +
+          `<div class="section-item-top">` +
+          `<span class="section-num-tag">سؤال ` + (idx + 1) + `</span>` +
+          `</div>` +
+          `<h3 style="margin:0;">` + q.q + `</h3>` +
+          `<div class="quiz-options">` + optsHtml + `</div>` +
+          `<div class="` + fbClass + `">` +
+          `<strong>التوضيح العلمي:</strong>` +
+          `<span>` + q.exp + `</span>` +
+          `</div>` +
+          `</div>`;
+      }).join(``);
+
+      updateKPIs();
+    }
+
+    function answerQuizQuestion(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      renderQuiz();
+      persistState();
+    }
+
+    function resetQuizAnswers(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `اضغط مرة أخرى للتأكيد`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `إعادة ضبط الاختبار`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `إعادة ضبط الاختبار`;
+      }
+      appState.quizAnswers = {};
+      renderQuiz();
+      persistState();
+      showToast(`تمت إعادة ضبط جميع إجابات الاختبار.`, false);
+    }
+
+    function exportQuizReport() {
+      var correct = 0;
+      var lines = [`تقرير نتائج اختبر نفسك — الديناميكا الحرارية`, `========================================`];
+      for (var i = 0; i < QUIZ_DATA.length; i++) {
+        var q = QUIZ_DATA[i];
+        var ans = appState.quizAnswers[q.id];
+        var ok = ans === q.ans;
+        if (ok) correct++;
+        lines.push((i + 1) + `. ` + q.q);
+        lines.push(`   الحالة: ` + (ans === undefined ? `لم يُحل` : (ok ? `صحيح` : `خاطئ`)) + ` | التفسير: ` + q.exp);
+      }
+      lines.unshift(`النتيجة الإجمالية: ` + correct + ` من ` + QUIZ_DATA.length + `\n`);
+      safeDownloadFile(`thermo-quiz-report.txt`, lines.join(`\n`), `text/plain`);
+    }
+
+    /* ============================================================
+       17. HIDDEN SECRET OWNER MODE (5x click on 2026 OR Ctrl+Shift+M)
+       ============================================================ */
+    function handleYearTriggerClick() {
+      ownerClicks++;
+      if (ownerClickTimer) clearTimeout(ownerClickTimer);
+      ownerClickTimer = setTimeout(function() { ownerClicks = 0; }, 2200);
+      if (ownerClicks >= 5) {
+        ownerClicks = 0;
+        openOwnerMode();
+      }
+    }
+
+    function openOwnerMode() {
+      ownerUnlocked = true;
+      var panel = document.getElementById(`owner-panel`);
+      if (panel) panel.classList.add(`is-open`);
+      populateOwnerSectionSelect();
+      showToast(`تم تفعيل وضع المالك السري بنجاح.`, false);
+    }
+
+    function closeOwnerMode() {
+      ownerUnlocked = false;
+      var panel = document.getElementById(`owner-panel`);
+      if (panel) panel.classList.remove(`is-open`);
+    }
+
+    function populateOwnerSectionSelect() {
+      var sel = document.getElementById(`owner-section-select`);
+      if (!sel) return;
+      sel.innerHTML = SECTIONS_DATA.map(function(s) {
+        return `<option value="` + s.id + `">` + s.num + ` — ` + s.title + `</option>`;
+      }).join(``);
+      sel.value = appState.currentSectionId;
+      loadOwnerSectionFields();
+    }
+
+    function loadOwnerSectionFields() {
+      var sel = document.getElementById(`owner-section-select`);
+      if (!sel) return;
+      var id = sel.value;
+      var base = SECTIONS_DATA[0];
+      for (var i = 0; i < SECTIONS_DATA.length; i++) {
+        if (SECTIONS_DATA[i].id === id) { base = getSectionMerged(SECTIONS_DATA[i]); break; }
+      }
+      var t = document.getElementById(`owner-section-title`);
+      var a = document.getElementById(`owner-section-audio`);
+      var s = document.getElementById(`owner-section-summary`);
+      if (t) t.value = base.title;
+      if (a) a.value = base.audioFile;
+      if (s) s.value = base.summary;
+    }
+
+    function saveOwnerSectionEdit() {
+      var sel = document.getElementById(`owner-section-select`);
+      var t = document.getElementById(`owner-section-title`);
+      var a = document.getElementById(`owner-section-audio`);
+      var s = document.getElementById(`owner-section-summary`);
+      if (!sel || !t || !a || !s) return;
+
+      appState.ownerOverrides[sel.value] = {
+        title: t.value.trim(),
+        audioFile: a.value.trim(),
+        summary: s.value.trim()
+      };
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      persistState();
+      showToast(`تم حفظ تعديلات المالك للسكشن المحدد.`, false);
+    }
+
+    function addOwnerDhikr() {
+      var typeEl = document.getElementById(`owner-dhikr-type`);
+      var textEl = document.getElementById(`owner-dhikr-text`);
+      if (!typeEl || !textEl) return;
+      var txt = textEl.value.trim();
+      if (!txt) {
+        showToast(`اكتب نص الذكر أو الآية أولاً.`, true);
+        return;
+      }
+      appState.customDhikrs.push({ type: typeEl.value, text: txt });
+      textEl.value = ``;
+      dhikrIndex = getAllDhikrs().length - 1;
+      renderDhikr();
+      persistState();
+      showToast(`تمت إضافة العنصر الجديد للشريط العلوي.`, false);
+    }
+
+    function resetOwnerOverrides(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `اضغط مرة أخرى للاستعادة`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `استعادة الإعدادات الأصلية`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `استعادة الإعدادات الأصلية`;
+      }
+      appState.ownerOverrides = {};
+      appState.customDhikrs = [];
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      loadOwnerSectionFields();
+      renderDhikr();
+      persistState();
+      showToast(`تمت استعادة الإعدادات الأصلية للمنصة.`, false);
+    }
+
+    function exportOwnerConfig() {
+      var payload = JSON.stringify({
+        exportedAt: `2026`,
+        ownerOverrides: appState.ownerOverrides,
+        customDhikrs: appState.customDhikrs,
+        completedSections: appState.completedSections
+      }, null, 2);
+      safeDownloadFile(`thermo-owner-config.txt`, payload, `text/plain`);
+    }
+
+    document.addEventListener(`keydown`, function(e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === `M` || e.key === `m`)) {
+        e.preventDefault();
+        if (ownerUnlocked) {
+          closeOwnerMode();
+        } else {
+          openOwnerMode();
+        }
+      }
+    });
+
+    /* ============================================================
+       18. INITIALIZATION
+       ============================================================ */
+    async function initPlatform() {
+      await loadInitialState();
+
+      renderDhikr();
+      startDhikrLoop();
+
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      switchSectionSubTab(appState.currentSubTab || `audio`);
+
+      renderLecturesList();
+      renderCurrentLectureDetail();
+
+      renderExamsGrid();
+      renderWorkedProblems();
+      renderSteamTable();
+      renderCriticalTable();
+      computeInterpolation();
+      computeQuality();
+
+      renderQuiz();
+      switchMainView(appState.activeView || `sections`);
+      updateKPIs();
+      refreshIcons();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {}
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initPlatform);
+    } else {
+      initPlatform();
+    }
+  </script>
+</body>
+</html>
