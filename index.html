@@ -2595,6 +2595,7 @@
     }
 
     async function loadInitialState() {
+      // Load a local snapshot first so the interface can still work if the network is unavailable.
       try {
         var saved = null;
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
@@ -2603,7 +2604,27 @@
           try { saved = JSON.parse(localStorage.getItem(`thermo-2026-app-state-v2`) || `null`); } catch (ignored) {}
         }
         applyPersistedAppState(saved);
-      } catch (e) {}
+      } catch (localError) {
+        console.warn(`Thermodynamics local state load failed:`, localError);
+      }
+
+      // Public visitors (without an owner login) must receive the latest shared course content.
+      if (thermoSupabaseClient) {
+        try {
+          var publicRead = await thermoSupabaseClient
+            .from(`thermo_app_state`)
+            .select(`state`)
+            .eq(`id`, 1)
+            .maybeSingle();
+          if (publicRead.error) throw publicRead.error;
+          if (publicRead.data && publicRead.data.state) {
+            applyPersistedAppState(publicRead.data.state);
+            try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(getPersistableAppState())); } catch (ignored) {}
+          }
+        } catch (cloudReadError) {
+          console.warn(`Thermodynamics public cloud state unavailable; using local snapshot:`, cloudReadError);
+        }
+      }
     }
 
     /* ============================================================
