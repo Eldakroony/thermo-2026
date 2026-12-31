@@ -1283,7 +1283,7 @@
       </div>
 
       <div class="utility-actions">
-        <button type="button" class="btn-soft btn-sm" onclick="triggerBatchAudioPicker()">
+        <button type="button" class="btn-soft btn-sm" id="owner-batch-audio-btn" hidden onclick="triggerBatchAudioPicker()">
           <i data-lucide="folder-up" aria-hidden="true"></i>
           <span>ربط ملفات الصوت محلياً (دفعة واحدة)</span>
         </button>
@@ -1353,7 +1353,7 @@
                   <strong>مشغل التسجيل الصوتي للسكشن</strong>
                   <div id="sec-audio-status" class="status-pill" style="margin-inline-start: var(--space-xs);">مسار المجلد audio/</div>
                 </div>
-                <button type="button" class="btn-soft btn-sm" onclick="triggerSingleAudioPicker()">
+                <button type="button" class="btn-soft btn-sm" id="owner-section-audio-btn" hidden onclick="triggerSingleAudioPicker()">
                   <i data-lucide="upload" aria-hidden="true"></i>
                   <span>ربط ملف صوتي محلي من جهازك</span>
                 </button>
@@ -1377,7 +1377,7 @@
               </div>
 
               <div id="sec-audio-hint" class="audio-hint">
-                إذا لم يعمل الصوت تلقائياً لعدم وجود مجلد <bdi dir="ltr">audio/</bdi> بجانب الصفحة، اضغط على زر «ربط ملف صوتي محلي من جهازك» واختر الملف مباشرة من حاسوبك أو هاتفك.
+                إذا لم يعمل التسجيل الصوتي، فقد لا يكون الملف متاحاً في المسار المحدد حالياً.
               </div>
             </div>
 
@@ -1474,7 +1474,7 @@
                 <strong>تسجيل المحاضرة الصوتي</strong>
                 <div id="lec-audio-status" class="status-pill" style="margin-inline-start: var(--space-xs);">مسار المجلد audio/</div>
               </div>
-              <button type="button" class="btn-soft btn-sm" onclick="triggerLectureAudioPicker()">
+              <button type="button" class="btn-soft btn-sm" id="owner-lecture-audio-btn" hidden onclick="triggerLectureAudioPicker()">
                 <i data-lucide="upload" aria-hidden="true"></i>
                 <span>ربط صوت المحاضرة من جهازك</span>
               </button>
@@ -3011,6 +3011,7 @@
        11. AUDIO CONTROLS & LOCAL AUDIO FILE LINKING
        ============================================================ */
     function triggerSingleAudioPicker() {
+      if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var inp = document.getElementById(`single-audio-input`);
       if (inp) {
         inp.value = ``;
@@ -3019,6 +3020,7 @@
     }
 
     function triggerBatchAudioPicker() {
+      if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var inp = document.getElementById(`batch-audio-input`);
       if (inp) {
         inp.value = ``;
@@ -3027,6 +3029,7 @@
     }
 
     function triggerLectureAudioPicker() {
+      if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var inp = document.getElementById(`lecture-audio-input`);
       if (inp) {
         inp.value = ``;
@@ -3035,6 +3038,7 @@
     }
 
     function handleSingleAudioSelect(input) {
+      if (!ownerAuthVerified) return;
       if (!input || !input.files || !input.files[0]) return;
       var file = input.files[0];
       var id = appState.currentSectionId;
@@ -3053,6 +3057,7 @@
     }
 
     function handleLectureAudioSelect(input) {
+      if (!ownerAuthVerified) return;
       if (!input || !input.files || !input.files[0]) return;
       var file = input.files[0];
       var id = appState.currentLectureId;
@@ -3077,6 +3082,7 @@
     }
 
     function handleBatchAudioSelect(input) {
+      if (!ownerAuthVerified) return;
       if (!input || !input.files || !input.files.length) return;
       var files = Array.prototype.slice.call(input.files);
       var matchedCount = 0;
@@ -3725,8 +3731,17 @@
       }
     }
 
+    function setOwnerAudioControlsVisibility(visible) {
+      var ids = [`owner-batch-audio-btn`, `owner-section-audio-btn`, `owner-lecture-audio-btn`];
+      for (var i = 0; i < ids.length; i++) {
+        var control = document.getElementById(ids[i]);
+        if (control) control.hidden = !visible;
+      }
+    }
+
     function openOwnerPanelAfterAuth() {
       if (!ownerAuthVerified) return showOwnerLogin();
+      setOwnerAudioControlsVisibility(true);
       ownerUnlocked = true;
       var panel = document.getElementById(`owner-panel`);
       if (panel) panel.classList.add(`is-open`);
@@ -3762,6 +3777,7 @@
 
     function closeOwnerMode() {
       ownerUnlocked = false;
+      setOwnerAudioControlsVisibility(false);
       var panel = document.getElementById(`owner-panel`);
       if (panel) panel.classList.remove(`is-open`);
     }
@@ -3769,6 +3785,7 @@
     async function logoutOwner() {
       closeOwnerMode();
       ownerAuthVerified=false;
+      setOwnerAudioControlsVisibility(false);
       if (thermoSupabaseClient) await thermoSupabaseClient.auth.signOut();
       showToast(`تم تسجيل الخروج من وضع المالك.`, false);
     }
