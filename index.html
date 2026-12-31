@@ -2508,50 +2508,101 @@
       if (banner) banner.classList.remove(`is-visible`);
     }
 
+    function getPersistableAppState() {
+      return {
+        activeView: appState.activeView,
+        currentSectionId: appState.currentSectionId,
+        currentSubTab: appState.currentSubTab,
+        completedSections: appState.completedSections,
+        quizAnswers: appState.quizAnswers,
+        ownerOverrides: appState.ownerOverrides,
+        customDhikrs: appState.customDhikrs,
+        customSections: appState.customSections,
+        customLectures: appState.customLectures,
+        customExams: appState.customExams,
+        customQuiz: appState.customQuiz,
+        hiddenSections: appState.hiddenSections,
+        ownerSettings: appState.ownerSettings,
+        ownerExamNote: appState.ownerExamNote,
+        ownerChangeLog: appState.ownerChangeLog
+      };
+    }
+
+    function applyPersistedAppState(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.activeView) appState.activeView = saved.activeView;
+      if (saved.currentSectionId) appState.currentSectionId = saved.currentSectionId;
+      if (saved.currentSubTab) appState.currentSubTab = saved.currentSubTab;
+      if (saved.completedSections) appState.completedSections = saved.completedSections;
+      if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+      if (saved.ownerOverrides) appState.ownerOverrides = saved.ownerOverrides;
+      if (Array.isArray(saved.customDhikrs)) appState.customDhikrs = saved.customDhikrs;
+      if (Array.isArray(saved.customSections)) appState.customSections = saved.customSections;
+      if (Array.isArray(saved.customLectures)) appState.customLectures = saved.customLectures;
+      if (Array.isArray(saved.customExams)) appState.customExams = saved.customExams;
+      if (Array.isArray(saved.customQuiz)) appState.customQuiz = saved.customQuiz;
+      if (saved.hiddenSections) appState.hiddenSections = saved.hiddenSections;
+      if (saved.ownerSettings) appState.ownerSettings = saved.ownerSettings;
+      if (typeof saved.ownerExamNote === `string`) appState.ownerExamNote = saved.ownerExamNote;
+      if (Array.isArray(saved.ownerChangeLog)) appState.ownerChangeLog = saved.ownerChangeLog;
+    }
+
     async function persistState() {
+      var state = getPersistableAppState();
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
-          await window.notebookAppApi.setAppState({
-            activeView: appState.activeView,
-            currentSectionId: appState.currentSectionId,
-            currentSubTab: appState.currentSubTab,
-            completedSections: appState.completedSections,
-            quizAnswers: appState.quizAnswers,
-            ownerOverrides: appState.ownerOverrides,
-            customDhikrs: appState.customDhikrs,
-            customSections: appState.customSections, customLectures: appState.customLectures,
-            customExams: appState.customExams, customQuiz: appState.customQuiz,
-            hiddenSections: appState.hiddenSections, ownerSettings: appState.ownerSettings,
-            ownerExamNote: appState.ownerExamNote, ownerChangeLog: appState.ownerChangeLog
-          });
-        } else { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(appState)); }
-      } catch (e) { try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(appState)); } catch (ignored) {} }
+          await window.notebookAppApi.setAppState(state);
+        } else {
+          localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(state));
+        }
+      } catch (e) {
+        try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(state)); } catch (ignored) {}
+      }
+
+      // Cloud writes are restricted to a session that has passed the owner-role check.
+      if (ownerAuthVerified && thermoSupabaseClient) {
+        try {
+          var cloudWrite = await thermoSupabaseClient
+            .from(`thermo_app_state`)
+            .upsert({ id: 1, state: state, updated_at: new Date().toISOString() }, { onConflict: `id` });
+          if (cloudWrite.error) throw cloudWrite.error;
+        } catch (cloudError) {
+          console.error(`Thermodynamics cloud save failed:`, cloudError);
+          showToast(`تعذر حفظ التعديلات سحابيًا. احتفظ بنسخة احتياطية وراجع الاتصال.`, true);
+        }
+      }
+    }
+
+    async function loadOwnerCloudState() {
+      if (!ownerAuthVerified || !thermoSupabaseClient) return;
+      var cloudRead = await thermoSupabaseClient
+        .from(`thermo_app_state`)
+        .select(`state`)
+        .eq(`id`, 1)
+        .maybeSingle();
+      if (cloudRead.error) throw cloudRead.error;
+
+      if (cloudRead.data && cloudRead.data.state) {
+        applyPersistedAppState(cloudRead.data.state);
+        try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(getPersistableAppState())); } catch (ignored) {}
+      } else {
+        // First authorized owner login seeds the cloud with this browser's current content.
+        var seed = await thermoSupabaseClient
+          .from(`thermo_app_state`)
+          .upsert({ id: 1, state: getPersistableAppState(), updated_at: new Date().toISOString() }, { onConflict: `id` });
+        if (seed.error) throw seed.error;
+      }
     }
 
     async function loadInitialState() {
       try {
         var saved = null;
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) saved = await window.notebookAppApi.getAppState();
-        else { try { saved = JSON.parse(localStorage.getItem(`thermo-2026-app-state-v2`) || `null`); } catch (ignored) {} }
-        if (saved && typeof saved === `object`) {
-          if (saved && typeof saved === `object`) {
-            if (saved.activeView) appState.activeView = saved.activeView;
-            if (saved.currentSectionId) appState.currentSectionId = saved.currentSectionId;
-            if (saved.currentSubTab) appState.currentSubTab = saved.currentSubTab;
-            if (saved.completedSections) appState.completedSections = saved.completedSections;
-            if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
-            if (saved.ownerOverrides) appState.ownerOverrides = saved.ownerOverrides;
-            if (Array.isArray(saved.customDhikrs)) appState.customDhikrs = saved.customDhikrs;
-            if (Array.isArray(saved.customSections)) appState.customSections = saved.customSections;
-            if (Array.isArray(saved.customLectures)) appState.customLectures = saved.customLectures;
-            if (Array.isArray(saved.customExams)) appState.customExams = saved.customExams;
-            if (Array.isArray(saved.customQuiz)) appState.customQuiz = saved.customQuiz;
-            if (saved.hiddenSections) appState.hiddenSections = saved.hiddenSections;
-            if (saved.ownerSettings) appState.ownerSettings = saved.ownerSettings;
-            if (saved.ownerExamNote) appState.ownerExamNote = saved.ownerExamNote;
-            if (Array.isArray(saved.ownerChangeLog)) appState.ownerChangeLog = saved.ownerChangeLog;
-          }
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          saved = await window.notebookAppApi.getAppState();
+        } else {
+          try { saved = JSON.parse(localStorage.getItem(`thermo-2026-app-state-v2`) || `null`); } catch (ignored) {}
         }
+        applyPersistedAppState(saved);
       } catch (e) {}
     }
 
@@ -3642,6 +3693,7 @@
           throw new Error(`الحساب صحيح لكنه غير مسجل كمالك لهذه المنصة. اطلب إضافة حسابك إلى قائمة المالكين.`);
         }
         ownerAuthVerified = true;
+        await loadOwnerCloudState();
         if (password) password.value=``;
         hideOwnerLogin();
         openOwnerPanelAfterAuth();
@@ -3678,6 +3730,7 @@
           return showOwnerLogin(`هذا الحساب غير مصرح له بإدارة المنصة.`);
         }
         ownerAuthVerified=true;
+        await loadOwnerCloudState();
         hideOwnerLogin();
         openOwnerPanelAfterAuth();
       } catch (err) {
