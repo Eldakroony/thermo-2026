@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -431,6 +432,13 @@
       color: var(--warning);
     }
 
+    .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.owner-admin-tabs button{border:1px solid var(--outline);border-radius:10px;padding:9px 13px;background:var(--surface-container-low);color:var(--on-surface);cursor:pointer}.owner-admin-tabs button.is-active{background:var(--primary-container);border-color:var(--primary);color:var(--on-primary-container)}.owner-admin-pane{display:none}.owner-admin-pane.is-active{display:block}.owner-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.owner-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.owner-log{max-height:180px;overflow:auto;padding:10px;border:1px solid var(--outline-variant);border-radius:10px;font-size:13px}.owner-log p{margin:5px 0}.owner-status{padding:10px;border-radius:10px;background:var(--surface-container-low);font-size:13px}
+    .owner-auth-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(12,18,30,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
+    .owner-auth-overlay.is-open{display:flex}
+    .owner-auth-card{width:min(100%,430px);background:var(--background);color:var(--on-surface);border:1px solid var(--outline);border-radius:20px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.28);display:grid;gap:14px}
+    .owner-auth-card h2{margin:0;font-size:22px}.owner-auth-card p{margin:0;color:var(--on-surface-variant);line-height:1.7}
+    .owner-auth-card label{font-size:13px;font-weight:700}.owner-auth-card input{width:100%;box-sizing:border-box;border:1px solid var(--outline);border-radius:10px;padding:12px;background:var(--surface-container-low);color:var(--on-surface);font:inherit;direction:ltr;text-align:left}
+    .owner-auth-message{display:none;padding:10px 12px;border-radius:10px;background:var(--secondary-container);color:var(--secondary);font-size:13px;line-height:1.6}.owner-auth-message.is-visible{display:block}
     /* Hidden Secret Owner Panel */
     .owner-panel {
       display: none;
@@ -1127,6 +1135,23 @@
       <button type="button" class="btn-secondary btn-sm" onclick="hideToast()">إغلاق</button>
     </div>
 
+    <section id="owner-auth-modal" class="owner-auth-overlay" role="dialog" aria-modal="true" aria-labelledby="owner-auth-title">
+      <form class="owner-auth-card" onsubmit="authenticateOwner(event)">
+        <div>
+          <span class="eyebrow">THERMO 2026 · OWNER ACCESS</span>
+          <h2 id="owner-auth-title">تسجيل دخول المالك</h2>
+        </div>
+        <p>الدخول متاح لحساب المالك المعتمد فقط. لا يوجد إنشاء حساب من هذه الصفحة.</p>
+        <div class="field-group"><label for="owner-auth-email">البريد الإلكتروني</label><input id="owner-auth-email" type="email" autocomplete="username" required></div>
+        <div class="field-group"><label for="owner-auth-password">كلمة المرور</label><input id="owner-auth-password" type="password" autocomplete="current-password" required></div>
+        <div id="owner-auth-message" class="owner-auth-message" role="alert"></div>
+        <div class="utility-actions">
+          <button class="btn-primary" id="owner-auth-submit" type="submit">تسجيل الدخول</button>
+          <button class="btn-secondary" type="button" onclick="hideOwnerLogin()">إلغاء</button>
+        </div>
+      </form>
+    </section>
+
     <!-- Secret Hidden Owner Mode Panel (Unlocked via 5 clicks on 2026 or Ctrl+Shift+M) -->
     <section id="owner-panel" class="owner-panel" aria-label="وضع المالك السري">
       <div class="owner-header">
@@ -1138,6 +1163,7 @@
           <button type="button" class="btn-primary btn-sm" onclick="exportOwnerConfig()">تصدير إعدادات المنصة (.txt)</button>
           <button type="button" class="btn-danger btn-sm" onclick="resetOwnerOverrides(this)">استعادة الإعدادات الأصلية</button>
           <button type="button" class="btn-secondary btn-sm" onclick="closeOwnerMode()">إغلاق وضع المالك</button>
+          <button type="button" class="btn-danger btn-sm" onclick="logoutOwner()">تسجيل الخروج</button>
         </div>
       </div>
 
@@ -1159,6 +1185,14 @@
           <div class="field-group">
             <label class="field-label" for="owner-section-summary">ملخص السكشن</label>
             <textarea id="owner-section-summary" class="textarea-input"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owner-section-transcript">التفريغ النصي الكامل (كل فقرة في سطر مستقل)</label>
+            <textarea id="owner-section-transcript" class="textarea-input" rows="9"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owner-section-files">ملفات السكشن (اسم كل PDF في سطر)</label>
+            <textarea id="owner-section-files" class="textarea-input" rows="3" dir="ltr"></textarea>
           </div>
           <button type="button" class="btn-primary btn-sm" onclick="saveOwnerSectionEdit()">حفظ تعديلات السكشن</button>
         </div>
@@ -1182,6 +1216,48 @@
             جميع التعديلات تُحفظ تلقائياً في حالة الجلسة وتنعكس فوراً في الواجهة دون ظهور أي أزرار إدارية للمستخدم العادي.
           </p>
         </div>
+      </div>
+      <div class="owner-admin-tabs" role="tablist" aria-label="أقسام الإدارة">
+        <button type="button" class="is-active" onclick="switchOwnerAdminPane('content',this)">إدارة المحتوى</button>
+        <button type="button" onclick="switchOwnerAdminPane('files',this)">الملفات</button>
+        <button type="button" onclick="switchOwnerAdminPane('exams',this)">الامتحانات والأسئلة</button>
+        <button type="button" onclick="switchOwnerAdminPane('settings',this)">إعدادات الموقع</button>
+        <button type="button" onclick="switchOwnerAdminPane('backup',this)">النسخ الاحتياطي والسجل</button>
+      </div>
+      <div id="owner-pane-content" class="owner-admin-pane is-active inner-card">
+        <h3>إدارة المحتوى</h3>
+        <div class="owner-admin-grid">
+          <div><label class="field-label" for="owner-new-section-title">إضافة سكشن جديد</label><input id="owner-new-section-title" class="text-input" placeholder="عنوان السكشن"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerSection()">إضافة السكشن</button></div></div>
+          <div><label class="field-label" for="owner-new-lecture-title">إضافة محاضرة جديدة</label><input id="owner-new-lecture-title" class="text-input" placeholder="عنوان المحاضرة"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerLecture()">إضافة المحاضرة</button></div></div>
+        </div>
+        <p class="owner-status">الإضافة والحذف والإخفاء تُحفظ محليًا في هذا المتصفح حاليًا. ربطها لجميع الأجهزة يتطلب قاعدة بيانات وتخزينًا سحابيًا.</p>
+        <div class="owner-admin-actions"><button class="btn-danger btn-sm" onclick="toggleCurrentSectionVisibility()">إخفاء / إظهار السكشن المحدد</button><button class="btn-danger btn-sm" onclick="deleteCurrentCustomSection()">حذف السكشن المضاف</button></div>
+      </div>
+      <div id="owner-pane-files" class="owner-admin-pane inner-card">
+        <h3>إدارة ملفات الصوت وPDF</h3>
+        <p class="owner-status">اختر ملفًا لاختباره محليًا. الملفات المختارة لا تُرفع إلى GitHub أو التخزين السحابي تلقائيًا.</p>
+        <div class="owner-admin-grid"><div><label class="field-label" for="owner-audio-upload">اختبار ملف صوت</label><input id="owner-audio-upload" class="text-input" type="file" accept="audio/*" onchange="previewOwnerFile(this,'audio')"></div><div><label class="field-label" for="owner-pdf-upload">اختبار ملف PDF</label><input id="owner-pdf-upload" class="text-input" type="file" accept="application/pdf,.pdf" onchange="previewOwnerFile(this,'pdf')"></div></div>
+        <div id="owner-file-status" class="owner-status" aria-live="polite">لم يتم اختيار ملف بعد.</div>
+      </div>
+      <div id="owner-pane-exams" class="owner-admin-pane inner-card">
+        <h3>إدارة الامتحانات والأسئلة</h3>
+        <p class="owner-status">إضافة الأسئلة وتعديل بيانات الامتحانات تحتاج ربط عناصر البيانات الحالية بمحرر كامل؛ لا يتم تعديل ملفات الامتحانات الأصلية من هذه الواجهة حاليًا.</p>
+        <div class="owner-admin-grid"><div><label class="field-label" for="owner-exam-title">عنوان الامتحان</label><input id="owner-exam-title" class="text-input" placeholder="امتحان فاينال 2026"></div><div><label class="field-label" for="owner-exam-filename">اسم ملف PDF داخل pdfs/</label><input id="owner-exam-filename" class="text-input" dir="ltr" placeholder="exam-2026.pdf"></div><div><label class="field-label" for="owner-exam-category">التصنيف</label><select id="owner-exam-category" class="select-input"><option value="mid">ميدتيرم</option><option value="final">فاينال</option><option value="review">مراجعة</option></select></div></div>
+        <label class="field-label" for="owner-exam-desc">وصف الملف</label><textarea id="owner-exam-desc" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerExam()">إضافة الامتحان</button>
+        <label class="field-label" for="owner-exam-note">ملاحظات إدارية</label><textarea id="owner-exam-note" class="textarea-input" placeholder="ملاحظات أو بيانات تنظيمية..."></textarea><button class="btn-secondary btn-sm" onclick="saveOwnerExamNote()">حفظ الملاحظات</button>
+        <hr><h4>إضافة سؤال لاختبر نفسك</h4><label class="field-label" for="owner-quiz-question">نص السؤال</label><textarea id="owner-quiz-question" class="textarea-input"></textarea><div class="owner-admin-grid"><input id="owner-quiz-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-opt4" class="text-input" placeholder="الاختيار الرابع"></div><label class="field-label" for="owner-quiz-answer">رقم الإجابة الصحيحة</label><select id="owner-quiz-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select><label class="field-label" for="owner-quiz-explanation">تفسير الإجابة</label><textarea id="owner-quiz-explanation" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerQuizQuestion()">إضافة السؤال</button>
+      </div>
+      <div id="owner-pane-settings" class="owner-admin-pane inner-card">
+        <h3>إعدادات الموقع</h3>
+        <div class="field-group"><label class="field-label" for="owner-site-title">عنوان المنصة</label><input id="owner-site-title" class="text-input" value="منصة الديناميكا الحرارية (ثيرمودايناميك)"></div>
+        <div class="field-group"><label class="field-label" for="owner-site-notice">تنبيه يظهر أعلى لوحة الإدارة</label><textarea id="owner-site-notice" class="textarea-input" placeholder="اكتب تنبيهًا إداريًا"></textarea></div>
+        <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="saveOwnerSiteSettings()">حفظ الإعدادات</button><button class="btn-secondary btn-sm" onclick="removeOwnerDhikr()">حذف آخر ذكر مضاف</button></div>
+      </div>
+      <div id="owner-pane-backup" class="owner-admin-pane inner-card">
+        <h3>النسخ الاحتياطي وسجل التعديلات</h3>
+        <p class="owner-status">النسخة الاحتياطية تشمل تعديلات المالك والتقدم والأسئلة المضافة والإعدادات المحفوظة في المتصفح.</p>
+        <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="downloadOwnerBackup()">تنزيل نسخة احتياطية JSON</button><label class="btn-secondary btn-sm" for="owner-backup-import">استعادة نسخة JSON</label><input id="owner-backup-import" type="file" accept="application/json,.json" hidden onchange="restoreOwnerBackup(this)"></div>
+        <h4>آخر التعديلات</h4><div id="owner-change-log" class="owner-log">لا توجد تعديلات مسجلة.</div>
       </div>
     </section>
 
@@ -2380,7 +2456,15 @@
       completedSections: {},
       quizAnswers: {},
       ownerOverrides: {},
-      customDhikrs: []
+      customDhikrs: [],
+      customSections: [],
+      customLectures: [],
+      customExams: [],
+      customQuiz: [],
+      hiddenSections: {},
+      ownerSettings: {},
+      ownerExamNote: ``,
+      ownerChangeLog: []
     };
 
     var localAudioUrls = {};     // { 'sec-1': 'blob:...', 'lec-1': 'blob:...' }
@@ -2391,6 +2475,14 @@
     var ownerClicks = 0;
     var ownerClickTimer = null;
     var ownerUnlocked = false;
+    var ownerAuthVerified = false;
+    var thermoSupabaseClient = window.supabase && window.supabase.createClient
+      ? window.supabase.createClient(
+          `https://ldqjimndchrhuofnyhrb.supabase.co`,
+          `sb_publishable_aKe6SKVvIAmvrL8-cWtnDg_5PXr8jWo`,
+          { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
+        )
+      : null;
     var saturationChartInstance = null;
 
     function refreshIcons() {
@@ -2426,16 +2518,22 @@
             completedSections: appState.completedSections,
             quizAnswers: appState.quizAnswers,
             ownerOverrides: appState.ownerOverrides,
-            customDhikrs: appState.customDhikrs
+            customDhikrs: appState.customDhikrs,
+            customSections: appState.customSections, customLectures: appState.customLectures,
+            customExams: appState.customExams, customQuiz: appState.customQuiz,
+            hiddenSections: appState.hiddenSections, ownerSettings: appState.ownerSettings,
+            ownerExamNote: appState.ownerExamNote, ownerChangeLog: appState.ownerChangeLog
           });
-        }
-      } catch (e) {}
+        } else { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(appState)); }
+      } catch (e) { try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(appState)); } catch (ignored) {} }
     }
 
     async function loadInitialState() {
       try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-          var saved = await window.notebookAppApi.getAppState();
+        var saved = null;
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) saved = await window.notebookAppApi.getAppState();
+        else { try { saved = JSON.parse(localStorage.getItem(`thermo-2026-app-state-v2`) || `null`); } catch (ignored) {} }
+        if (saved && typeof saved === `object`) {
           if (saved && typeof saved === `object`) {
             if (saved.activeView) appState.activeView = saved.activeView;
             if (saved.currentSectionId) appState.currentSectionId = saved.currentSectionId;
@@ -2444,6 +2542,14 @@
             if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
             if (saved.ownerOverrides) appState.ownerOverrides = saved.ownerOverrides;
             if (Array.isArray(saved.customDhikrs)) appState.customDhikrs = saved.customDhikrs;
+            if (Array.isArray(saved.customSections)) appState.customSections = saved.customSections;
+            if (Array.isArray(saved.customLectures)) appState.customLectures = saved.customLectures;
+            if (Array.isArray(saved.customExams)) appState.customExams = saved.customExams;
+            if (Array.isArray(saved.customQuiz)) appState.customQuiz = saved.customQuiz;
+            if (saved.hiddenSections) appState.hiddenSections = saved.hiddenSections;
+            if (saved.ownerSettings) appState.ownerSettings = saved.ownerSettings;
+            if (saved.ownerExamNote) appState.ownerExamNote = saved.ownerExamNote;
+            if (Array.isArray(saved.ownerChangeLog)) appState.ownerChangeLog = saved.ownerChangeLog;
           }
         }
       } catch (e) {}
@@ -2571,17 +2677,14 @@
         summary: ov.summary || sec.summary,
         keyPoints: sec.keyPoints,
         formulas: sec.formulas,
-        transcript: sec.transcript,
-        files: sec.files
+        transcript: ov.transcript ? ov.transcript : sec.transcript,
+        files: ov.files ? ov.files : sec.files
       };
     }
 
     function getCurrentSection() {
-      for (var i = 0; i < SECTIONS_DATA.length; i++) {
-        if (SECTIONS_DATA[i].id === appState.currentSectionId) {
-          return getSectionMerged(SECTIONS_DATA[i]);
-        }
-      }
+      var all = SECTIONS_DATA.concat(appState.customSections || []);
+      for (var i = 0; i < all.length; i++) if (all[i].id === appState.currentSectionId) return getSectionMerged(all[i]);
       return getSectionMerged(SECTIONS_DATA[0]);
     }
 
@@ -2641,8 +2744,10 @@
 
       var html = ``;
       var matched = 0;
-      for (var i = 0; i < SECTIONS_DATA.length; i++) {
-        var s = getSectionMerged(SECTIONS_DATA[i]);
+      var allSections = SECTIONS_DATA.concat(appState.customSections || []);
+      for (var i = 0; i < allSections.length; i++) {
+        if (appState.hiddenSections && appState.hiddenSections[allSections[i].id]) continue;
+        var s = getSectionMerged(allSections[i]);
         var isDone = !!appState.completedSections[s.id];
         var isLinked = !!localAudioUrls[s.id];
 
@@ -2784,11 +2889,11 @@
       var q = input ? input.value.trim() : ``;
 
       box.innerHTML = sec.transcript.map(function(p) {
-        var text = p;
+        var text = escapeOwnerHtml(p);
         if (q) {
           var idx = p.toLowerCase().indexOf(q.toLowerCase());
           if (idx !== -1) {
-            text = p.slice(0, idx) + `<mark>` + p.slice(idx, idx + q.length) + `</mark>` + p.slice(idx + q.length);
+            text = escapeOwnerHtml(p.slice(0, idx)) + `<mark>` + escapeOwnerHtml(p.slice(idx, idx + q.length)) + `</mark>` + escapeOwnerHtml(p.slice(idx + q.length));
           }
         }
         return `<p class="transcript-para">` + text + `</p>`;
@@ -3079,9 +3184,8 @@
        14. LECTURES MODULE
        ============================================================ */
     function getCurrentLecture() {
-      for (var i = 0; i < LECTURES_DATA.length; i++) {
-        if (LECTURES_DATA[i].id === appState.currentLectureId) return LECTURES_DATA[i];
-      }
+      var all = LECTURES_DATA.concat(appState.customLectures || []);
+      for (var i = 0; i < all.length; i++) if (all[i].id === appState.currentLectureId) return all[i];
       return LECTURES_DATA[0];
     }
 
@@ -3092,8 +3196,9 @@
       var q = input ? input.value.trim().toLowerCase() : ``;
 
       var html = ``;
-      for (var i = 0; i < LECTURES_DATA.length; i++) {
-        var lec = LECTURES_DATA[i];
+      var allLectures = LECTURES_DATA.concat(appState.customLectures || []);
+      for (var i = 0; i < allLectures.length; i++) {
+        var lec = allLectures[i];
         if (q && (lec.num + ` ` + lec.title + ` ` + lec.summary).toLowerCase().indexOf(q) === -1) continue;
         var selected = lec.id === appState.currentLectureId ? ` is-selected` : ``;
         html += `<button type="button" class="section-item-btn` + selected + `" onclick="selectLecture('` + lec.id + `')">` +
@@ -3193,7 +3298,7 @@
       if (!grid) return;
       var catLabels = { mid: `ميدتيرم`, final: `فاينال`, review: `مراجعة` };
 
-      grid.innerHTML = EXAMS_DATA.filter(function(item) {
+      grid.innerHTML = EXAMS_DATA.concat(appState.customExams || []).filter(function(item) {
         return appState.examFilter === `all` || item.cat === appState.examFilter;
       }).map(function(item) {
         var rel = `pdfs/` + item.name;
@@ -3399,7 +3504,8 @@
       var container = document.getElementById(`quiz-questions-container`);
       if (!container) return;
 
-      var items = QUIZ_DATA.filter(function(q) {
+      var allQuiz = QUIZ_DATA.concat(appState.customQuiz || []);
+      var items = allQuiz.filter(function(q) {
         return appState.quizCategory === `all` || q.cat === appState.quizCategory;
       });
 
@@ -3472,15 +3578,16 @@
     function exportQuizReport() {
       var correct = 0;
       var lines = [`تقرير نتائج اختبر نفسك — الديناميكا الحرارية`, `========================================`];
-      for (var i = 0; i < QUIZ_DATA.length; i++) {
-        var q = QUIZ_DATA[i];
+      var allQuiz = QUIZ_DATA.concat(appState.customQuiz || []);
+      for (var i = 0; i < allQuiz.length; i++) {
+        var q = allQuiz[i];
         var ans = appState.quizAnswers[q.id];
         var ok = ans === q.ans;
         if (ok) correct++;
         lines.push((i + 1) + `. ` + q.q);
         lines.push(`   الحالة: ` + (ans === undefined ? `لم يُحل` : (ok ? `صحيح` : `خاطئ`)) + ` | التفسير: ` + q.exp);
       }
-      lines.unshift(`النتيجة الإجمالية: ` + correct + ` من ` + QUIZ_DATA.length + `\n`);
+      lines.unshift(`النتيجة الإجمالية: ` + correct + ` من ` + allQuiz.length + `\n`);
       safeDownloadFile(`thermo-quiz-report.txt`, lines.join(`\n`), `text/plain`);
     }
 
@@ -3497,12 +3604,86 @@
       }
     }
 
-    function openOwnerMode() {
+    function showOwnerLogin(message) {
+      var modal = document.getElementById(`owner-auth-modal`);
+      var msg = document.getElementById(`owner-auth-message`);
+      if (msg) { msg.textContent = message || ``; msg.classList.toggle(`is-visible`, !!message); }
+      if (modal) modal.classList.add(`is-open`);
+      setTimeout(function(){ var email=document.getElementById(`owner-auth-email`); if(email) email.focus(); }, 30);
+    }
+
+    function hideOwnerLogin() {
+      var modal = document.getElementById(`owner-auth-modal`);
+      if (modal) modal.classList.remove(`is-open`);
+      var msg = document.getElementById(`owner-auth-message`);
+      if (msg) { msg.textContent=``; msg.classList.remove(`is-visible`); }
+    }
+
+    async function verifyOwnerRole(user) {
+      if (!thermoSupabaseClient || !user) return false;
+      var result = await thermoSupabaseClient.from(`thermo_admins`).select(`user_id`).eq(`user_id`, user.id).maybeSingle();
+      if (result.error) throw result.error;
+      return !!(result.data && result.data.user_id === user.id);
+    }
+
+    async function authenticateOwner(event) {
+      if (event) event.preventDefault();
+      var email = document.getElementById(`owner-auth-email`);
+      var password = document.getElementById(`owner-auth-password`);
+      var submit = document.getElementById(`owner-auth-submit`);
+      if (!thermoSupabaseClient) return showOwnerLogin(`تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وتأكد من اتصال الإنترنت.`);
+      if (submit) { submit.disabled=true; submit.textContent=`جارٍ التحقق...`; }
+      try {
+        var login = await thermoSupabaseClient.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+        if (login.error) throw login.error;
+        var allowed = await verifyOwnerRole(login.data.user);
+        if (!allowed) {
+          await thermoSupabaseClient.auth.signOut();
+          throw new Error(`الحساب صحيح لكنه غير مسجل كمالك لهذه المنصة. اطلب إضافة حسابك إلى قائمة المالكين.`);
+        }
+        ownerAuthVerified = true;
+        if (password) password.value=``;
+        hideOwnerLogin();
+        openOwnerPanelAfterAuth();
+      } catch (err) {
+        showOwnerLogin(err && err.message ? err.message : `فشل تسجيل الدخول. راجع البيانات وحاول مرة أخرى.`);
+      } finally {
+        if (submit) { submit.disabled=false; submit.textContent=`تسجيل الدخول`; }
+      }
+    }
+
+    function openOwnerPanelAfterAuth() {
+      if (!ownerAuthVerified) return showOwnerLogin();
       ownerUnlocked = true;
       var panel = document.getElementById(`owner-panel`);
       if (panel) panel.classList.add(`is-open`);
       populateOwnerSectionSelect();
-      showToast(`تم تفعيل وضع المالك السري بنجاح.`, false);
+      var note = document.getElementById(`owner-exam-note`); if (note) note.value = appState.ownerExamNote || ``;
+      var st = document.getElementById(`owner-site-title`); if (st && appState.ownerSettings.title) st.value = appState.ownerSettings.title;
+      var sn = document.getElementById(`owner-site-notice`); if (sn && appState.ownerSettings.notice) sn.value = appState.ownerSettings.notice;
+      renderOwnerChangeLog();
+      showToast(`تم التحقق من حساب المالك وفتح لوحة الإدارة.`, false);
+    }
+
+    async function openOwnerMode() {
+      if (!thermoSupabaseClient) return showOwnerLogin(`خدمة تسجيل الدخول غير متاحة حاليًا. تحقق من اتصال الإنترنت.`);
+      try {
+        var current = await thermoSupabaseClient.auth.getUser();
+        if (current.error) throw current.error;
+        if (!current.data.user) { ownerAuthVerified=false; return showOwnerLogin(); }
+        var allowed = await verifyOwnerRole(current.data.user);
+        if (!allowed) {
+          await thermoSupabaseClient.auth.signOut();
+          ownerAuthVerified=false;
+          return showOwnerLogin(`هذا الحساب غير مصرح له بإدارة المنصة.`);
+        }
+        ownerAuthVerified=true;
+        hideOwnerLogin();
+        openOwnerPanelAfterAuth();
+      } catch (err) {
+        ownerAuthVerified=false;
+        showOwnerLogin(err && err.message ? err.message : `تعذر التحقق من صلاحية المالك.`);
+      }
     }
 
     function closeOwnerMode() {
@@ -3511,10 +3692,17 @@
       if (panel) panel.classList.remove(`is-open`);
     }
 
+    async function logoutOwner() {
+      closeOwnerMode();
+      ownerAuthVerified=false;
+      if (thermoSupabaseClient) await thermoSupabaseClient.auth.signOut();
+      showToast(`تم تسجيل الخروج من وضع المالك.`, false);
+    }
+
     function populateOwnerSectionSelect() {
       var sel = document.getElementById(`owner-section-select`);
       if (!sel) return;
-      sel.innerHTML = SECTIONS_DATA.map(function(s) {
+      sel.innerHTML = SECTIONS_DATA.concat(appState.customSections || []).map(function(s) {
         return `<option value="` + s.id + `">` + s.num + ` — ` + s.title + `</option>`;
       }).join(``);
       sel.value = appState.currentSectionId;
@@ -3526,15 +3714,20 @@
       if (!sel) return;
       var id = sel.value;
       var base = SECTIONS_DATA[0];
-      for (var i = 0; i < SECTIONS_DATA.length; i++) {
-        if (SECTIONS_DATA[i].id === id) { base = getSectionMerged(SECTIONS_DATA[i]); break; }
+      var all = SECTIONS_DATA.concat(appState.customSections || []);
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === id) { base = getSectionMerged(all[i]); break; }
       }
       var t = document.getElementById(`owner-section-title`);
       var a = document.getElementById(`owner-section-audio`);
       var s = document.getElementById(`owner-section-summary`);
+      var tr = document.getElementById(`owner-section-transcript`);
+      var fl = document.getElementById(`owner-section-files`);
       if (t) t.value = base.title;
       if (a) a.value = base.audioFile;
       if (s) s.value = base.summary;
+      if (tr) tr.value = (base.transcript || []).join(`\n\n`);
+      if (fl) fl.value = (base.files || []).map(function(f){return f.name;}).join(`\n`);
     }
 
     function saveOwnerSectionEdit() {
@@ -3542,13 +3735,12 @@
       var t = document.getElementById(`owner-section-title`);
       var a = document.getElementById(`owner-section-audio`);
       var s = document.getElementById(`owner-section-summary`);
+      var tr = document.getElementById(`owner-section-transcript`);
+      var fl = document.getElementById(`owner-section-files`);
       if (!sel || !t || !a || !s) return;
-
-      appState.ownerOverrides[sel.value] = {
-        title: t.value.trim(),
-        audioFile: a.value.trim(),
-        summary: s.value.trim()
-      };
+      var files = fl ? fl.value.split(/\r?\n/).map(function(n){return n.trim();}).filter(Boolean).map(function(n){return {name:n,type:`ملف مضاف من لوحة المالك`,desc:``};}) : undefined;
+      appState.ownerOverrides[sel.value] = { title:t.value.trim(), audioFile:a.value.trim(), summary:s.value.trim(), transcript:tr ? tr.value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean) : undefined, files:files };
+      logOwnerChange(`تعديل محتوى ` + t.value.trim());
       renderSectionsList();
       renderCurrentSectionDetail();
       persistState();
@@ -3601,12 +3793,31 @@
     function exportOwnerConfig() {
       var payload = JSON.stringify({
         exportedAt: `2026`,
-        ownerOverrides: appState.ownerOverrides,
-        customDhikrs: appState.customDhikrs,
+        ownerOverrides: appState.ownerOverrides, customDhikrs: appState.customDhikrs,
+        customSections: appState.customSections, customLectures: appState.customLectures,
+        customExams: appState.customExams, customQuiz: appState.customQuiz,
+        hiddenSections: appState.hiddenSections, ownerSettings: appState.ownerSettings,
         completedSections: appState.completedSections
       }, null, 2);
       safeDownloadFile(`thermo-owner-config.txt`, payload, `text/plain`);
     }
+
+    function escapeOwnerHtml(value) { return String(value || ``).replace(/[&<>"']/g, function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];}); }
+    function logOwnerChange(message) { appState.ownerChangeLog = appState.ownerChangeLog || []; appState.ownerChangeLog.unshift({at:new Date().toLocaleString(`ar-EG`),message:message}); appState.ownerChangeLog = appState.ownerChangeLog.slice(0,40); renderOwnerChangeLog(); }
+    function renderOwnerChangeLog(){var el=document.getElementById(`owner-change-log`);if(el)el.innerHTML=(appState.ownerChangeLog||[]).map(function(x){return `<p><b>`+escapeOwnerHtml(x.at)+`</b> — `+escapeOwnerHtml(x.message)+`</p>`;}).join(``)||`لا توجد تعديلات مسجلة.`;}
+    function switchOwnerAdminPane(name,btn){document.querySelectorAll(`.owner-admin-pane`).forEach(function(p){p.classList.remove(`is-active`)});document.querySelectorAll(`.owner-admin-tabs button`).forEach(function(b){b.classList.remove(`is-active`)});var pane=document.getElementById(`owner-pane-`+name);if(pane)pane.classList.add(`is-active`);if(btn)btn.classList.add(`is-active`);}
+    function addOwnerSection(){var el=document.getElementById(`owner-new-section-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان السكشن أولاً.`,true);var id=`custom-sec-`+Date.now();appState.customSections.push({id:id,num:`سكشن إضافي`,title:title,topic:`محتوى مضاف`,audioFile:``,summary:``,keyPoints:[],formulas:[],transcript:[],files:[]});appState.ownerOverrides[id]={};appState.currentSectionId=id;populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();logOwnerChange(`إضافة سكشن: `+title);persistState();showToast(`تمت إضافة السكشن إلى بيانات الإدارة المحلية.`,false);}
+    function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);appState.customLectures.push({id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]});if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);persistState();showToast(`تم حفظ المحاضرة المضافة إداريًا.`,false);}
+    function toggleCurrentSectionVisibility(){var id=appState.currentSectionId;appState.hiddenSections[id]=!appState.hiddenSections[id];logOwnerChange((appState.hiddenSections[id]?`إخفاء `:`إظهار `)+id);persistState();renderSectionsList();showToast(`تم تحديث حالة ظهور السكشن محليًا.`,false);}
+    function deleteCurrentCustomSection(){var id=appState.currentSectionId;if(id.indexOf(`custom-sec-`)!==0)return showToast(`الحذف متاح للسكاشن المضافة من لوحة الإدارة فقط.`,true);if(!confirm(`حذف السكشن المضاف نهائيًا؟`))return;appState.customSections=appState.customSections.filter(function(x){return x.id!==id});delete appState.ownerOverrides[id];logOwnerChange(`حذف `+id);appState.currentSectionId=SECTIONS_DATA[0].id;persistState();populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();}
+    function previewOwnerFile(input,kind){var f=input&&input.files&&input.files[0],out=document.getElementById(`owner-file-status`);if(!f||!out)return;out.textContent=`${kind===`audio`?`صوت`:`PDF`}: ${f.name} — ${(f.size/1024/1024).toFixed(2)} MB. الملف متاح للمعاينة في هذه الجلسة فقط، ولم يتم رفعه للسيرفر.`;if(kind===`audio`&&f.type.indexOf(`audio/`)===0){var url=URL.createObjectURL(f);var a=document.createElement(`audio`);a.controls=true;a.src=url;out.appendChild(document.createElement(`br`));out.appendChild(a);}}
+    function addOwnerExam(){var title=document.getElementById(`owner-exam-title`),file=document.getElementById(`owner-exam-filename`),cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);if(!title||!title.value.trim()||!file||!file.value.trim())return showToast(`العنوان واسم ملف PDF مطلوبان.`,true);appState.customExams.push({id:`owner-exam-`+Date.now(),title:title.value.trim(),name:file.value.trim(),cat:cat.value,desc:desc?desc.value.trim():``});logOwnerChange(`إضافة امتحان: `+title.value.trim());persistState();renderExamsGrid();showToast(`تمت إضافة سجل الامتحان. تأكد من رفع PDF إلى مجلد pdfs/ يدويًا.`,false);}
+    function addOwnerQuizQuestion(){var q=document.getElementById(`owner-quiz-question`),opts=[1,2,3,4].map(function(i){return document.getElementById(`owner-quiz-opt`+i).value.trim()}),ans=document.getElementById(`owner-quiz-answer`),ex=document.getElementById(`owner-quiz-explanation`);if(!q||!q.value.trim()||opts.some(function(x){return !x}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);appState.customQuiz.push({id:`owner-q-`+Date.now(),cat:`firstlaw`,q:q.value.trim(),opts:opts,ans:Number(ans.value),exp:ex?ex.value.trim():``});logOwnerChange(`إضافة سؤال لاختبر نفسك`);persistState();renderQuiz();showToast(`تمت إضافة السؤال.`,false);}
+    function saveOwnerExamNote(){var el=document.getElementById(`owner-exam-note`);appState.ownerExamNote=el?el.value:``;logOwnerChange(`تحديث ملاحظات الامتحانات`);persistState();showToast(`تم حفظ الملاحظات محليًا.`,false);}
+    function saveOwnerSiteSettings(){var t=document.getElementById(`owner-site-title`),n=document.getElementById(`owner-site-notice`);appState.ownerSettings={title:t?t.value.trim():``,notice:n?n.value.trim():``};if(appState.ownerSettings.title)document.title=appState.ownerSettings.title;logOwnerChange(`تحديث إعدادات المنصة`);persistState();showToast(`تم حفظ الإعدادات محليًا.`,false);}
+    function removeOwnerDhikr(){if(!appState.customDhikrs.length)return showToast(`لا توجد أذكار مضافة للحذف.`,true);appState.customDhikrs.pop();dhikrIndex=0;renderDhikr();logOwnerChange(`حذف آخر ذكر مضاف`);persistState();}
+    function downloadOwnerBackup(){var blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),appState:appState},null,2)],{type:`application/json`});var url=URL.createObjectURL(blob),a=document.createElement(`a`);a.href=url;a.download=`thermo-2026-backup.json`;a.click();URL.revokeObjectURL(url);}
+    function restoreOwnerBackup(input){var f=input&&input.files&&input.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(){try{var data=JSON.parse(reader.result);var saved=data.appState||data;if(!saved||typeof saved!==`object`)throw new Error(`invalid`);if(!confirm(`استبدال بيانات الإدارة الحالية بالنسخة المختارة؟`))return;Object.keys(saved).forEach(function(k){if(k in appState)appState[k]=saved[k]});persistState();logOwnerChange(`استعادة نسخة احتياطية`);populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();showToast(`تمت استعادة النسخة محليًا.`,false);}catch(e){showToast(`ملف النسخة الاحتياطية غير صالح.`,true);}};reader.readAsText(f);}
 
     document.addEventListener(`keydown`, function(e) {
       if (e.ctrlKey && e.shiftKey && (e.key === `M` || e.key === `m`)) {
