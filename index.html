@@ -1235,7 +1235,7 @@
       </div>
       <div id="owner-pane-files" class="owner-admin-pane inner-card">
         <h3>إدارة ملفات الصوت وPDF</h3>
-        <p class="owner-status">اختر ملفًا لاختباره محليًا. الملفات المختارة لا تُرفع إلى GitHub أو التخزين السحابي تلقائيًا.</p>
+        <p class="owner-status">ارفع ملفات الصوت وPDF إلى مساحة التخزين الخاصة thermo-files. الرفع متاح بعد تسجيل دخول المالك فقط، وروابط المعاينة مؤقتة لمدة ساعة.</p>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-audio-upload">اختبار ملف صوت</label><input id="owner-audio-upload" class="text-input" type="file" accept="audio/*" onchange="previewOwnerFile(this,'audio')"></div><div><label class="field-label" for="owner-pdf-upload">اختبار ملف PDF</label><input id="owner-pdf-upload" class="text-input" type="file" accept="application/pdf,.pdf" onchange="previewOwnerFile(this,'pdf')"></div></div>
         <div id="owner-file-status" class="owner-status" aria-live="polite">لم يتم اختيار ملف بعد.</div>
       </div>
@@ -2464,11 +2464,13 @@
       hiddenSections: {},
       ownerSettings: {},
       ownerExamNote: ``,
-      ownerChangeLog: []
+      ownerChangeLog: [],
+      mediaFiles: {}
     };
 
     var localAudioUrls = {};     // { 'sec-1': 'blob:...', 'lec-1': 'blob:...' }
     var localAudioNames = {};    // { 'sec-1': 'file.m4a' }
+    var cloudMediaUrls = {};     // Signed URLs valid for the current owner session
     var dhikrIndex = 0;
     var dhikrPaused = false;
     var dhikrTimer = null;
@@ -2524,7 +2526,8 @@
         hiddenSections: appState.hiddenSections,
         ownerSettings: appState.ownerSettings,
         ownerExamNote: appState.ownerExamNote,
-        ownerChangeLog: appState.ownerChangeLog
+        ownerChangeLog: appState.ownerChangeLog,
+        mediaFiles: appState.mediaFiles || {}
       };
     }
 
@@ -2545,6 +2548,48 @@
       if (saved.ownerSettings) appState.ownerSettings = saved.ownerSettings;
       if (typeof saved.ownerExamNote === `string`) appState.ownerExamNote = saved.ownerExamNote;
       if (Array.isArray(saved.ownerChangeLog)) appState.ownerChangeLog = saved.ownerChangeLog;
+      if (saved.mediaFiles && typeof saved.mediaFiles === `object`) appState.mediaFiles = saved.mediaFiles;
+    }
+
+    function mediaStorageKey(key) {
+      return String(key || `file`).replace(/[^a-zA-Z0-9_-]/g, `_`).slice(0, 90) || `file`;
+    }
+
+    function safeStorageFilename(name) {
+      var cleaned = String(name || `upload.bin`).split(`/`).join(`_`).split(String.fromCharCode(92)).join(`_`).split(` `).join(`_`).slice(-120);
+      return cleaned || `upload.bin`;
+    }
+
+    function getMediaDisplayUrl(key) {
+      return (cloudMediaUrls && cloudMediaUrls[key]) || ``;
+    }
+
+    async function uploadThermoMedia(file, key, folder) {
+      if (!ownerAuthVerified || !thermoSupabaseClient) throw new Error(`سجّل دخول المالك أولاً لرفع الملفات.`);
+      if (!file || !key) throw new Error(`الملف أو مفتاح التخزين غير صالح.`);
+      var cleanName = safeStorageFilename(file.name);
+      var storagePath = String(folder || `uploads`) + `/` + mediaStorageKey(key) + `-` + Date.now() + `-` + cleanName;
+      var uploaded = await thermoSupabaseClient.storage.from(`thermo-files`).upload(storagePath, file, { upsert: false, contentType: file.type || `application/octet-stream` });
+      if (uploaded.error) throw uploaded.error;
+      appState.mediaFiles = appState.mediaFiles || {};
+      appState.mediaFiles[key] = { path: storagePath, name: file.name, type: file.type || `application/octet-stream`, size: file.size, folder: folder || `uploads`, uploadedAt: new Date().toISOString() };
+      var signed = await thermoSupabaseClient.storage.from(`thermo-files`).createSignedUrl(storagePath, 3600);
+      if (signed.error) throw signed.error;
+      cloudMediaUrls[key] = signed.data.signedUrl;
+      await persistState();
+      return cloudMediaUrls[key];
+    }
+
+    async function refreshOwnerMediaUrls() {
+      cloudMediaUrls = {};
+      if (!ownerAuthVerified || !thermoSupabaseClient || !appState.mediaFiles) return;
+      var keys = Object.keys(appState.mediaFiles);
+      for (var i = 0; i < keys.length; i++) {
+        var key = keys[i], meta = appState.mediaFiles[key];
+        if (!meta || !meta.path) continue;
+        var signed = await thermoSupabaseClient.storage.from(`thermo-files`).createSignedUrl(meta.path, 3600);
+        if (!signed.error && signed.data && signed.data.signedUrl) cloudMediaUrls[key] = signed.data.signedUrl;
+      }
     }
 
     async function persistState() {
@@ -2592,6 +2637,11 @@
           .upsert({ id: 1, state: getPersistableAppState(), updated_at: new Date().toISOString() }, { onConflict: `id` });
         if (seed.error) throw seed.error;
       }
+      await refreshOwnerMediaUrls();
+      renderSectionsList();
+      renderCurrentSectionDetail();
+      renderCurrentLectureDetail();
+      renderExamsGrid();
     }
 
     async function loadInitialState() {
@@ -2856,7 +2906,7 @@
     function renderCurrentSectionDetail() {
       var sec = getCurrentSection();
       var isDone = !!appState.completedSections[sec.id];
-      var isLinked = !!localAudioUrls[sec.id];
+      var isLinked = !!localAudioUrls[sec.id] || !!cloudMediaUrls[sec.id];
 
       var eyebrow = document.getElementById(`sec-eyebrow`);
       var titleEl = document.getElementById(`sec-title`);
@@ -2883,15 +2933,13 @@
       var hintEl = document.getElementById(`sec-audio-hint`);
 
       var defaultPath = sec.audioFile ? `audio/` + sec.audioFile : ``;
-      var activeSrc = isLinked ? localAudioUrls[sec.id] : defaultPath;
+      var activeSrc = cloudMediaUrls[sec.id] || localAudioUrls[sec.id] || defaultPath;
 
       if (player) {
         player.src = activeSrc;
       }
       if (pathEl) {
-        pathEl.textContent = isLinked
-          ? `ملف محلي مربوط: ` + (localAudioNames[sec.id] || `ملف جهازك`)
-          : (defaultPath || `لا يوجد مسار افتراضي`);
+        pathEl.textContent = cloudMediaUrls[sec.id] ? `ملف مرفوع للتخزين الخاص: ` + (localAudioNames[sec.id] || (appState.mediaFiles[sec.id] || {}).name || `صوت`) : (isLinked ? `ملف محلي مربوط: ` + (localAudioNames[sec.id] || `ملف جهازك`) : (defaultPath || `لا يوجد مسار افتراضي`));
       }
       if (statusEl) {
         statusEl.textContent = isLinked ? `مربوط محلياً ✓` : `مسار المجلد audio/`;
@@ -2901,9 +2949,7 @@
         unlinkBtn.style.display = isLinked ? `inline-flex` : `none`;
       }
       if (hintEl) {
-        hintEl.textContent = isLinked
-          ? `يتم الآن تشغيل الملف المحلي المربوط من جهازك مباشرة.`
-          : `يستخدم المشغل المسار الحقيقي (` + defaultPath + `). إذا لم تجد المجلد بجانب الصفحة، اضغط على زر «ربط ملف صوتي محلي من جهازك».`;
+        hintEl.textContent = cloudMediaUrls[sec.id] ? `يتم تشغيل نسخة من التخزين الخاص عبر رابط مؤقت صالح لمدة ساعة بعد تسجيل دخول المالك.` : (isLinked ? `يتم تشغيل الملف المحلي من جهازك لهذه الجلسة.` : `يستخدم المشغل المسار الافتراضي (` + defaultPath + `).`);
       }
 
       // Summary + Key Points + Formulas
@@ -3013,39 +3059,32 @@
       }
     }
 
-    function handleSingleAudioSelect(input) {
+    async function handleSingleAudioSelect(input) {
       if (!input || !input.files || !input.files[0]) return;
-      var file = input.files[0];
-      var id = appState.currentSectionId;
-      if (localAudioUrls[id]) {
-        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
-      }
-      localAudioUrls[id] = URL.createObjectURL(file);
-      localAudioNames[id] = file.name;
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      showToast(`تم ربط وتشغيل الملف المحلي: ` + file.name, false);
-      var player = document.getElementById(`section-audio-player`);
-      if (player && typeof player.play === `function`) {
-        player.play().catch(function() {});
-      }
+      var file = input.files[0], id = appState.currentSectionId;
+      try {
+        if (ownerAuthVerified) { await uploadThermoMedia(file, id, `audio`); }
+        else { if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} } localAudioUrls[id] = URL.createObjectURL(file); }
+        localAudioNames[id] = file.name;
+        renderSectionsList(); renderCurrentSectionDetail();
+        showToast(ownerAuthVerified ? `تم رفع الصوت إلى التخزين الخاص وربطه: ` + file.name : `تم ربط وتشغيل الملف محلياً لهذه الجلسة: ` + file.name, false);
+        var player = document.getElementById(`section-audio-player`);
+        if (player && typeof player.play === `function`) player.play().catch(function() {});
+      } catch (err) { showToast(`فشل رفع الملف: ` + (err.message || err), true); }
     }
 
-    function handleLectureAudioSelect(input) {
+    async function handleLectureAudioSelect(input) {
       if (!input || !input.files || !input.files[0]) return;
-      var file = input.files[0];
-      var id = appState.currentLectureId;
-      if (localAudioUrls[id]) {
-        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
-      }
-      localAudioUrls[id] = URL.createObjectURL(file);
-      localAudioNames[id] = file.name;
-      renderCurrentLectureDetail();
-      showToast(`تم ربط صوت المحاضرة محلياً: ` + file.name, false);
-      var player = document.getElementById(`lecture-audio-player`);
-      if (player && typeof player.play === `function`) {
-        player.play().catch(function() {});
-      }
+      var file = input.files[0], id = appState.currentLectureId;
+      try {
+        if (ownerAuthVerified) await uploadThermoMedia(file, id, `audio`);
+        else { if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} } localAudioUrls[id] = URL.createObjectURL(file); }
+        localAudioNames[id] = file.name;
+        renderCurrentLectureDetail();
+        showToast(ownerAuthVerified ? `تم رفع صوت المحاضرة إلى التخزين الخاص: ` + file.name : `تم ربط صوت المحاضرة محلياً: ` + file.name, false);
+        var player = document.getElementById(`lecture-audio-player`);
+        if (player && typeof player.play === `function`) player.play().catch(function() {});
+      } catch (err) { showToast(`فشل رفع صوت المحاضرة: ` + (err.message || err), true); }
     }
 
     function normalizeArabicFilename(name) {
@@ -3055,64 +3094,31 @@
       });
     }
 
-    function handleBatchAudioSelect(input) {
+    async function handleBatchAudioSelect(input) {
       if (!input || !input.files || !input.files.length) return;
-      var files = Array.prototype.slice.call(input.files);
-      var matchedCount = 0;
-
+      var files = Array.prototype.slice.call(input.files), matchedCount = 0;
       for (var f = 0; f < files.length; f++) {
-        var file = files[f];
-        var normUpload = normalizeArabicFilename(file.name);
-        var linked = false;
-
-        for (var i = 0; i < SECTIONS_DATA.length; i++) {
-          var sec = SECTIONS_DATA[i];
-          if (sec.audioFile && (file.name === sec.audioFile || normalizeArabicFilename(sec.audioFile) === normUpload)) {
-            if (localAudioUrls[sec.id]) { try { URL.revokeObjectURL(localAudioUrls[sec.id]); } catch (e) {} }
-            localAudioUrls[sec.id] = URL.createObjectURL(file);
-            localAudioNames[sec.id] = file.name;
-            matchedCount++;
-            linked = true;
-            break;
-          }
-        }
-
-        if (!linked) {
-          for (var j = 0; j < LECTURES_DATA.length; j++) {
-            var lec = LECTURES_DATA[j];
-            if (lec.audioFile && (file.name === lec.audioFile || normalizeArabicFilename(lec.audioFile) === normUpload)) {
-              if (localAudioUrls[lec.id]) { try { URL.revokeObjectURL(localAudioUrls[lec.id]); } catch (e) {} }
-              localAudioUrls[lec.id] = URL.createObjectURL(file);
-              localAudioNames[lec.id] = file.name;
-              matchedCount++;
-              break;
-            }
-          }
-        }
+        var file = files[f], normUpload = normalizeArabicFilename(file.name), targetId = null;
+        for (var i = 0; i < SECTIONS_DATA.length; i++) { var sec = SECTIONS_DATA[i]; if (sec.audioFile && (file.name === sec.audioFile || normalizeArabicFilename(sec.audioFile) === normUpload)) { targetId = sec.id; break; } }
+        if (!targetId) for (var j = 0; j < LECTURES_DATA.length; j++) { var lec = LECTURES_DATA[j]; if (lec.audioFile && (file.name === lec.audioFile || normalizeArabicFilename(lec.audioFile) === normUpload)) { targetId = lec.id; break; } }
+        if (!targetId) continue;
+        try {
+          if (ownerAuthVerified) await uploadThermoMedia(file, targetId, `audio`);
+          else { if (localAudioUrls[targetId]) { try { URL.revokeObjectURL(localAudioUrls[targetId]); } catch (e) {} } localAudioUrls[targetId] = URL.createObjectURL(file); }
+          localAudioNames[targetId] = file.name; matchedCount++;
+        } catch (err) { console.error(`Audio upload failed:`, file.name, err); }
       }
-
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      renderCurrentLectureDetail();
-      updateKPIs();
-
-      if (matchedCount > 0) {
-        showToast(`تمت مطابقة وربط ` + matchedCount + ` ملف صوتي تلقائياً بنجاح!`, false);
-      } else {
-        showToast(`لم تتطابق الأسماء تلقائياً؛ افتح السكشن المطلوب واضغط «ربط ملف صوتي محلي».`, true);
-      }
+      renderSectionsList(); renderCurrentSectionDetail(); renderCurrentLectureDetail(); updateKPIs();
+      showToast(matchedCount ? (ownerAuthVerified ? `تم رفع وربط ` : `تم ربط محلياً `) + matchedCount + ` ملف صوتي.` : `لم تتطابق أسماء الملفات مع أسماء الصوتيات المسجلة.`, matchedCount ? false : true);
     }
 
-    function unlinkCurrentSectionAudio() {
+    async function unlinkCurrentSectionAudio() {
       var id = appState.currentSectionId;
-      if (localAudioUrls[id]) {
-        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
-        delete localAudioUrls[id];
-        delete localAudioNames[id];
-      }
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      showToast(`تمت استعادة المسار الافتراضي لمجلد audio/.`, false);
+      if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; }
+      if (cloudMediaUrls[id]) { delete cloudMediaUrls[id]; if (appState.mediaFiles) delete appState.mediaFiles[id]; await persistState(); }
+      delete localAudioNames[id];
+      renderSectionsList(); renderCurrentSectionDetail();
+      showToast(`تم فك ربط الصوت واستعادة المسار الافتراضي. لم يتم حذف الملف المخزن.`, false);
     }
 
     function setAudioRate(target, rate, btn) {
@@ -3147,12 +3153,11 @@
       }
     }
 
-    function handleLocalPdfSelect(input) {
+    async function handleLocalPdfSelect(input) {
       if (!input || !input.files || !input.files[0]) return;
-      var file = input.files[0];
-      var blobUrl = URL.createObjectURL(file);
-      previewRelativePdf(blobUrl, file.name);
-      showToast(`تم فتح ملف PDF محلياً داخل العارض: ` + file.name, false);
+      var file = input.files[0], url;
+      try { url = ownerAuthVerified ? await uploadThermoMedia(file, `pdf:` + file.name, `pdfs`) : URL.createObjectURL(file); previewRelativePdf(url, file.name); showToast(ownerAuthVerified ? `تم رفع PDF إلى التخزين الخاص وفتحه للمعاينة.` : `تم فتح PDF محلياً لهذه الجلسة فقط.`, false); }
+      catch (err) { showToast(`فشل رفع PDF: ` + (err.message || err), true); }
     }
 
     function previewRelativePdf(src, title) {
@@ -3292,10 +3297,10 @@
         transEl.innerHTML = lec.transcript.map(function(p) { return `<p class="transcript-para">` + p + `</p>`; }).join(``);
       }
 
-      var isLinked = !!localAudioUrls[lec.id];
+      var isLinked = !!localAudioUrls[lec.id] || !!cloudMediaUrls[lec.id];
       var defaultPath = lec.audioFile ? `audio/` + lec.audioFile : ``;
-      if (player) player.src = isLinked ? localAudioUrls[lec.id] : defaultPath;
-      if (pathEl) pathEl.textContent = isLinked ? `ملف محلي مربوط: ` + localAudioNames[lec.id] : (defaultPath || `هذه المحاضرة تعتمد على ملفات السلايدات pdfs/`);
+      if (player) player.src = cloudMediaUrls[lec.id] || localAudioUrls[lec.id] || defaultPath;
+      if (pathEl) pathEl.textContent = cloudMediaUrls[lec.id] ? `ملف مرفوع للتخزين الخاص: ` + ((appState.mediaFiles[lec.id] || {}).name || localAudioNames[lec.id] || `صوت`) : (isLinked ? `ملف محلي مربوط: ` + localAudioNames[lec.id] : (defaultPath || `هذه المحاضرة تعتمد على ملفات السلايدات pdfs/`));
       if (statusEl) {
         statusEl.textContent = isLinked ? `مربوط محلياً ✓` : (defaultPath ? `مسار المجلد audio/` : `سلايدات فقط`);
         statusEl.className = isLinked ? `status-pill done` : `status-pill`;
@@ -3304,7 +3309,7 @@
 
       if (filesEl) {
         filesEl.innerHTML = lec.files.map(function(f) {
-          var rel = `pdfs/` + f.name;
+          var rel = getMediaDisplayUrl(`pdf:` + f.name) || (`pdfs/` + f.name);
           return `<div class="file-card">` +
             `<div>` +
             `<span class="file-type-chip">` + f.type + `</span>` +
@@ -3352,7 +3357,7 @@
       grid.innerHTML = EXAMS_DATA.concat(appState.customExams || []).filter(function(item) {
         return appState.examFilter === `all` || item.cat === appState.examFilter;
       }).map(function(item) {
-        var rel = `pdfs/` + item.name;
+        var rel = getMediaDisplayUrl(`pdf:` + item.name) || (`pdfs/` + item.name);
         return `<div class="file-card">` +
           `<div>` +
           `<span class="file-type-chip">` + (catLabels[item.cat] || `ملف`) + `</span>` +
@@ -3749,7 +3754,8 @@
       closeOwnerMode();
       ownerAuthVerified=false;
       if (thermoSupabaseClient) await thermoSupabaseClient.auth.signOut();
-      showToast(`تم تسجيل الخروج من وضع المالك.`, false);
+      cloudMediaUrls = {};
+      showToast(`تم تسجيل الخروج من وضع المالك. روابط التخزين المؤقتة انتهت صلاحيتها محلياً.`, false);
     }
 
     function populateOwnerSectionSelect() {
@@ -3863,7 +3869,7 @@
     function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);appState.customLectures.push({id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]});if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);persistState();showToast(`تم حفظ المحاضرة المضافة إداريًا.`,false);}
     function toggleCurrentSectionVisibility(){var id=appState.currentSectionId;appState.hiddenSections[id]=!appState.hiddenSections[id];logOwnerChange((appState.hiddenSections[id]?`إخفاء `:`إظهار `)+id);persistState();renderSectionsList();showToast(`تم تحديث حالة ظهور السكشن محليًا.`,false);}
     function deleteCurrentCustomSection(){var id=appState.currentSectionId;if(id.indexOf(`custom-sec-`)!==0)return showToast(`الحذف متاح للسكاشن المضافة من لوحة الإدارة فقط.`,true);if(!confirm(`حذف السكشن المضاف نهائيًا؟`))return;appState.customSections=appState.customSections.filter(function(x){return x.id!==id});delete appState.ownerOverrides[id];logOwnerChange(`حذف `+id);appState.currentSectionId=SECTIONS_DATA[0].id;persistState();populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();}
-    function previewOwnerFile(input,kind){var f=input&&input.files&&input.files[0],out=document.getElementById(`owner-file-status`);if(!f||!out)return;out.textContent=`${kind===`audio`?`صوت`:`PDF`}: ${f.name} — ${(f.size/1024/1024).toFixed(2)} MB. الملف متاح للمعاينة في هذه الجلسة فقط، ولم يتم رفعه للسيرفر.`;if(kind===`audio`&&f.type.indexOf(`audio/`)===0){var url=URL.createObjectURL(f);var a=document.createElement(`audio`);a.controls=true;a.src=url;out.appendChild(document.createElement(`br`));out.appendChild(a);}}
+    async function previewOwnerFile(input,kind){var f=input&&input.files&&input.files[0],out=document.getElementById(`owner-file-status`);if(!f||!out)return;out.textContent=`${kind===`audio`?`صوت`:`PDF`}: ${f.name} — ${(f.size/1024/1024).toFixed(2)} MB.`;var url;try{if(ownerAuthVerified){var key=(kind===`audio`?`owner-audio:`:`pdf:`)+f.name;url=await uploadThermoMedia(f,key,kind===`audio`?`audio`:`pdfs`);out.appendChild(document.createTextNode(` تم رفعه إلى التخزين الخاص بنجاح.`));}else{url=URL.createObjectURL(f);out.appendChild(document.createTextNode(` معاينة محلية فقط؛ سجّل دخول المالك لرفعه إلى التخزين الخاص.`));}if(kind===`audio`&&f.type.indexOf(`audio/`)===0){var a=document.createElement(`audio`);a.controls=true;a.src=url;out.appendChild(document.createElement(`br`));out.appendChild(a);}else if(kind===`pdf`){var link=document.createElement(`a`);link.href=url;link.target=`_blank`;link.rel=`noopener`;link.textContent=`فتح PDF`;out.appendChild(document.createElement(`br`));out.appendChild(link);}}catch(err){out.appendChild(document.createTextNode(` فشل الرفع: `+(err.message||err)));showToast(`فشل رفع الملف إلى التخزين الخاص.`,true);}}
     function addOwnerExam(){var title=document.getElementById(`owner-exam-title`),file=document.getElementById(`owner-exam-filename`),cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);if(!title||!title.value.trim()||!file||!file.value.trim())return showToast(`العنوان واسم ملف PDF مطلوبان.`,true);appState.customExams.push({id:`owner-exam-`+Date.now(),title:title.value.trim(),name:file.value.trim(),cat:cat.value,desc:desc?desc.value.trim():``});logOwnerChange(`إضافة امتحان: `+title.value.trim());persistState();renderExamsGrid();showToast(`تمت إضافة سجل الامتحان. تأكد من رفع PDF إلى مجلد pdfs/ يدويًا.`,false);}
     function addOwnerQuizQuestion(){var q=document.getElementById(`owner-quiz-question`),opts=[1,2,3,4].map(function(i){return document.getElementById(`owner-quiz-opt`+i).value.trim()}),ans=document.getElementById(`owner-quiz-answer`),ex=document.getElementById(`owner-quiz-explanation`);if(!q||!q.value.trim()||opts.some(function(x){return !x}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);appState.customQuiz.push({id:`owner-q-`+Date.now(),cat:`firstlaw`,q:q.value.trim(),opts:opts,ans:Number(ans.value),exp:ex?ex.value.trim():``});logOwnerChange(`إضافة سؤال لاختبر نفسك`);persistState();renderQuiz();showToast(`تمت إضافة السؤال.`,false);}
     function saveOwnerExamNote(){var el=document.getElementById(`owner-exam-note`);appState.ownerExamNote=el?el.value:``;logOwnerChange(`تحديث ملاحظات الامتحانات`);persistState();showToast(`تم حفظ الملاحظات محليًا.`,false);}
