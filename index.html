@@ -1377,6 +1377,12 @@
           <div class="field-group">
             <label class="field-label" for="owner-section-transcript">التفريغ النصي الكامل (كل فقرة في سطر مستقل)</label>
             <textarea id="owner-section-transcript" class="textarea-input" rows="9"></textarea>
+            <div class="field-group" style="margin-top:8px;">
+              <label class="field-label" for="owner-transcript-file">استيراد التفريغ من ملف TXT أو Word</label>
+              <input id="owner-transcript-file" class="text-input" type="file" accept=".txt,.md,.docx,text/plain">
+              <button type="button" class="btn-soft btn-sm" onclick="importOwnerTranscriptFile()">تحميل نص الملف داخل خانة التفريغ</button>
+              <p class="audio-hint" style="margin:0;">اختَر الملف ثم اضغط تحميل النص. بعد مراجعته اضغط «حفظ تعديلات السكشن» لحفظه للطلاب.</p>
+            </div>
           </div>
           <div class="field-group">
             <label class="field-label" for="owner-section-files">ملفات السكشن (اسم كل PDF في سطر)</label>
@@ -4133,6 +4139,41 @@
       if (s) s.value = base.summary;
       if (tr) tr.value = (base.transcript || []).join(`\n\n`);
       if (fl) fl.value = (base.files || []).map(function(f){return f.name;}).join(`\n`);
+    }
+
+    async function importOwnerTranscriptFile() {
+      var input = document.getElementById(`owner-transcript-file`);
+      var output = document.getElementById(`owner-section-transcript`);
+      var file = input && input.files ? input.files[0] : null;
+      if (!file || !output) return showToast(`اختر ملف التفريغ أولاً.`, true);
+      var ext = (file.name.split(`. `).pop() || file.name.split(`.`).pop()).toLowerCase();
+      try {
+        showToast(`جارٍ قراءة ملف التفريغ...`, false);
+        var text = ``;
+        if (ext === `txt` || ext === `md`) {
+          text = await file.text();
+        } else if (ext === `docx`) {
+          if (!window.mammoth) {
+            await new Promise(function(resolve, reject) {
+              var script = document.createElement(`script`);
+              script.src = `https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js`;
+              script.onload = resolve;
+              script.onerror = function(){ reject(new Error(`تعذر تحميل قارئ ملفات Word. جرّب حفظ الملف بصيغة TXT.`)); };
+              document.head.appendChild(script);
+            });
+          }
+          var buffer = await file.arrayBuffer();
+          var result = await window.mammoth.extractRawText({arrayBuffer:buffer});
+          text = result.value || ``;
+        } else {
+          throw new Error(`الصيغة غير مدعومة. استخدم TXT أو DOCX.`);
+        }
+        if (!text.trim()) throw new Error(`الملف لا يحتوي على نص قابل للقراءة.`);
+        output.value = text.trim();
+        showToast(`تم تحميل نص الملف داخل الخانة. راجعه ثم اضغط حفظ تعديلات السكشن.`, false);
+      } catch (error) {
+        showToast(error && error.message ? error.message : `تعذرت قراءة الملف.`, true);
+      }
     }
 
     async function saveOwnerSectionEdit() {
