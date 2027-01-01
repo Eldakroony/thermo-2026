@@ -1412,7 +1412,7 @@
         <div id="kpi-resources" class="value">6 + 19</div>
         <div class="caption">محاضرات وملفات pdfs/</div>
       </div>
-      <div class="tile figure">
+      <div class="tile figure" style="display:none !important;">
         <div class="label">نتيجة اختبر نفسك</div>
         <div id="kpi-quiz" class="value">0 / 12</div>
         <div class="caption">أسئلة محلولة بالخطوات</div>
@@ -1472,6 +1472,7 @@
           <option value="questions">إدارة وتعديل الأسئلة</option>
           <option value="settings">إعدادات الموقع</option>
           <option value="backup">النسخ الاحتياطي وسجل التعديلات</option>
+          <option value="visits">سجل زوار المنصة</option>
         </select>
         <p class="owner-status">اختار العملية المطلوبة، وهيظهر الجزء الخاص بيها فقط.</p>
       </div>
@@ -1597,6 +1598,13 @@
         <div class="field-group"><label class="field-label" for="owner-site-notice">تنبيه يظهر أعلى لوحة الإدارة</label><textarea id="owner-site-notice" class="textarea-input" placeholder="اكتب تنبيهًا إداريًا"></textarea></div>
         <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="saveOwnerSiteSettings()">حفظ الإعدادات</button><button class="btn-secondary btn-sm" onclick="removeOwnerDhikr()">حذف آخر ذكر مضاف</button></div>
       </div>
+      <div id="owner-pane-visits" class="owner-admin-pane inner-card owner-edit-panel">
+        <h3>سجل زوار المنصة</h3>
+        <p class="owner-status">يعرض الزيارات ومعرّفًا عشوائيًا للمتصفح ونوع الجهاز ووقت الزيارة. لا نجمع أسماء أو عناوين IP.</p>
+        <div class="owner-admin-actions"><button type="button" class="btn-primary btn-sm" onclick="loadOwnerVisits()">تحديث السجل</button></div>
+        <div id="owner-visits-summary" class="owner-log" aria-live="polite">اضغط تحديث السجل لعرض البيانات.</div>
+        <div id="owner-visits-list" class="owner-log" style="overflow-x:auto;">لا توجد بيانات معروضة.</div>
+      </div>
       <div id="owner-pane-backup" class="owner-admin-pane inner-card owner-edit-panel">
         <h3>النسخ الاحتياطي وسجل التعديلات</h3>
         <p class="owner-status">النسخة الاحتياطية تشمل تعديلات المالك والتقدم والأسئلة المضافة والإعدادات المحفوظة في المتصفح.</p>
@@ -1620,7 +1628,7 @@
           <i data-lucide="file-text" aria-hidden="true"></i>
           <span>الامتحانات السابقة والجداول</span>
         </button>
-        <button type="button" id="tab-btn-quiz" class="nav-tab" onclick="switchMainView('quiz')">
+        <button type="button" id="tab-btn-quiz" class="nav-tab" style="display:none !important;" onclick="switchMainView('quiz')">
           <i data-lucide="check-circle-2" aria-hidden="true"></i>
           <span>اختبر نفسك</span>
         </button>
@@ -2049,7 +2057,7 @@
     </section>
 
     <!-- VIEW 4: TEST YOURSELF QUIZ -->
-    <section id="view-quiz" class="view-section" aria-label="اختبر نفسك">
+    <section id="view-quiz" class="view-section" style="display:none !important;" aria-label="اختبر نفسك">
       <div class="tile quiz-shell">
         <div class="audio-meta-row">
           <div>
@@ -3238,6 +3246,7 @@
 
     function switchMainView(viewName) {
       appState.activeView = viewName;
+      if (viewName === `quiz`) viewName = `sections`;
       var views = [`sections`, `lectures`, `exams`, `quiz`];
       for (var i = 0; i < views.length; i++) {
         var v = views[i];
@@ -3249,6 +3258,7 @@
       if (viewName === `exams`) {
         setTimeout(initSaturationChart, 50);
       }
+      recordPlatformVisit(viewName);
       persistState();
     }
 
@@ -4354,7 +4364,7 @@
       document.querySelectorAll('.owner-edit-panel').forEach(function(panel){panel.classList.remove('is-visible');});
       document.querySelectorAll('.owner-admin-pane').forEach(function(pane){pane.classList.remove('is-active');});
       if(!target)return;
-      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'}};
+      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'}};
       var route=routes[target];if(!route)return;
       if(route.pane)switchOwnerAdminPane(route.pane,null);
       var panel=document.getElementById(route.panel);if(panel)panel.classList.add('is-visible');
@@ -4362,7 +4372,94 @@
       if(target==='lecture')loadOwnerLectureFields();
       if(target==='content')populateOwnerContentManager();
       if(target==='exams')populateOwnerExamEditor();
+
       if(target==='questions')populateOwnerQuizEditor();
+      if(target==='visits')loadOwnerVisits();
+    }
+
+    var thermoVisitorId = null;
+    function getThermoVisitorId() {
+      if (thermoVisitorId) return thermoVisitorId;
+      try {
+        thermoVisitorId = localStorage.getItem("thermo2026-visitor-id");
+        if (!thermoVisitorId) {
+          thermoVisitorId = (window.crypto && typeof window.crypto.randomUUID === "function")
+            ? window.crypto.randomUUID()
+            : "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+          localStorage.setItem("thermo2026-visitor-id", thermoVisitorId);
+        }
+      } catch (e) {
+        thermoVisitorId = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      }
+      return thermoVisitorId;
+    }
+
+    function getThermoDeviceType() {
+      var ua = navigator.userAgent || "";
+      if (/ipad|tablet|playbook|silk/i.test(ua)) return "tablet";
+      if (/mobile|iphone|ipod|android/i.test(ua)) return "mobile";
+      if (/windows|macintosh|linux|x11/i.test(ua)) return "desktop";
+      return "unknown";
+    }
+
+    async function recordPlatformVisit(viewName) {
+      if (!thermoSupabaseClient) return;
+      var titles = {sections:"السكاشن",lectures:"المحاضرات",exams:"الامتحانات",quiz:"اختبر نفسك"};
+      try {
+        var result = await thermoSupabaseClient.from("thermo_visits").insert({
+          visitor_id: getThermoVisitorId(),
+          page: String(viewName || "sections").slice(0,80),
+          page_title: String(titles[viewName] || viewName || "المنصة").slice(0,160),
+          user_agent: String(navigator.userAgent || "").slice(0,500),
+          device_type: getThermoDeviceType()
+        });
+        if (result.error) console.warn("Visitor log unavailable:", result.error.message);
+      } catch (e) {
+        console.warn("Visitor log unavailable:", e);
+      }
+    }
+
+    async function loadOwnerVisits() {
+      var summary = document.getElementById("owner-visits-summary");
+      var list = document.getElementById("owner-visits-list");
+      if (summary) summary.textContent = "جارٍ تحميل سجل الزيارات...";
+      if (list) list.textContent = "";
+      try {
+        if (!ownerUnlocked || !ownerAuthVerified || !thermoSupabaseClient) throw new Error("يلزم تسجيل دخول المالك أولاً.");
+        var result = await thermoSupabaseClient.from("thermo_visits")
+          .select("visitor_id,visited_at,page,page_title,device_type")
+          .order("visited_at",{ascending:false}).limit(250);
+        if (result.error) throw result.error;
+        var rows = result.data || [];
+        var unique = new Set(rows.map(function(row){return row.visitor_id;})).size;
+        if (summary) summary.textContent = "آخر " + rows.length + " زيارة معروضة · " + unique + " متصفحًا مميزًا ضمن النتائج.";
+        if (!list) return;
+        if (!rows.length) { list.textContent = "لا توجد زيارات مسجلة حتى الآن."; return; }
+        var table = document.createElement("table");
+        table.style.width = "100%";
+        table.style.borderCollapse = "collapse";
+        var head = document.createElement("tr");
+        ["وقت الزيارة","المعرّف","القسم","الجهاز"].forEach(function(label){
+          var th=document.createElement("th");th.textContent=label;th.style.padding="9px";th.style.textAlign="right";head.appendChild(th);
+        });
+        table.appendChild(head);
+        rows.forEach(function(row){
+          var tr=document.createElement("tr");
+          var values=[
+            row.visited_at ? new Date(row.visited_at).toLocaleString("ar-EG") : "—",
+            String(row.visitor_id || "").slice(0,8) + "…",
+            row.page_title || row.page || "—",
+            row.device_type === "mobile" ? "موبايل" : row.device_type === "tablet" ? "تابلت" : row.device_type === "desktop" ? "كمبيوتر" : "غير محدد"
+          ];
+          values.forEach(function(value){
+            var td=document.createElement("td");td.textContent=value;td.style.padding="9px";td.style.borderTop="1px solid var(--outline)";tr.appendChild(td);
+          });
+          table.appendChild(tr);
+        });
+        list.replaceChildren(table);
+      } catch (e) {
+        if (summary) summary.textContent = "تعذر تحميل السجل: " + (e.message || "خطأ غير معروف");
+      }
     }
 
     function populateOwnerSectionSelect() {
