@@ -4078,6 +4078,7 @@
     function exitQuizExam(){quizExamMode=false;quizExamSubmitted=false;renderQuiz();}
 
     function answerQuizQuestion(qId, optIdx) {
+      if(quizExamMode&&quizExamSubmitted)return;
       appState.quizAnswers[qId] = optIdx;
       renderQuiz();
       persistState();
