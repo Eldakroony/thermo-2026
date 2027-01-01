@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -1460,6 +1460,21 @@
     #view-forum,
     .global-account-menu-wrap { display:none !important; }
 .attachment-lists-grid{display:grid;gap:14px}.attachment-list-card{padding:14px;border:1px solid var(--outline-variant);border-radius:14px;background:var(--surface-container-low)}.attachment-list-card h3{margin:0 0 12px}.owner-attachment-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--outline-variant)}.owner-attachment-list-row:last-child{border-bottom:0}.owner-attachment-list-row span{flex:1;min-width:180px}
+
+
+    /* Tablet and compact-laptop layout refinements */
+    @media (min-width: 641px) and (max-width: 900px) {
+      .page-shell { padding: 16px; gap: 18px; }
+      .nav-bar-wrap { align-items: stretch; }
+      .segmented-nav { flex: 1 1 100%; justify-content: center; }
+      .utility-actions { flex: 1 1 100%; justify-content: flex-start; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .owner-admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .table-wrap, .table-responsive, .data-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#173b57">
