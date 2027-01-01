@@ -4407,13 +4407,13 @@
       return "unknown";
     }
 
-    function getThermoBrowserName() {
-      var ua = navigator.userAgent || "";
-      if (/edg\//i.test(ua)) return "Edge";
-      if (/opr\//i.test(ua) || /opera/i.test(ua)) return "Opera";
-      if (/firefox\//i.test(ua)) return "Firefox";
-      if (/chrome\//i.test(ua) && !/edg\//i.test(ua)) return "Chrome";
-      if (/safari\//i.test(ua) && !/chrome\//i.test(ua)) return "Safari";
+    function getThermoBrowserName(userAgent) {
+      var ua = String(userAgent || "");
+      if (/edg\\//i.test(ua)) return "Edge";
+      if (/opr\\//i.test(ua) || /opera/i.test(ua)) return "Opera";
+      if (/firefox\\//i.test(ua)) return "Firefox";
+      if (/chrome\\//i.test(ua) && !/edg\\//i.test(ua)) return "Chrome";
+      if (/safari\\//i.test(ua) && !/chrome\\//i.test(ua)) return "Safari";
       return "غير محدد";
     }
 
@@ -4442,7 +4442,7 @@
       try {
         if (!ownerUnlocked || !ownerAuthVerified || !thermoSupabaseClient) throw new Error("يلزم تسجيل دخول المالك أولاً.");
         var result = await thermoSupabaseClient.from("thermo_visits")
-          .select("visitor_id,visited_at,page,page_title,device_type")
+          .select("visitor_id,visited_at,page,page_title,device_type,user_agent")
           .order("visited_at",{ascending:false}).limit(250);
         if (result.error) throw result.error;
         var rows = result.data || [];
@@ -4465,7 +4465,7 @@
             String(row.visitor_id || "").slice(0,8) + "…",
             row.page_title || row.page || "—",
             row.device_type === "mobile" ? "موبايل" : row.device_type === "tablet" ? "تابلت" : row.device_type === "desktop" ? "كمبيوتر" : "غير محدد",
-            getThermoBrowserName()
+            getThermoBrowserName(row.user_agent)
           ];
           values.forEach(function(value){
             var td=document.createElement("td");td.textContent=value;td.style.padding="9px";td.style.borderTop="1px solid var(--outline)";tr.appendChild(td);
