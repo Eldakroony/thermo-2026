@@ -488,6 +488,38 @@
     .owner-panel.is-open {
       display: grid;
     }
+    .owner-security-strip{
+      display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+      padding:13px 16px;border:1px solid var(--positive);
+      border-radius:14px;background:var(--positive-container);
+      color:var(--on-surface);font-size:13px;line-height:1.7
+    }
+    .owner-security-strip strong{color:var(--positive)}
+    .owner-security-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--positive);box-shadow:0 0 0 4px color-mix(in srgb,var(--positive) 15%,transparent)}
+    .owner-panel .inner-card{border:1px solid var(--outline-variant);border-radius:16px;background:var(--background);padding:18px;box-shadow:0 5px 18px rgba(0,0,0,.035)}
+    .owner-panel .owner-header{padding:22px;border:1px solid var(--outline-variant);border-radius:20px;background:linear-gradient(135deg,var(--surface-container-low),var(--surface-container));}
+    .owner-panel .owner-header h2{font-size:clamp(1.15rem,2vw,1.55rem);line-height:1.5}
+    .owner-panel .owner-header .utility-actions{justify-content:flex-end}
+    .owner-admin-tabs{display:flex!important;flex-wrap:wrap;gap:9px;margin:16px 0;padding:8px;border:1px solid var(--outline-variant);border-radius:16px;background:var(--surface-container-low)}
+    .owner-admin-tabs button{min-height:40px;padding:9px 15px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--on-surface-variant);font-weight:700;transition:background .18s,border-color .18s,color .18s}
+    .owner-admin-tabs button:hover{background:var(--background);color:var(--on-surface)}
+    .owner-admin-tabs button.is-active{background:var(--primary-container);border-color:var(--primary);color:var(--on-primary-container);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    .owner-admin-pane.is-active{padding:4px 0}
+    .owner-admin-grid>.inner-card,.owner-admin-grid>.sidebar-panel{border:1px solid var(--outline-variant);border-radius:14px}
+    .owner-status{border:1px solid var(--outline-variant);line-height:1.8}
+    .owner-log{background:var(--surface-container-low);line-height:1.8}
+    .owner-auth-card{border-radius:22px;padding:clamp(22px,4vw,32px);gap:16px;box-shadow:0 28px 90px rgba(0,0,0,.32)}
+    .owner-auth-card .eyebrow{letter-spacing:.06em}
+    .owner-auth-card input{min-height:48px;border-radius:12px}
+    .owner-auth-card button{min-height:46px}
+    @media(max-width:640px){
+      .owner-panel .owner-header{padding:15px;border-radius:16px}
+      .owner-panel .owner-header .utility-actions{display:grid;grid-template-columns:1fr 1fr}
+      .owner-security-strip{align-items:flex-start;padding:11px}
+      .owner-admin-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px}
+      .owner-admin-tabs button{padding:9px 6px;font-size:12px}
+      .owner-panel .inner-card{padding:13px}
+    }
 
     .owner-header {
       display: flex;
@@ -1458,6 +1490,11 @@
           <button type="button" class="btn-secondary btn-sm" onclick="closeOwnerMode()">إغلاق وضع المالك</button>
           <button type="button" class="btn-danger btn-sm" onclick="logoutOwner()">تسجيل الخروج</button>
         </div>
+      </div>
+
+      <div class="owner-security-strip" role="status">
+        <span class="owner-security-dot" aria-hidden="true"></span>
+        <span><strong>وضع المالك نشط</strong> — تم التحقق من جلسة Supabase ومن وجود الحساب في قائمة المالكين. صلاحيات التعديل والرفع والحذف تُفرض من قاعدة البيانات، وليس من إخفاء الواجهة فقط.</span>
       </div>
 
       <div class="inner-card" style="margin-bottom:14px;">
@@ -2966,6 +3003,19 @@
       : null;
     var saturationChartInstance = null;
 
+    // A sign-out or revoked session always closes the owner interface immediately.
+    if (thermoSupabaseClient) {
+      thermoSupabaseClient.auth.onAuthStateChange(function(event, session) {
+        if (event === "SIGNED_OUT" || (event === "TOKEN_REFRESHED" && !session)) {
+          ownerAuthVerified = false;
+          ownerUnlocked = false;
+          setOwnerAudioControlsVisibility(false);
+          var ownerPanel = document.getElementById("owner-panel");
+          if (ownerPanel) ownerPanel.classList.remove("is-open");
+        }
+      });
+    }
+
     function refreshIcons() {
       try {
         if (window.lucide && typeof window.lucide.createIcons === `function`) {
@@ -3043,7 +3093,7 @@
 
     async function persistState(requireCloudSave) {
       var state=getPersistableAppState();
-      if(ownerAuthVerified&&thermoSupabaseClient){
+      if(ownerAuthVerified&&ownerUnlocked&&thermoSupabaseClient){
         try{
           var liveAuth=await thermoSupabaseClient.auth.getUser();
           if(liveAuth.error||!liveAuth.data||!liveAuth.data.user||!(await verifyOwnerRole(liveAuth.data.user))){
@@ -4333,7 +4383,7 @@
         await loadOwnerCloudState();
         if (password) password.value=``;
         hideOwnerLogin();
-        openOwnerPanelAfterAuth();
+        await openOwnerPanelAfterAuth();
       } catch (err) {
         showOwnerLogin(err && err.message ? err.message : `فشل تسجيل الدخول. راجع البيانات وحاول مرة أخرى.`);
       } finally {
@@ -4349,8 +4399,21 @@
       }
     }
 
-    function openOwnerPanelAfterAuth() {
-      if (!ownerAuthVerified) return showOwnerLogin();
+    async function openOwnerPanelAfterAuth() {
+      // Re-check identity and the allowlisted owner record immediately before exposing controls.
+      try {
+        var live = await thermoSupabaseClient.auth.getUser();
+        if (live.error || !live.data || !live.data.user || !(await verifyOwnerRole(live.data.user))) {
+          throw new Error("تعذر تأكيد صلاحية المالك. سجّل الدخول مجددًا.");
+        }
+      } catch (authError) {
+        ownerAuthVerified = false;
+        ownerUnlocked = false;
+        setOwnerAudioControlsVisibility(false);
+        if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut(); } catch (ignored) {} }
+        return showOwnerLogin(authError && authError.message ? authError.message : "تعذر التحقق من حساب المالك.");
+      }
+      ownerAuthVerified = true;
       setOwnerAudioControlsVisibility(true);
       ownerUnlocked = true;
       var panel = document.getElementById(`owner-panel`);
@@ -4380,7 +4443,7 @@
         ownerAuthVerified=true;
         await loadOwnerCloudState();
         hideOwnerLogin();
-        openOwnerPanelAfterAuth();
+        await openOwnerPanelAfterAuth();
       } catch (err) {
         ownerAuthVerified=false;
         showOwnerLogin(err && err.message ? err.message : `تعذر التحقق من صلاحية المالك.`);
@@ -4913,7 +4976,7 @@
     async function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);var item={id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]};appState.customLectures.push(item);try{await persistState(true);if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);renderLecturesList();populateOwnerLectureEditor();showToast(`تم حفظ المحاضرة ونشرها للطلاب.`,false);}catch(e){appState.customLectures=appState.customLectures.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ المحاضرة سحابياً: `+(e.message||``),true);}}
     async function toggleCurrentSectionVisibility(){var id=appState.currentSectionId,old=!!appState.hiddenSections[id];appState.hiddenSections[id]=!old;try{await persistState(true);logOwnerChange((appState.hiddenSections[id]?`إخفاء `:`إظهار `)+id);renderSectionsList();showToast(`تم تحديث ظهور السكشن ونشر التغيير.`,false);}catch(e){appState.hiddenSections[id]=old;showToast(`فشل حفظ التغيير: `+(e.message||``),true);}}
     async function deleteCurrentCustomSection(){var id=appState.currentSectionId;if(id.indexOf(`custom-sec-`)!==0)return showToast(`الحذف متاح للسكاشن المضافة من لوحة الإدارة فقط.`,true);if(!confirm(`حذف السكشن المضاف نهائيًا؟`))return;var old=appState.customSections.slice(),oldOverrides=appState.ownerOverrides[id];appState.customSections=appState.customSections.filter(function(x){return x.id!==id});delete appState.ownerOverrides[id];try{await persistState(true);logOwnerChange(`حذف `+id);appState.currentSectionId=SECTIONS_DATA[0].id;populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();showToast(`تم حذف السكشن ونشر التغيير.`,false);}catch(e){appState.customSections=old;if(oldOverrides!==undefined)appState.ownerOverrides[id]=oldOverrides;showToast(`فشل حذف السكشن سحابياً: `+(e.message||``),true);}}
-    async function uploadOwnerStorageFile(file,folder){if(!ownerAuthVerified||!thermoSupabaseClient)throw new Error(`سجّل دخول المالك أولاً.`);if(!file)throw new Error(`اختر ملفاً أولاً.`);var safeName=file.name.normalize(`NFKD`).replace(/[^a-zA-Z0-9._-]/g,`_`).replace(/_+/g,`_`); if (!safeName || safeName === `.m4a` || safeName === `.mp3`) safeName = `audio-recording` + (file.name.match(/\.[a-zA-Z0-9]{1,8}$/) || [``])[0];var unique=(window.crypto&&typeof window.crypto.randomUUID===`function`)?window.crypto.randomUUID():String(Date.now())+`-`+Math.random().toString(36).slice(2);var path=folder+`/`+unique+`-`+safeName;var uploaded=await thermoSupabaseClient.storage.from(`thermo-files`).upload(path,file,{cacheControl:`3600`,upsert:false,contentType:file.type||`application/octet-stream`});if(uploaded.error)throw uploaded.error;var publicResult=thermoSupabaseClient.storage.from(`thermo-files`).getPublicUrl(path);if(!publicResult||!publicResult.data||!publicResult.data.publicUrl)throw new Error(`تم رفع الملف لكن تعذر إنشاء رابط العرض العام.`);return {path:path,url:publicResult.data.publicUrl,name:file.name};}
+    async function uploadOwnerStorageFile(file,folder){if(!ownerAuthVerified||!ownerUnlocked||!thermoSupabaseClient)throw new Error(`سجّل دخول المالك أولاً.`);if(!file)throw new Error(`اختر ملفاً أولاً.`);var safeName=file.name.normalize(`NFKD`).replace(/[^a-zA-Z0-9._-]/g,`_`).replace(/_+/g,`_`); if (!safeName || safeName === `.m4a` || safeName === `.mp3`) safeName = `audio-recording` + (file.name.match(/\.[a-zA-Z0-9]{1,8}$/) || [``])[0];var unique=(window.crypto&&typeof window.crypto.randomUUID===`function`)?window.crypto.randomUUID():String(Date.now())+`-`+Math.random().toString(36).slice(2);var path=folder+`/`+unique+`-`+safeName;var uploaded=await thermoSupabaseClient.storage.from(`thermo-files`).upload(path,file,{cacheControl:`3600`,upsert:false,contentType:file.type||`application/octet-stream`});if(uploaded.error)throw uploaded.error;var publicResult=thermoSupabaseClient.storage.from(`thermo-files`).getPublicUrl(path);if(!publicResult||!publicResult.data||!publicResult.data.publicUrl)throw new Error(`تم رفع الملف لكن تعذر إنشاء رابط العرض العام.`);return {path:path,url:publicResult.data.publicUrl,name:file.name};}
     function previewOwnerFile(input,kind){var f=input&&input.files&&input.files[0],out=document.getElementById(`owner-file-status`);if(!f||!out)return;out.textContent=`${kind===`audio`?`صوت`:`PDF`}: ${f.name} — ${(f.size/1024/1024).toFixed(2)} MB. اختر زر الرفع من لوحة المالك لحفظ الملف سحابياً.`;if(kind===`audio`&&f.type.indexOf(`audio/`)===0){var url=URL.createObjectURL(f);var a=document.createElement(`audio`);a.controls=true;a.src=url;out.appendChild(document.createElement(`br`));out.appendChild(a);}}
         async function addOwnerExam() {
       var title=document.getElementById(`owner-exam-title`),fileInput=document.getElementById(`owner-exam-pdf-file`),file=fileInput&&fileInput.files?fileInput.files[0]:null,cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);
