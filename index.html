@@ -3136,7 +3136,7 @@
         var duration=audio.duration;
         if(!isFinite(duration)||duration<=0) throw new Error("تعذر تحديد مدة التسجيل.");
         var dest=ctx.createMediaStreamDestination(); dest.channelCount=1;
-        var node=ctx.createMediaElementSource(audio); node.connect(dest); node.connect(ctx.destination);
+        var node=ctx.createMediaElementSource(audio); node.connect(dest);
         var mime="audio/webm;codecs=opus";
         if(!MediaRecorder.isTypeSupported(mime)) mime=MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"";
         if(!mime&&!MediaRecorder.isTypeSupported("audio/webm")) throw new Error("المتصفح لا يدعم صيغة ضغط صوت مناسبة.");
