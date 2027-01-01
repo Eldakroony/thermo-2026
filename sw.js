@@ -25,36 +25,29 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(APP_ROOT)) return;
 
+  const cachePromise = caches.open(CACHE_NAME);
+
   if (request.mode === "navigate") {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-          event.waitUntil(cache.put(request, response.clone()));
-          return response;
-        }
-      } catch (error) {
-        // Fall back to the most recently cached app document while offline.
+    const networkResponse = fetch(request).then(response => {
+      if (response && response.ok) {
+        return cachePromise.then(cache => cache.put(request, response.clone())).then(() => response);
       }
-      return (await cache.match(request)) || (await cache.match(APP_URL)) || (await cache.match(APP_URL + "index.html"));
-    })());
+      return response;
+    }).catch(() => cachePromise.then(async cache =>
+      (await cache.match(request)) || (await cache.match(APP_URL)) || (await cache.match(APP_URL + "index.html"))
+    ));
+    event.respondWith(networkResponse);
     return;
   }
 
-  if (url.pathname.startsWith(APP_ROOT)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      const networkUpdate = fetch(request).then(response => {
-        if (response && response.ok) event.waitUntil(cache.put(request, response.clone()));
-        return response;
-      }).catch(() => null);
-      if (cached) {
-        event.waitUntil(networkUpdate.then(() => undefined));
-        return cached;
-      }
-      return (await networkUpdate) || Response.error();
-    })());
-  }
+  const cachedResponse = cachePromise.then(cache => cache.match(request));
+  const networkUpdate = fetch(request).then(response => {
+    if (response && response.ok) {
+      return cachePromise.then(cache => cache.put(request, response.clone())).then(() => response);
+    }
+    return response;
+  }).catch(() => null);
+
+  event.waitUntil(networkUpdate.then(() => undefined));
+  event.respondWith(cachedResponse.then(cached => cached || networkUpdate || Response.error()));
 });
