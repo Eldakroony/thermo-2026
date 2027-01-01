@@ -1099,7 +1099,65 @@
       }
     }
     [hidden] { display: none !important; }
-  </style>
+  
+    /* Mobile-only layout refinements: desktop styles remain unchanged */
+    @media (max-width: 640px) {
+      html, body { width: 100%; max-width: 100%; }
+      .page-shell { width: 100%; padding: 12px; gap: 16px; }
+      .dhikr-bar { padding: 10px 12px; }
+      .dhikr-inner { align-items: stretch; gap: 10px; }
+      .dhikr-content { flex: 1 1 100%; align-items: flex-start; }
+      .dhikr-text { font-size: 13px; line-height: 1.7; }
+      .dhikr-controls { justify-content: center; flex-wrap: wrap; }
+      .headline-stack { padding-block: 14px 8px; }
+      .headline-stack h1 { font-size: clamp(1.55rem, 7vw, 2rem); line-height: 1.35; }
+      .headline-stack .lede { font-size: 0.95rem; line-height: 1.7; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .tile, .tile.figure { padding: 12px 9px; }
+      .tile.figure .value { font-size: 1.35rem; }
+      .nav-bar-wrap { gap: 10px; }
+      .segmented-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 5px; padding: 5px; scrollbar-width: thin; }
+      .nav-tab { flex: 0 0 auto; min-height: 42px; padding: 9px 13px; font-size: 13px; white-space: nowrap; }
+      .utility-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .utility-actions > * { min-width: 0; }
+      .owner-panel { padding: 12px; gap: 12px; }
+      .owner-header { align-items: stretch; flex-direction: column; }
+      .owner-admin-tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .owner-admin-tabs button { min-width: 0; padding: 9px 7px; font-size: 12px; }
+      .owner-admin-grid, .owner-grid, .formula-grid, .cards-grid, .calc-grid { grid-template-columns: minmax(0, 1fr); }
+      .owner-admin-actions, .owner-admin-actions button { min-width: 0; }
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .sidebar-panel { padding: 12px; }
+      .section-list { max-height: 300px; }
+      .detail-panel { min-width: 0; padding: 13px; gap: 14px; }
+      .detail-header { flex-direction: column; align-items: stretch; }
+      .detail-header > * { max-width: 100%; }
+      .file-card { padding: 13px; }
+      .file-card-head { align-items: flex-start; flex-wrap: wrap; }
+      .file-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .file-actions > * { min-width: 0; white-space: normal; }
+      .quiz-question-card { padding: 14px; gap: 12px; }
+      .quiz-opt-btn { padding: 11px 12px; gap: 8px; }
+      .transcript-box { padding: 12px; max-height: 380px; }
+      .pdf-preview-box { padding: 10px; }
+      .pdf-frame { height: 65vh; min-height: 360px; }
+      .table-scroll { padding: 8px; }
+      .table-scroll table { min-width: 560px; }
+      .chart-container { min-height: 260px; }
+      .btn-primary, .btn-secondary, .btn-soft, .btn-danger { max-width: 100%; white-space: normal; }
+      input, select, textarea { max-width: 100%; }
+    }
+
+    @media (max-width: 380px) {
+      .page-shell { padding: 9px; }
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .utility-actions { grid-template-columns: minmax(0, 1fr); }
+      .owner-admin-tabs { grid-template-columns: minmax(0, 1fr); }
+      .file-actions { grid-template-columns: minmax(0, 1fr); }
+      .nav-tab { padding-inline: 10px; }
+    }
+
+</style>
 </head>
 <body>
   <!-- Top Rotating Bar: Quranic Verses, Short Hadiths, and "صلِّ على النبي ﷺ" -->
