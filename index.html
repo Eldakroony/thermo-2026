@@ -1434,7 +1434,27 @@
     .forum-post.is-hidden,.forum-reply.is-hidden{opacity:.65;border-style:dashed}
     .forum-hidden-label{color:var(--warning);font-weight:700;font-size:.85rem}
     @media(max-width:640px){.forum-compose-grid,.forum-reply-compose{grid-template-columns:1fr}.forum-account-strip{align-items:flex-start}.forum-filters{width:100%}}
-  </style>
+  
+    /* Floating entry point for the student forum */
+    #tab-btn-forum.forum-float-btn{
+      position:fixed;right:22px;bottom:22px;z-index:1200;
+      width:58px;height:58px;min-height:58px;padding:0;
+      display:flex;align-items:center;justify-content:center;gap:0;
+      border-radius:50%;background:var(--primary);color:var(--on-primary);
+      box-shadow:0 8px 24px rgba(0,0,0,.22);
+      border:2px solid var(--background);
+      transition:transform .18s ease,box-shadow .18s ease;
+    }
+    #tab-btn-forum.forum-float-btn i{width:25px;height:25px}
+    #tab-btn-forum.forum-float-btn .forum-float-label{display:none}
+    #tab-btn-forum.forum-float-btn:hover{transform:translateY(-3px);box-shadow:0 11px 28px rgba(0,0,0,.28)}
+    #tab-btn-forum.forum-float-btn.is-active{background:var(--primary);color:var(--on-primary);outline:3px solid var(--primary-container)}
+    @media(max-width:640px){
+      #tab-btn-forum.forum-float-btn{right:16px;bottom:16px;width:54px;height:54px;min-height:54px}
+    }
+    @media(prefers-reduced-motion:reduce){#tab-btn-forum.forum-float-btn{transition:none}}
+
+</style>
 </head>
 <body>
   <!-- Top Rotating Bar: Quranic Verses, Short Hadiths, and "صلِّ على النبي ﷺ" -->
@@ -1765,7 +1785,7 @@
           <i data-lucide="video" aria-hidden="true"></i>
           <span>الفيديوهات</span>
         </button>
-        <button type="button" id="tab-btn-forum" class="nav-tab" onclick="switchMainView('forum')"><i data-lucide="messages-square" aria-hidden="true"></i><span>منتدى الطلاب</span></button>
+        <button type="button" id="tab-btn-forum" class="nav-tab forum-float-btn" aria-label="افتح منتدى الطلاب" title="منتدى الطلاب" onclick="switchMainView('forum')"><i data-lucide="message-circle" aria-hidden="true"></i><span class="forum-float-label">المنتدى</span></button>
         <button type="button" id="tab-btn-quiz" class="nav-tab" style="display:none !important;" onclick="switchMainView('quiz')">
           <i data-lucide="check-circle-2" aria-hidden="true"></i>
           <span>اختبر نفسك</span>
