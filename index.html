@@ -3646,7 +3646,7 @@
         if (q && (lec.num + ` ` + lec.title + ` ` + lec.summary).toLowerCase().indexOf(q) === -1) continue;
         matchedLectures++;
         var selected = lec.id === appState.currentLectureId ? ` is-selected` : ``;
-        html += `<button type="button" class="section-item-btn` + selected + `" onclick="selectLecture('` + lec.id + `')">` +
+        html += `<button type="button" class="section-item-btn` + selected + `" data-lecture-id="` + lec.id + `">` +
           `<div class="section-item-top">` +
           `<span class="section-num-tag">` + lec.num + `</span>` +
           `<span class="status-pill">` + (lec.audioFile ? `صوت + PDF` : `ملفات PDF`) + `</span>` +
@@ -3657,9 +3657,8 @@
       listEl.innerHTML = html || `<div class="audio-hint">لا توجد محاضرات مطابقة للبحث.</div>`;
       listEl.querySelectorAll('button.section-item-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
-          var match = btn.getAttribute('onclick');
-          var idMatch = match && match.match(/selectLecture\('([^']+)'\)/);
-          if (idMatch) selectLecture(idMatch[1]);
+          var lectureId = btn.getAttribute('data-lecture-id');
+          if (lectureId) selectLecture(lectureId);
         });
       });
       var countEl=document.getElementById('lectures-count'); if(countEl) countEl.textContent=matchedLectures+' محاضرة';
