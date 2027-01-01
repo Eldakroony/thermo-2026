@@ -1444,7 +1444,7 @@
       </div>
       <div id="owner-pane-exams" class="owner-admin-pane inner-card">
         <h3>إدارة الامتحانات والأسئلة</h3>
-        <p class="owner-status">إضافة الأسئلة وتعديل بيانات الامتحانات تحتاج ربط عناصر البيانات الحالية بمحرر كامل؛ لا يتم تعديل ملفات الامتحانات الأصلية من هذه الواجهة حاليًا.</p>
+        <p class="owner-status">يمكن تعديل بيانات الامتحانات والأسئلة الحالية واستبدال ملفات PDF من هنا، بالإضافة إلى إضافة عناصر جديدة وإخفائها أو حذفها واستعادتها.</p>
         <div class="inner-card" style="margin:12px 0;padding:14px;border:1px solid var(--outline-variant);border-radius:12px;"><h4>إخفاء أو حذف امتحان موجود</h4><label class="field-label" for="owner-exam-manage-item">اختر الامتحان</label><select id="owner-exam-manage-item" class="select-input"></select><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="runOwnerExamControl('hide')">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="runOwnerExamControl('delete')">حذف الامتحان</button><button type="button" class="btn-soft btn-sm" onclick="runOwnerExamControl('restore')">استعادة</button></div></div>
         <hr><h4>تعديل امتحان موجود أو استبدال ملفه</h4>
         <label class="field-label" for="owner-exam-edit-item">اختر الامتحان</label><select id="owner-exam-edit-item" class="select-input" onchange="loadOwnerExamFields()"></select>
@@ -4275,7 +4275,7 @@
       logOwnerChange(message);
       try {
         await persistState(true);
-        renderSectionsList();renderLecturesList();renderExamsGrid();renderQuiz();populateOwnerContentManager();
+        renderSectionsList();renderLecturesList();renderExamsGrid();renderQuiz();populateOwnerContentManager();populateOwnerLectureEditor();populateOwnerExamEditor();populateOwnerQuizEditor();
         showToast(`تم حفظ التغيير سحابياً ونشره للطلاب.`,false);
         return true;
       } catch(error) {
@@ -4450,7 +4450,7 @@
         showToast(`فشل رفع الامتحان ولم يتم اعتماده: `+(error&&error.message?error.message:`خطأ غير معروف`),true);
       }
     }
-    async function addOwnerQuizQuestion(){var q=document.getElementById(`owner-quiz-question`),opts=[1,2,3,4].map(function(i){return document.getElementById(`owner-quiz-opt`+i).value.trim()}),ans=document.getElementById(`owner-quiz-answer`),ex=document.getElementById(`owner-quiz-explanation`);if(!q||!q.value.trim()||opts.some(function(x){return !x}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);var item={id:`owner-q-`+Date.now(),cat:`firstlaw`,q:q.value.trim(),opts:opts,ans:Number(ans.value),exp:ex?ex.value.trim():``};appState.customQuiz.push(item);try{await persistState(true);logOwnerChange(`إضافة سؤال لاختبر نفسك`);renderQuiz();showToast(`تمت إضافة السؤال ونشره للطلاب.`,false);}catch(e){appState.customQuiz=appState.customQuiz.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ السؤال سحابياً: `+(e.message||``),true);}}
+    async function addOwnerQuizQuestion(){var q=document.getElementById(`owner-quiz-question`),opts=[1,2,3,4].map(function(i){return document.getElementById(`owner-quiz-opt`+i).value.trim()}),ans=document.getElementById(`owner-quiz-answer`),ex=document.getElementById(`owner-quiz-explanation`);if(!q||!q.value.trim()||opts.some(function(x){return !x}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);var item={id:`owner-q-`+Date.now(),cat:`firstlaw`,q:q.value.trim(),opts:opts,ans:Number(ans.value),exp:ex?ex.value.trim():``};appState.customQuiz.push(item);try{await persistState(true);logOwnerChange(`إضافة سؤال لاختبر نفسك`);renderQuiz();populateOwnerQuizEditor();showToast(`تمت إضافة السؤال ونشره للطلاب.`,false);}catch(e){appState.customQuiz=appState.customQuiz.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ السؤال سحابياً: `+(e.message||``),true);}}
     async function saveOwnerExamNote(){var el=document.getElementById(`owner-exam-note`),old=appState.ownerExamNote;appState.ownerExamNote=el?el.value:``;try{await persistState(true);logOwnerChange(`تحديث ملاحظات الامتحانات`);showToast(`تم حفظ الملاحظات ونشرها للطلاب.`,false);}catch(e){appState.ownerExamNote=old;showToast(`فشل حفظ الملاحظات: `+(e.message||``),true);}}
     async function saveOwnerSiteSettings(){var t=document.getElementById(`owner-site-title`),n=document.getElementById(`owner-site-notice`),old=appState.ownerSettings;appState.ownerSettings={title:t?t.value.trim():``,notice:n?n.value.trim():``};try{await persistState(true);if(appState.ownerSettings.title)document.title=appState.ownerSettings.title;logOwnerChange(`تحديث إعدادات المنصة`);showToast(`تم حفظ الإعدادات ونشرها للطلاب.`,false);}catch(e){appState.ownerSettings=old;showToast(`فشل حفظ الإعدادات: `+(e.message||``),true);}}
     async function removeOwnerDhikr(){if(!appState.customDhikrs.length)return showToast(`لا توجد أذكار مضافة للحذف.`,true);var old=appState.customDhikrs.slice();appState.customDhikrs.pop();try{await persistState(true);dhikrIndex=0;renderDhikr();logOwnerChange(`حذف آخر ذكر مضاف`);showToast(`تم حذف الذكر ونشر التغيير.`,false);}catch(e){appState.customDhikrs=old;showToast(`فشل حفظ حذف الذكر: `+(e.message||``),true);}}
