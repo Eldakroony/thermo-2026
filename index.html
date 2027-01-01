@@ -4209,49 +4209,21 @@
       }
     }
 
-    function addOwnerDhikr() {
-      var typeEl = document.getElementById(`owner-dhikr-type`);
-      var textEl = document.getElementById(`owner-dhikr-text`);
-      if (!typeEl || !textEl) return;
-      var txt = textEl.value.trim();
-      if (!txt) {
-        showToast(`اكتب نص الذكر أو الآية أولاً.`, true);
-        return;
-      }
-      appState.customDhikrs.push({ type: typeEl.value, text: txt });
-      textEl.value = ``;
-      dhikrIndex = getAllDhikrs().length - 1;
-      renderDhikr();
-      persistState();
-      showToast(`تمت إضافة العنصر الجديد للشريط العلوي.`, false);
+    async function addOwnerDhikr() {
+      var typeEl=document.getElementById(`owner-dhikr-type`),textEl=document.getElementById(`owner-dhikr-text`);
+      if(!typeEl||!textEl)return;var txt=textEl.value.trim();if(!txt)return showToast(`اكتب نص الذكر أو الآية أولاً.`,true);
+      var item={type:typeEl.value,text:txt};appState.customDhikrs.push(item);
+      try{await persistState(true);textEl.value=``;dhikrIndex=getAllDhikrs().length-1;renderDhikr();logOwnerChange(`إضافة ذكر للشريط العلوي`);showToast(`تمت إضافة العنصر ونشره للطلاب.`,false);}
+      catch(e){appState.customDhikrs=appState.customDhikrs.filter(function(x){return x!==item;});showToast(`فشل حفظ الذكر سحابياً: `+(e.message||``),true);}
     }
-
-    function resetOwnerOverrides(btn) {
-      if (btn && btn.dataset.armed !== `true`) {
-        btn.dataset.armed = `true`;
-        btn.textContent = `اضغط مرة أخرى للاستعادة`;
-        setTimeout(function() {
-          if (btn.dataset.armed === `true`) {
-            btn.dataset.armed = `false`;
-            btn.textContent = `استعادة الإعدادات الأصلية`;
-          }
-        }, 3500);
-        return;
-      }
-      if (btn) {
-        btn.dataset.armed = `false`;
-        btn.textContent = `استعادة الإعدادات الأصلية`;
-      }
-      appState.ownerOverrides = {};
-      appState.customDhikrs = [];
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      loadOwnerSectionFields();
-      renderDhikr();
-      persistState();
-      showToast(`تمت استعادة الإعدادات الأصلية للمنصة.`, false);
+    async function resetOwnerOverrides(btn) {
+      if(btn&&btn.dataset.armed!==`true`){btn.dataset.armed=`true`;btn.textContent=`اضغط مرة أخرى للاستعادة`;setTimeout(function(){if(btn.dataset.armed===`true`){btn.dataset.armed=`false`;btn.textContent=`استعادة الإعدادات الأصلية`;}},3500);return;}
+      if(btn){btn.dataset.armed=`false`;btn.textContent=`استعادة الإعدادات الأصلية`;}
+      var oldOverrides=appState.ownerOverrides,oldDhikrs=appState.customDhikrs;
+      appState.ownerOverrides={};appState.customDhikrs=[];
+      try{await persistState(true);renderSectionsList();renderCurrentSectionDetail();loadOwnerSectionFields();renderDhikr();logOwnerChange(`استعادة الإعدادات الأصلية`);showToast(`تم حفظ الاستعادة ونشرها للطلاب.`,false);}
+      catch(e){appState.ownerOverrides=oldOverrides;appState.customDhikrs=oldDhikrs;showToast(`فشلت الاستعادة السحابية: `+(e.message||``),true);}
     }
-
     function exportOwnerConfig() {
       var payload = JSON.stringify({
         exportedAt: `2026`,
@@ -4282,7 +4254,7 @@
     async function deleteCurrentCustomSection(){var id=appState.currentSectionId;if(id.indexOf(`custom-sec-`)!==0)return showToast(`الحذف متاح للسكاشن المضافة من لوحة الإدارة فقط.`,true);if(!confirm(`حذف السكشن المضاف نهائيًا؟`))return;var old=appState.customSections.slice(),oldOverrides=appState.ownerOverrides[id];appState.customSections=appState.customSections.filter(function(x){return x.id!==id});delete appState.ownerOverrides[id];try{await persistState(true);logOwnerChange(`حذف `+id);appState.currentSectionId=SECTIONS_DATA[0].id;populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();showToast(`تم حذف السكشن ونشر التغيير.`,false);}catch(e){appState.customSections=old;if(oldOverrides!==undefined)appState.ownerOverrides[id]=oldOverrides;showToast(`فشل حذف السكشن سحابياً: `+(e.message||``),true);}}
     async function uploadOwnerStorageFile(file,folder){if(!ownerAuthVerified||!thermoSupabaseClient)throw new Error(`سجّل دخول المالك أولاً.`);if(!file)throw new Error(`اختر ملفاً أولاً.`);var safeName=file.name.normalize(`NFKD`).replace(/[^a-zA-Z0-9._-]/g,`_`).replace(/_+/g,`_`); if (!safeName || safeName === `.m4a` || safeName === `.mp3`) safeName = `audio-recording` + (file.name.match(/\.[a-zA-Z0-9]{1,8}$/) || [``])[0];var unique=(window.crypto&&typeof window.crypto.randomUUID===`function`)?window.crypto.randomUUID():String(Date.now())+`-`+Math.random().toString(36).slice(2);var path=folder+`/`+unique+`-`+safeName;var uploaded=await thermoSupabaseClient.storage.from(`thermo-files`).upload(path,file,{cacheControl:`3600`,upsert:false,contentType:file.type||`application/octet-stream`});if(uploaded.error)throw uploaded.error;var publicResult=thermoSupabaseClient.storage.from(`thermo-files`).getPublicUrl(path);if(!publicResult||!publicResult.data||!publicResult.data.publicUrl)throw new Error(`تم رفع الملف لكن تعذر إنشاء رابط العرض العام.`);return {path:path,url:publicResult.data.publicUrl,name:file.name};}
     function previewOwnerFile(input,kind){var f=input&&input.files&&input.files[0],out=document.getElementById(`owner-file-status`);if(!f||!out)return;out.textContent=`${kind===`audio`?`صوت`:`PDF`}: ${f.name} — ${(f.size/1024/1024).toFixed(2)} MB. اختر زر الرفع من لوحة المالك لحفظ الملف سحابياً.`;if(kind===`audio`&&f.type.indexOf(`audio/`)===0){var url=URL.createObjectURL(f);var a=document.createElement(`audio`);a.controls=true;a.src=url;out.appendChild(document.createElement(`br`));out.appendChild(a);}}
-    async function addOwnerExam(){var title=document.getElementById(`owner-exam-title`),fileInput=document.getElementById(`owner-exam-pdf-file`),file=fileInput&&fileInput.files?fileInput.files[0]:null,cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);if(!title||!title.value.trim()||!file)return showToast(`اكتب عنوان الامتحان واختر ملف PDF.`,true);if(file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف يجب أن يكون بصيغة PDF.`,true);if(file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);try{showToast(`جارٍ رفع ملف الامتحان إلى التخزين السحابي...`,false);var uploaded=await uploadOwnerStorageFile(file,`exams`);appState.customExams.push({id:`owner-exam-`+Date.now(),title:title.value.trim(),name:uploaded.name,url:uploaded.url,storagePath:uploaded.path,cat:cat?cat.value:`review`,desc:desc?desc.value.trim():``});logOwnerChange(`إضافة امتحان: `+title.value.trim());await persistState();renderExamsGrid();title.value=``;fileInput.value=``;if(desc)desc.value=``;showToast(`تم رفع الامتحان وحفظ رابطه للطلاب.`,false);}catch(error){console.error(`Thermodynamics exam upload failed:`,error);showToast(`فشل رفع الامتحان: `+(error&&error.message?error.message:`خطأ غير معروف`),true);}}
+    async function addOwnerExam(){var title=document.getElementById(`owner-exam-title`),fileInput=document.getElementById(`owner-exam-pdf-file`),file=fileInput&&fileInput.files?fileInput.files[0]:null,cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);if(!title||!title.value.trim()||!file)return showToast(`اكتب عنوان الامتحان واختر ملف PDF.`,true);if(file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف يجب أن يكون بصيغة PDF.`,true);if(file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);try{showToast(`جارٍ رفع ملف الامتحان إلى التخزين السحابي...`,false);var uploaded=await uploadOwnerStorageFile(file,`exams`);appState.customExams.push({id:`owner-exam-`+Date.now(),title:title.value.trim(),name:uploaded.name,url:uploaded.url,storagePath:uploaded.path,cat:cat?cat.value:`review`,desc:desc?desc.value.trim():``});logOwnerChange(`إضافة امتحان: `+title.value.trim());await persistState(true);renderExamsGrid();title.value=``;fileInput.value=``;if(desc)desc.value=``;showToast(`تم رفع الامتحان وحفظ رابطه للطلاب.`,false);}catch(error){console.error(`Thermodynamics exam upload failed:`,error);showToast(`فشل رفع الامتحان: `+(error&&error.message?error.message:`خطأ غير معروف`),true);}}
     async function addOwnerQuizQuestion(){var q=document.getElementById(`owner-quiz-question`),opts=[1,2,3,4].map(function(i){return document.getElementById(`owner-quiz-opt`+i).value.trim()}),ans=document.getElementById(`owner-quiz-answer`),ex=document.getElementById(`owner-quiz-explanation`);if(!q||!q.value.trim()||opts.some(function(x){return !x}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);var item={id:`owner-q-`+Date.now(),cat:`firstlaw`,q:q.value.trim(),opts:opts,ans:Number(ans.value),exp:ex?ex.value.trim():``};appState.customQuiz.push(item);try{await persistState(true);logOwnerChange(`إضافة سؤال لاختبر نفسك`);renderQuiz();showToast(`تمت إضافة السؤال ونشره للطلاب.`,false);}catch(e){appState.customQuiz=appState.customQuiz.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ السؤال سحابياً: `+(e.message||``),true);}}
     async function saveOwnerExamNote(){var el=document.getElementById(`owner-exam-note`),old=appState.ownerExamNote;appState.ownerExamNote=el?el.value:``;try{await persistState(true);logOwnerChange(`تحديث ملاحظات الامتحانات`);showToast(`تم حفظ الملاحظات ونشرها للطلاب.`,false);}catch(e){appState.ownerExamNote=old;showToast(`فشل حفظ الملاحظات: `+(e.message||``),true);}}
     async function saveOwnerSiteSettings(){var t=document.getElementById(`owner-site-title`),n=document.getElementById(`owner-site-notice`),old=appState.ownerSettings;appState.ownerSettings={title:t?t.value.trim():``,notice:n?n.value.trim():``};try{await persistState(true);if(appState.ownerSettings.title)document.title=appState.ownerSettings.title;logOwnerChange(`تحديث إعدادات المنصة`);showToast(`تم حفظ الإعدادات ونشرها للطلاب.`,false);}catch(e){appState.ownerSettings=old;showToast(`فشل حفظ الإعدادات: `+(e.message||``),true);}}
