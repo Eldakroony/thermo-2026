@@ -516,7 +516,8 @@
       gap: var(--space-lg);
       align-items: start;
     }
-    #view-sections .workspace-grid:not(.is-section-open) > .detail-panel { display: none; }
+    #view-sections .workspace-grid:not(.is-section-open) > .detail-panel,
+    #view-lectures .workspace-grid:not(.is-section-open) > .detail-panel { display: none; }
     .workspace-grid.is-section-open { grid-template-columns: minmax(0, 1fr); }
     .workspace-grid.is-section-open > .sidebar-panel { display: none; }
     .section-back-row { display: flex; justify-content: flex-start; margin-bottom: var(--space-sm); }
@@ -3654,6 +3655,13 @@
           `</button>`;
       }
       listEl.innerHTML = html || `<div class="audio-hint">لا توجد محاضرات مطابقة للبحث.</div>`;
+      listEl.querySelectorAll('button.section-item-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var match = btn.getAttribute('onclick');
+          var idMatch = match && match.match(/selectLecture\('([^']+)'\)/);
+          if (idMatch) selectLecture(idMatch[1]);
+        });
+      });
       var countEl=document.getElementById('lectures-count'); if(countEl) countEl.textContent=matchedLectures+' محاضرة';
     }
 
