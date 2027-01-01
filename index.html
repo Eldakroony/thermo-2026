@@ -2532,7 +2532,7 @@
       { t: 350, p: 16514.0, vf: 0.001740, vg: 0.00881, uf: 1641.81, ug: 2418.39, hf: 1670.54, hg: 2563.92, sf: 3.7776, sg: 5.2111 },
       { t: 360, p: 18651.0, vf: 0.001892, vg: 0.00694, uf: 1725.19, ug: 2351.47, hf: 1760.48, hg: 2481.00, sf: 3.9146, sg: 5.0525 },
       { t: 370, p: 21028.0, vf: 0.002213, vg: 0.00493, uf: 1843.84, ug: 2228.53, hf: 1890.37, hg: 2332.12, sf: 4.1104, sg: 4.7972 },
-      { t: 374.1, p: 22089.0, vf: 0.003155, vg: 0.00315, uf: 2029.58, ug: 2029.58, hf: 2099.26, hg: 2099.26, sf: 4.4297, sg: 4.4297 }
+      { t: 374.1, p: 22089.0, vf: 0.003155, vg: 0.003155, uf: 2029.58, ug: 2029.58, hf: 2099.26, hg: 2099.26, sf: 4.4297, sg: 4.4297 }
     ];
 
     var CRITICAL_CONSTANTS = [
@@ -3773,8 +3773,12 @@
       var v = parseFloat((document.getElementById(`qual-v`) || {}).value);
       var out = document.getElementById(`qual-result`);
       if (!out) return;
-      if (!Number.isFinite(vf) || !Number.isFinite(vg) || !Number.isFinite(v) || vf < 0 || v < 0 || vg <= vf) {
-        out.textContent = `تحقق من القيم: يجب أن تكون القيم محددة وغير سالبة وأن vg أكبر من vf.`;
+      if (!Number.isFinite(vf) || !Number.isFinite(vg) || !Number.isFinite(v) || vf < 0 || v < 0 || vg < vf) {
+        out.textContent = `تحقق من القيم: يجب أن تكون القيم محددة وغير سالبة وأن vg لا يقل عن vf.`;
+        return;
+      }
+      if (Math.abs(vg - vf) < 1e-12) {
+        out.textContent = `عند النقطة الحرجة يتساوى vf و vg ولا يُعرّف معامل الجفاف x.`;
         return;
       }
       if (v < vf) {
