@@ -3706,15 +3706,19 @@
     async function preflightAudioUpload(file){
       validateOwnerAudioFile(file);var limit=48*1024*1024;
       if(file.size<=limit)return {accepted:true,needsCompression:false,message:"مقبول مباشرة: الحجم أقل من 48 MB."};
-      if(!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext))return {accepted:false,message:"غير مقبول: المتصفح لا يدعم الضغط التلقائي لهذا الحجم."};
-      var mime="audio/webm;codecs=opus";if(!MediaRecorder.isTypeSupported(mime))mime=MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":(MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"");
-      if(!mime)return {accepted:false,message:"غير مقبول: لا توجد صيغة ضغط مدعومة في المتصفح."};
+      var mime="";
+      if(window.MediaRecorder){
+        var preferred="audio/webm;codecs=opus";
+        if(MediaRecorder.isTypeSupported(preferred))mime=preferred;
+        else if(MediaRecorder.isTypeSupported("audio/mp4"))mime="audio/mp4";
+        else if(MediaRecorder.isTypeSupported("audio/webm"))mime="audio/webm";
+      }
       var url=URL.createObjectURL(file),audio=document.createElement("audio");
       try{audio.preload="metadata";audio.src=url;await new Promise(function(ok,bad){audio.onloadedmetadata=ok;audio.onerror=function(){bad(new Error("تعذر قراءة مدة التسجيل؛ لم يبدأ الضغط."));};audio.load();});
         var duration=audio.duration;if(!isFinite(duration)||duration<=0)return {accepted:false,message:"غير مقبول: تعذر تحديد مدة التسجيل."};
         var required=Math.floor(limit*8*0.88/duration);if(required<24000)return {accepted:false,message:"غير مقبول: مدة التسجيل طويلة جدًا للوصول إلى أقل من 48 MB."};
         var rate=Math.max(24000,Math.min(56000,required));
-        return {accepted:true,needsCompression:true,duration:duration,mime:mime,rate:rate,message:"متوقع قبوله بعد الضغط؛ معدل الصوت المستهدف "+Math.round(rate/1000)+" kbps."};
+        return {accepted:true,needsCompression:true,duration:duration,mime:mime,rate:rate,message:"متوقع قبوله بعد الضغط بمحرك FFmpeg؛ معدل الصوت المستهدف "+Math.round(rate/1000)+" kbps."};
       }finally{URL.revokeObjectURL(url);}
     }
 
@@ -3778,28 +3782,130 @@
         showToast(`فشل رفع التسجيل: ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
       } finally { if (input) input.value = ``; }
     }
-    async function prepareAudioForCloudUpload(file,preflight) {
+    var thermoFFmpegPromise = null;
+    async function thermoLoadScript(src,id){
+      if(window.FFmpegWASM&&window.FFmpegWASM.FFmpeg)return;
+      var existing=document.getElementById(id);
+      if(existing&&existing.dataset.loaded==="true")return;
+      await new Promise(function(resolve,reject){
+        var script=existing||document.createElement("script");
+        script.id=id;script.src=src;script.async=true;
+        script.onload=function(){script.dataset.loaded="true";resolve();};
+        script.onerror=function(){reject(new Error("تعذر تحميل مكتبة ضغط الصوت."));};
+        if(!existing)document.head.appendChild(script);
+      });
+      if(!window.FFmpegWASM||!window.FFmpegWASM.FFmpeg)throw new Error("مكتبة FFmpeg لم تكتمل تهيئتها.");
+    }
+    async function thermoFetchBlobURL(url,mime){
+      var response=await fetch(url,{mode:"cors",cache:"force-cache"});
+      if(!response.ok)throw new Error("تعذر تحميل أحد ملفات محرك الضغط ("+response.status+").");
+      return URL.createObjectURL(new Blob([await response.arrayBuffer()],{type:mime}));
+    }
+    async function getThermoFFmpeg(){
+      if(window.__thermoFFmpegEngine&&window.__thermoFFmpegEngine.loaded)return window.__thermoFFmpegEngine;
+      if(thermoFFmpegPromise)return thermoFFmpegPromise;
+      thermoFFmpegPromise=(async function(){
+        var root="https://cdn.jsdelivr.net/npm/@ffmpeg/";
+        await thermoLoadScript(root+"ffmpeg@0.13.0/dist/umd/ffmpeg.js","thermo-ffmpeg-library");
+        var workerURL=null,coreURL=null,wasmURL=null,engine=null;
+        try{
+          updateToastProgress("تحميل محرك الضغط السريع لأول مرة (قد يصل إلى 30 MB)...",0,true);
+          var urls=await Promise.all([
+            thermoFetchBlobURL(root+"ffmpeg@0.13.0/dist/umd/43.ffmpeg.js","text/javascript"),
+            thermoFetchBlobURL(root+"core@0.13.0/dist/umd/ffmpeg-core.js","text/javascript"),
+            thermoFetchBlobURL(root+"core@0.13.0/dist/umd/ffmpeg-core.wasm","application/wasm")
+          ]);
+          workerURL=urls[0];coreURL=urls[1];wasmURL=urls[2];
+          engine=new window.FFmpegWASM.FFmpeg();
+          await engine.load({classWorkerURL:workerURL,coreURL:coreURL,wasmURL:wasmURL});
+          window.__thermoFFmpegEngine=engine;
+          return engine;
+        }catch(error){
+          if(engine){try{engine.terminate();}catch(ignore){}}
+          throw error;
+        }finally{
+          [coreURL,wasmURL].forEach(function(url){if(url)try{URL.revokeObjectURL(url);}catch(ignore){}});
+        }
+      })();
+      try{return await thermoFFmpegPromise;}
+      catch(error){thermoFFmpegPromise=null;throw error;}
+    }
+    async function prepareAudioWithFFmpeg(file,preflight){
+      var limit=48*1024*1024,engine=await getThermoFFmpeg();
+      var ext=(file.name.match(/\.([^.]+)$/)||[])[1]||"audio";
+      ext=ext.toLowerCase().replace(/[^a-z0-9]/g,"")||"audio";
+      var inputName="thermo-input."+ext,outputName="thermo-output.m4a";
+      var progressHandler=function(event){
+        var pct=event&&isFinite(event.progress)?Math.max(0,Math.min(99,Math.round(event.progress*100))):0;
+        if(pct>0)updateToastProgress("جارٍ ضغط التسجيل بمحرك FFmpeg... "+pct+"%",pct,false);
+      };
+      try{
+        updateToastProgress("جارٍ تجهيز التسجيل لمحرك الضغط...",0,true);
+        engine.on("progress",progressHandler);
+        var bytes=new Uint8Array(await file.arrayBuffer());
+        await engine.writeFile(inputName,bytes);
+        updateToastProgress("جارٍ ضغط التسجيل بمحرك FFmpeg...",0,true);
+        var rate=Math.max(24000,Math.min(56000,preflight.rate||48000));
+        var exitCode=await engine.exec([
+          "-hide_banner","-nostdin","-y","-i",inputName,
+          "-vn","-map_metadata","-1","-ac","1","-ar","24000",
+          "-c:a","aac","-b:a",Math.round(rate/1000)+"k",
+          "-movflags","+faststart",outputName
+        ]);
+        if(exitCode!==0)throw new Error("محرك FFmpeg لم يتمكن من تحويل صيغة التسجيل (رمز "+exitCode+").");
+        var output=await engine.readFile(outputName);
+        if(!output||!output.length)throw new Error("ملف الصوت الناتج فارغ.");
+        if(output.length>limit)throw new Error("الحجم بعد الضغط ما زال أكبر من 48 MB؛ قسّم التسجيل إلى ملفين.");
+        var base=file.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"_")||"audio-recording";
+        var result=new File([output],base+"-compressed.m4a",{type:"audio/mp4",lastModified:Date.now()});
+        updateToastProgress("اكتمل الضغط: "+(file.size/1048576).toFixed(1)+" → "+(result.size/1048576).toFixed(1)+" MB. جارٍ الرفع...",0,true);
+        return result;
+      }finally{
+        if(engine.off)engine.off("progress",progressHandler);
+        try{await engine.deleteFile(inputName);}catch(ignore){}
+        try{await engine.deleteFile(outputName);}catch(ignore){}
+      }
+    }
+    async function prepareAudioForCloudUpload(file,preflight){
+      var limit=48*1024*1024;
+      if(file.size<=limit)return file;
+      preflight=preflight||await preflightAudioUpload(file);
+      if(!preflight.accepted)throw new Error(preflight.message);
+      try{
+        return await prepareAudioWithFFmpeg(file,preflight);
+      }catch(ffmpegError){
+        console.warn("FFmpeg compression failed; checking legacy fallback:",ffmpegError);
+        if(window.MediaRecorder&&(window.AudioContext||window.webkitAudioContext)){
+          showToast("تعذر تشغيل محرك FFmpeg؛ سيتم استخدام الضغط الاحتياطي، وقد يستغرق وقتًا قريبًا من مدة التسجيل.",true);
+          return await prepareAudioForCloudUploadLegacy(file,preflight);
+        }
+        throw new Error("فشل الضغط بمحرك FFmpeg ولا يدعم المتصفح طريقة الضغط الاحتياطية: "+(ffmpegError&&ffmpegError.message?ffmpegError.message:"خطأ غير معروف"));
+      }
+    }
+    async function prepareAudioForCloudUploadLegacy(file,preflight) {
       var limit=48*1024*1024;if(file.size<=limit)return file;
       preflight=preflight||await preflightAudioUpload(file);if(!preflight.accepted)throw new Error(preflight.message);
-      showToast("الفحص المسبق: "+preflight.message+" جارٍ بدء الضغط...",false);
-      updateToastProgress("جارٍ ضغط التسجيل تلقائياً... 0%",0,false);
-      var Ctx=window.AudioContext||window.webkitAudioContext,ctx=new Ctx(),audio=document.createElement("audio"),url=URL.createObjectURL(file),chunks=[],recorder=null;
+      var Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!window.MediaRecorder||!Ctx)throw new Error("المتصفح لا يدعم طريقة الضغط الاحتياطية.");
+      showToast("الفحص المسبق: "+preflight.message+" جارٍ تشغيل الضغط الاحتياطي...",false);
+      updateToastProgress("جارٍ الضغط الاحتياطي... 0%",0,false);
+      var ctx=new Ctx(),audio=document.createElement("audio"),url=URL.createObjectURL(file),chunks=[],recorder=null;
       try{
         audio.preload="auto";audio.src=url;
         await new Promise(function(ok,bad){audio.onloadedmetadata=ok;audio.onerror=function(){bad(new Error("تعذر قراءة التسجيل الصوتي."));};audio.load();});
         var duration=audio.duration;if(!isFinite(duration)||duration<=0)throw new Error("تعذر تحديد مدة التسجيل.");
         var dest=ctx.createMediaStreamDestination();dest.channelCount=1;var node=ctx.createMediaElementSource(audio);node.connect(dest);
-        var mime=preflight.mime||"audio/webm",rate=preflight.rate;
-        recorder=new MediaRecorder(dest.stream,mime?{mimeType:mime,audioBitsPerSecond:rate}:{audioBitsPerSecond:rate});
-        var stopped=new Promise(function(ok,bad){recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};recorder.onerror=function(){bad(new Error("حدث خطأ أثناء ضغط التسجيل."));};recorder.onstop=ok;});
+        var options={audioBitsPerSecond:preflight.rate||48000};if(preflight.mime)options.mimeType=preflight.mime;
+        recorder=new MediaRecorder(dest.stream,options);
+        var stopped=new Promise(function(ok,bad){recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};recorder.onerror=function(){bad(new Error("حدث خطأ أثناء الضغط الاحتياطي."));};recorder.onstop=ok;});
         await ctx.resume();recorder.start(1000);await audio.play();
-        await new Promise(function(ok,bad){var lastUi=0;audio.ontimeupdate=function(){var pct=Math.min(99,Math.floor(audio.currentTime/duration*100)),now=Date.now();if(now-lastUi>200||pct===99){lastUi=now;updateToastProgress("جارٍ ضغط التسجيل تلقائياً... "+pct+"%",pct,false);}};audio.onended=ok;audio.onerror=function(){bad(new Error("توقف التسجيل أثناء الضغط."));};});
+        await new Promise(function(ok,bad){var lastUi=0;audio.ontimeupdate=function(){var pct=Math.min(99,Math.floor(audio.currentTime/duration*100)),now=Date.now();if(now-lastUi>200||pct===99){lastUi=now;updateToastProgress("جارٍ الضغط الاحتياطي... "+pct+"%",pct,false);}};audio.onended=ok;audio.onerror=function(){bad(new Error("توقف التسجيل أثناء الضغط."));};});
         if(recorder.state!=="inactive")recorder.stop();await stopped;
-        var type=recorder.mimeType||mime||"audio/webm",blob=new Blob(chunks,{type:type});
-        if(!blob.size||blob.size>limit)throw new Error("الحجم بعد الضغط ما زال أكبر من 48 MB. قسّم التسجيل إلى ملفين.");
+        var type=recorder.mimeType||preflight.mime||"audio/webm",blob=new Blob(chunks,{type:type});
+        if(!blob.size||blob.size>limit)throw new Error("الحجم بعد الضغط الاحتياطي ما زال أكبر من 48 MB. قسّم التسجيل إلى ملفين.");
         var ext=type.indexOf("mp4")>=0?"m4a":"webm",base=file.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"_")||"audio-recording";
         var result=new File([blob],base+"-compressed."+ext,{type:type,lastModified:Date.now()});
-        updateToastProgress("اكتمل الضغط: "+(file.size/1048576).toFixed(1)+" → "+(result.size/1048576).toFixed(1)+" MB. جارٍ الرفع...",0,true);return result;
+        updateToastProgress("اكتمل الضغط الاحتياطي: "+(file.size/1048576).toFixed(1)+" → "+(result.size/1048576).toFixed(1)+" MB. جارٍ الرفع...",0,true);return result;
       }finally{try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}try{audio.pause();audio.removeAttribute("src");audio.load();}catch(e){}URL.revokeObjectURL(url);try{await ctx.close();}catch(e){}}
     }
 
