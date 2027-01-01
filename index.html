@@ -1454,6 +1454,10 @@
           <i data-lucide="check-circle-2" aria-hidden="true"></i>
           <span>اختبر نفسك</span>
         </button>
+        <button type="button" id="tab-btn-supervisor" class="nav-tab" onclick="switchMainView('supervisor')">
+          <i data-lucide="user-round" aria-hidden="true"></i>
+          <span>الإشراف الأكاديمي</span>
+        </button>
       </div>
 
       <div class="utility-actions">
@@ -1885,6 +1889,31 @@
         </div>
 
         <div id="quiz-questions-container" class="quiz-shell"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ACADEMIC SUPERVISION - INITIAL PROFILE -->
+    <section id="view-supervisor" class="view-section" aria-label="الإشراف الأكاديمي">
+      <div class="tile" style="display:grid;gap:18px;text-align:center;max-width:820px;margin:0 auto;width:100%;padding:clamp(22px,4vw,42px);">
+        <span class="eyebrow">الإشراف الأكاديمي</span>
+        <div style="width:104px;height:104px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);font-size:38px;font-weight:800;border:1px solid var(--outline);">
+          م س
+        </div>
+        <div>
+          <h2 style="margin:0 0 6px;font-size:clamp(1.4rem,3vw,2rem);">الدكتور مصطفى سلامة</h2>
+          <p style="margin:0;color:var(--on-surface-variant);">صفحة تعريفية مبدئية ضمن منصة الديناميكا الحرارية</p>
+        </div>
+        <div style="text-align:right;background:var(--surface-container-low);border-radius:var(--rounded-md);padding:18px;">
+          <h3 style="margin:0 0 8px;">نبذة وسيرة ذاتية</h3>
+          <p style="margin:0;color:var(--on-surface-variant);">سيتم استكمال النبذة الشخصية والسيرة الذاتية بعد توفير البيانات الأكاديمية المعتمدة.</p>
+        </div>
+        <div style="text-align:right;display:grid;gap:8px;">
+          <h3 style="margin:0;">البيانات الأكاديمية</h3>
+          <p style="margin:0;color:var(--on-surface-variant);">المؤهلات العلمية: قيد الإضافة</p>
+          <p style="margin:0;color:var(--on-surface-variant);">التخصص والقسم العلمي: قيد التأكيد</p>
+          <p style="margin:0;color:var(--on-surface-variant);">الأبحاث والمؤلفات: قيد الإضافة</p>
+        </div>
+        <p style="margin:0;padding:12px;border-radius:var(--rounded-md);background:var(--warning-container);color:var(--warning);font-size:13px;">هذه نسخة أولية غير مكتملة؛ صفة الإشراف الرسمي والبيانات الواردة تحتاج إلى اعتماد وتأكيد من الدكتور.</p>
       </div>
     </section>
 
@@ -3007,7 +3036,7 @@
 
     function switchMainView(viewName) {
       appState.activeView = viewName;
-      var views = [`sections`, `lectures`, `exams`, `quiz`];
+      var views = [`sections`, `lectures`, `exams`, `quiz`, `supervisor`];
       for (var i = 0; i < views.length; i++) {
         var v = views[i];
         var secEl = document.getElementById(`view-` + v);
