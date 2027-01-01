@@ -4290,10 +4290,10 @@
       if(!id)return showToast(`اختر عنصرًا أولاً.`,true);
       if(!confirm(`تأكيد حذف هذا العنصر؟`))return;
       var key={sections:`customSections`,lectures:`customLectures`,exams:`customExams`,quiz:`customQuiz`}[type];
-      var arr=key?(appState[key]||[]):[],item=arr.find(function(x){return x.id===id;});
+      var arr=key?(appState[key]||[]):[],baseItem=arr.find(function(x){return x.id===id;}),item=baseItem?Object.assign({},baseItem,(appState.ownerOverrides&&appState.ownerOverrides[id])||{}):null,storagePath=item&&(item.storagePath||item.audioStoragePath)||null;
       var oldArray=arr.slice(),oldDeleted=((appState.deletedContent||{})[type]||[]).slice(),oldHidden=((appState.hiddenContent||{})[type]||[]).slice();
       var oldOverride=appState.ownerOverrides[id],oldLog=(appState.ownerChangeLog||[]).slice();
-      if(item&&key){appState[key]=arr.filter(function(x){return x.id!==id;});if(type===`sections`)delete appState.ownerOverrides[id];}
+      if(item&&key){appState[key]=arr.filter(function(x){return x.id!==id;});delete appState.ownerOverrides[id];}
       else {appState.deletedContent=appState.deletedContent||{sections:[],lectures:[],exams:[],quiz:[]};var d=appState.deletedContent[type]||(appState.deletedContent[type]=[]);if(!d.includes(id))d.push(id);}
       if(appState.hiddenContent&&appState.hiddenContent[type])appState.hiddenContent[type]=appState.hiddenContent[type].filter(function(x){return x!==id;});
       var saved=await saveOwnerContentControl(`حذف/أرشفة `+id);
@@ -4305,8 +4305,8 @@
         appState.ownerChangeLog=oldLog;populateOwnerContentManager();
         return;
       }
-      if(type===`exams`&&item&&item.storagePath){
-        var removed=await thermoSupabaseClient.storage.from(`thermo-files`).remove([item.storagePath]);
+      if(item&&storagePath&&(type===`exams`||type===`sections`||type===`lectures`)){
+        var removed=await thermoSupabaseClient.storage.from(`thermo-files`).remove([storagePath]);
         if(removed.error)showToast(`تم حذف الامتحان من المنصة، لكن تعذر حذف الملف المخزن: `+removed.error.message,true);
       }
     }
@@ -4378,6 +4378,7 @@
       if(!t||!t.value.trim())return showToast(`اكتب عنوان الامتحان.`,true);
       if(file&&file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف البديل يجب أن يكون PDF.`,true);
       if(file&&file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);
+      var allExams=EXAMS_DATA.concat(appState.customExams||[]),baseExam=allExams.find(function(x){return x.id===id;}),oldFilePath=(baseExam&&baseExam.storagePath)||((appState.ownerOverrides[id]||{}).storagePath)||null;
       var had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),old=Object.assign({},appState.ownerOverrides[id]||{}),log=(appState.ownerChangeLog||[]).slice(),uploaded=null;
       try{
         var patch={title:t.value.trim(),cat:c?c.value:'review',desc:d?d.value.trim():''};
@@ -4385,7 +4386,7 @@
         appState.ownerOverrides[id]=Object.assign({},old,patch);
         logOwnerChange(`تعديل الامتحان `+t.value.trim());
         await persistState(true);
-        if(uploaded&&old.storagePath&&old.storagePath!==uploaded.path){var removed=await thermoSupabaseClient.storage.from(`thermo-files`).remove([old.storagePath]);if(removed.error)showToast(`تم تحديث الامتحان لكن تعذر حذف الملف القديم: `+removed.error.message,true);}
+        if(uploaded&&oldFilePath&&oldFilePath!==uploaded.path){var removed=await thermoSupabaseClient.storage.from(`thermo-files`).remove([oldFilePath]);if(removed.error)showToast(`تم تحديث الامتحان لكن تعذر حذف الملف القديم: `+removed.error.message,true);}
         renderExamsGrid();populateOwnerExamEditor();populateOwnerContentManager();if(f)f.value='';
         showToast(`تم حفظ تعديلات الامتحان ونشرها للطلاب.`,false);
       }catch(e){
