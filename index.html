@@ -1424,14 +1424,14 @@
           <div><label class="field-label" for="owner-new-section-title">إضافة سكشن جديد</label><input id="owner-new-section-title" class="text-input" placeholder="عنوان السكشن"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerSection()">إضافة السكشن</button></div></div>
           <div><label class="field-label" for="owner-new-lecture-title">إضافة محاضرة جديدة</label><input id="owner-new-lecture-title" class="text-input" placeholder="عنوان المحاضرة"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerLecture()">إضافة المحاضرة</button></div></div>
         </div>
-        <p class="owner-status">الإضافة والحذف والإخفاء تُحفظ محليًا في هذا المتصفح حاليًا. ربطها لجميع الأجهزة يتطلب قاعدة بيانات وتخزينًا سحابيًا.</p>
+        <p class="owner-status">الإضافة والحذف والإخفاء تُحفظ في قاعدة البيانات وتُنشر للطلاب بعد تأكيد نجاح الحفظ السحابي.</p>
         <div class="owner-admin-actions"><button class="btn-danger btn-sm" onclick="toggleCurrentSectionVisibility()">إخفاء / إظهار السكشن المحدد</button><button class="btn-danger btn-sm" onclick="deleteCurrentCustomSection()">حذف السكشن المضاف</button></div>
         <hr><h4>التحكم في أي عنصر بالمنصة</h4><p class="owner-status">الإخفاء قابل للاستعادة. حذف العناصر الأصلية يؤرشفها مع إمكانية استعادتها، وحذف العناصر المضافة يزيلها من المحتوى.</p>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-manage-type">نوع المحتوى</label><select id="owner-manage-type" class="select-input" onchange="populateOwnerContentManager()"><option value="sections">السكاشن</option><option value="lectures">المحاضرات</option><option value="exams">الامتحانات</option><option value="quiz">الأسئلة</option></select></div><div><label class="field-label" for="owner-manage-item">العنصر</label><select id="owner-manage-item" class="select-input"></select></div></div><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="toggleManagedContent()">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="deleteManagedContent()">حذف</button><button type="button" class="btn-soft btn-sm" onclick="restoreManagedContent()">استعادة</button></div>
       </div>
       <div id="owner-pane-files" class="owner-admin-pane inner-card">
         <h3>إدارة ملفات الصوت وPDF</h3>
-        <p class="owner-status">اختر ملفًا لاختباره محليًا. الملفات المختارة لا تُرفع إلى GitHub أو التخزين السحابي تلقائيًا.</p>
+        <p class="owner-status">هذه الخانة لمعاينة الملفات محليًا فقط؛ رفع تسجيلات الصوت والامتحانات يتم من أزرار الرفع المخصصة داخل لوحة المالك.</p>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-audio-upload">اختبار ملف صوت</label><input id="owner-audio-upload" class="text-input" type="file" accept="audio/*" onchange="previewOwnerFile(this,'audio')"></div><div><label class="field-label" for="owner-pdf-upload">اختبار ملف PDF</label><input id="owner-pdf-upload" class="text-input" type="file" accept="application/pdf,.pdf" onchange="previewOwnerFile(this,'pdf')"></div></div>
         <div id="owner-file-status" class="owner-status" aria-live="polite">لم يتم اختيار ملف بعد.</div>
       </div>
@@ -4199,33 +4199,26 @@
     }
 
     async function saveOwnerSectionEdit() {
-      var sel = document.getElementById(`owner-section-select`);
-      var t = document.getElementById(`owner-section-title`);
-      var a = document.getElementById(`owner-section-audio`);
-      var s = document.getElementById(`owner-section-summary`);
-      var tr = document.getElementById(`owner-section-transcript`);
-      var fl = document.getElementById(`owner-section-files`);
-      if (!sel || !t || !a || !s) return;
-      var files = fl ? fl.value.split(/\r?\n/).map(function(n){return n.trim();}).filter(Boolean).map(function(n){return {name:n,type:`ملف مضاف من لوحة المالك`,desc:``};}) : undefined;
-      var previousOverride = appState.ownerOverrides[sel.value] || {};
-      appState.ownerOverrides[sel.value] = Object.assign({}, previousOverride, {
-        title:t.value.trim(),
-        audioFile:a.value.trim(),
-        summary:s.value.trim(),
-        transcript:tr ? tr.value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean) : undefined,
+      var sel=document.getElementById(`owner-section-select`),t=document.getElementById(`owner-section-title`),a=document.getElementById(`owner-section-audio`),sum=document.getElementById(`owner-section-summary`),tr=document.getElementById(`owner-section-transcript`),fl=document.getElementById(`owner-section-files`);
+      if(!sel||!t||!a||!sum)return;
+      var id=sel.value,had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),previous=appState.ownerOverrides[id]?Object.assign({},appState.ownerOverrides[id]):null,oldLog=(appState.ownerChangeLog||[]).slice();
+      var files=fl?fl.value.split(/\r?\n/).map(function(n){return n.trim();}).filter(Boolean).map(function(n){return {name:n,type:`ملف مضاف من لوحة المالك`,desc:``};}):undefined;
+      appState.ownerOverrides[id]=Object.assign({},previous||{},{
+        title:t.value.trim(),audioFile:a.value.trim(),summary:sum.value.trim(),
+        transcript:tr?tr.value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean):undefined,
         files:files
       });
-      logOwnerChange(`تعديل محتوى ` + t.value.trim());
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      try {
+      logOwnerChange(`تعديل محتوى `+t.value.trim());
+      try{
         await persistState(true);
-        showToast(`تم حفظ تعديلات السكشن سحابياً مع الحفاظ على بياناته الأخرى.`, false);
-      } catch (error) {
-        showToast(`التعديلات محفوظة على هذا الجهاز فقط؛ تعذر تأكيد حفظها سحابياً. ` + (error && error.message ? error.message : ``), true);
+        renderSectionsList();renderCurrentSectionDetail();
+        showToast(`تم حفظ تعديلات السكشن سحابياً ونشرها للطلاب.`,false);
+      }catch(error){
+        if(had)appState.ownerOverrides[id]=previous;else delete appState.ownerOverrides[id];
+        appState.ownerChangeLog=oldLog;renderSectionsList();renderCurrentSectionDetail();
+        showToast(`لم يتم حفظ تعديلات السكشن: `+(error&&error.message?error.message:`تعذر الاتصال بالسحابة.`),true);
       }
     }
-
     async function addOwnerDhikr() {
       var typeEl=document.getElementById(`owner-dhikr-type`),textEl=document.getElementById(`owner-dhikr-text`);
       if(!typeEl||!textEl)return;var txt=textEl.value.trim();if(!txt)return showToast(`اكتب نص الذكر أو الآية أولاً.`,true);
