@@ -2159,6 +2159,17 @@
       { type: `أثر عن الإمام أحمد`, text: `قال الإمام أحمد: «النَّاسُ أَحْوَجُ إِلَى الْعِلْمِ مِنْهُمْ إِلَى الطَّعَامِ وَالشَّرَابِ» — نقله ابن القيم في إعلام الموقعين (2/257).` }
     ];
 
+    // Keep a salawat reminder between every two default Quran, hadith, dua, or athar items.
+    DEFAULT_DHIKR_ITEMS = DEFAULT_DHIKR_ITEMS.filter(function(item) {
+      return !(item.type === 'تذكير' && item.text.indexOf('صلِّ على النبي') !== -1);
+    }).reduce(function(result, item, index, items) {
+      result.push(item);
+      if (index < items.length - 1) {
+        result.push({ type: 'تذكير', text: 'صلِّ على النبي ﷺ' });
+      }
+      return result;
+    }, []);
+
     /* ============================================================
        2. DATA: REAL SECTIONS GROUNDED IN audio/ AND pdfs/
        ============================================================ */
