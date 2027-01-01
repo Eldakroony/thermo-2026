@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#173b57"/>
+  <path d="M116 330h280M146 270c34-104 73-104 110 0s76 104 110 0" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"/>
+  <path d="M256 96v72m-36-36h72" stroke="#f4c66a" stroke-width="22" stroke-linecap="round"/>
+  <text x="256" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#fff">THERMO</text>
+</svg>
