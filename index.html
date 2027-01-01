@@ -1451,6 +1451,7 @@
           <h2 style="margin:0;">تعديل المحتوى ومسارات الملفات والتصدير المتقدم</h2>
         </div>
         <div class="utility-actions">
+          <button type="button" class="btn-primary btn-sm" onclick="openOwnerStudentNotesPanel()">ملاحظات ورسائل الطلاب</button>
           <button type="button" class="btn-primary btn-sm" onclick="exportOwnerConfig()">تصدير إعدادات المنصة (.txt)</button>
           <button type="button" class="btn-danger btn-sm" onclick="resetOwnerOverrides(this)">استعادة الإعدادات الأصلية</button>
           <button type="button" class="btn-secondary btn-sm" onclick="closeOwnerMode()">إغلاق وضع المالك</button>
@@ -4356,6 +4357,15 @@
       showToast(`تم إغلاق وضع المالك. يلزم تسجيل الدخول من جديد عند فتحه.`, false);
     }
     async function logoutOwner() { await closeOwnerMode(); }
+
+    function openOwnerStudentNotesPanel() {
+      if (!ownerAuthVerified || !ownerUnlocked) return showToast("سجّل دخول المالك أولاً.", true);
+      var selector = document.getElementById("owner-edit-target");
+      if (selector) selector.value = "feedback";
+      switchOwnerEditTarget("feedback");
+      var panel = document.getElementById("owner-pane-feedback");
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({behavior:"smooth",block:"start"});
+    }
 
     function switchOwnerEditTarget(target) {
       document.querySelectorAll('.owner-edit-panel').forEach(function(panel){panel.classList.remove('is-visible');});
