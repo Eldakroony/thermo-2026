@@ -1424,7 +1424,14 @@
           <div><label class="field-label" for="owner-new-section-title">إضافة سكشن جديد</label><input id="owner-new-section-title" class="text-input" placeholder="عنوان السكشن"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerSection()">إضافة السكشن</button></div></div>
           <div><label class="field-label" for="owner-new-lecture-title">إضافة محاضرة جديدة</label><input id="owner-new-lecture-title" class="text-input" placeholder="عنوان المحاضرة"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerLecture()">إضافة المحاضرة</button></div></div>
         </div>
-        <p class="owner-status">الإضافة والحذف والإخفاء تُحفظ في قاعدة البيانات وتُنشر للطلاب بعد تأكيد نجاح الحفظ السحابي.</p>
+        <hr><h4>تعديل محاضرة موجودة</h4>
+        <label class="field-label" for="owner-lecture-edit-item">اختر المحاضرة</label><select id="owner-lecture-edit-item" class="select-input" onchange="loadOwnerLectureFields()"></select>
+        <label class="field-label" for="owner-lecture-edit-title">عنوان المحاضرة</label><input id="owner-lecture-edit-title" class="text-input">
+        <label class="field-label" for="owner-lecture-edit-summary">ملخص المحاضرة</label><textarea id="owner-lecture-edit-summary" class="textarea-input"></textarea>
+        <label class="field-label" for="owner-lecture-edit-transcript">التفريغ (كل فقرة في سطر مستقل)</label><textarea id="owner-lecture-edit-transcript" class="textarea-input" rows="5"></textarea>
+        <label class="field-label" for="owner-lecture-edit-points">النقاط الرئيسية (كل نقطة في سطر)</label><textarea id="owner-lecture-edit-points" class="textarea-input" rows="3"></textarea>
+        <button class="btn-primary btn-sm" type="button" onclick="saveOwnerLectureEdit()">حفظ تعديلات المحاضرة</button>
+        <p class="owner-status">الإضافة والحذف والإخفاء وتعديلات المحاضرات تُحفظ في قاعدة البيانات وتُنشر للطلاب بعد تأكيد نجاح الحفظ السحابي.</p>
         <div class="owner-admin-actions"><button class="btn-danger btn-sm" onclick="toggleCurrentSectionVisibility()">إخفاء / إظهار السكشن المحدد</button><button class="btn-danger btn-sm" onclick="deleteCurrentCustomSection()">حذف السكشن المضاف</button></div>
         <hr><h4>التحكم في أي عنصر بالمنصة</h4><p class="owner-status">الإخفاء قابل للاستعادة. حذف العناصر الأصلية يؤرشفها مع إمكانية استعادتها، وحذف العناصر المضافة يزيلها من المحتوى.</p>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-manage-type">نوع المحتوى</label><select id="owner-manage-type" class="select-input" onchange="populateOwnerContentManager()"><option value="sections">السكاشن</option><option value="lectures">المحاضرات</option><option value="exams">الامتحانات</option><option value="quiz">الأسئلة</option></select></div><div><label class="field-label" for="owner-manage-item">العنصر</label><select id="owner-manage-item" class="select-input"></select></div></div><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="toggleManagedContent()">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="deleteManagedContent()">حذف</button><button type="button" class="btn-soft btn-sm" onclick="restoreManagedContent()">استعادة</button></div>
@@ -1439,9 +1446,23 @@
         <h3>إدارة الامتحانات والأسئلة</h3>
         <p class="owner-status">إضافة الأسئلة وتعديل بيانات الامتحانات تحتاج ربط عناصر البيانات الحالية بمحرر كامل؛ لا يتم تعديل ملفات الامتحانات الأصلية من هذه الواجهة حاليًا.</p>
         <div class="inner-card" style="margin:12px 0;padding:14px;border:1px solid var(--outline-variant);border-radius:12px;"><h4>إخفاء أو حذف امتحان موجود</h4><label class="field-label" for="owner-exam-manage-item">اختر الامتحان</label><select id="owner-exam-manage-item" class="select-input"></select><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="runOwnerExamControl('hide')">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="runOwnerExamControl('delete')">حذف الامتحان</button><button type="button" class="btn-soft btn-sm" onclick="runOwnerExamControl('restore')">استعادة</button></div></div>
+        <hr><h4>تعديل امتحان موجود أو استبدال ملفه</h4>
+        <label class="field-label" for="owner-exam-edit-item">اختر الامتحان</label><select id="owner-exam-edit-item" class="select-input" onchange="loadOwnerExamFields()"></select>
+        <label class="field-label" for="owner-exam-edit-title">عنوان الامتحان</label><input id="owner-exam-edit-title" class="text-input">
+        <label class="field-label" for="owner-exam-edit-category">التصنيف</label><select id="owner-exam-edit-category" class="select-input"><option value="mid">ميدتيرم</option><option value="final">فاينال</option><option value="review">مراجعة</option></select>
+        <label class="field-label" for="owner-exam-edit-desc">وصف الملف</label><textarea id="owner-exam-edit-desc" class="textarea-input"></textarea>
+        <label class="field-label" for="owner-exam-edit-file">استبدال ملف PDF (اختياري)</label><input id="owner-exam-edit-file" class="text-input" type="file" accept="application/pdf,.pdf">
+        <button class="btn-primary btn-sm" type="button" onclick="saveOwnerExamEdit()">حفظ تعديلات الامتحان</button>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-exam-title">عنوان الامتحان</label><input id="owner-exam-title" class="text-input" placeholder="امتحان فاينال 2026"></div><div><label class="field-label" for="owner-exam-pdf-file">ملف الامتحان PDF</label><input id="owner-exam-pdf-file" class="text-input" type="file" accept="application/pdf,.pdf"></div><div><label class="field-label" for="owner-exam-category">التصنيف</label><select id="owner-exam-category" class="select-input"><option value="mid">ميدتيرم</option><option value="final">فاينال</option><option value="review">مراجعة</option></select></div></div>
         <label class="field-label" for="owner-exam-desc">وصف الملف</label><textarea id="owner-exam-desc" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerExam()">إضافة الامتحان</button>
         <label class="field-label" for="owner-exam-note">ملاحظات إدارية</label><textarea id="owner-exam-note" class="textarea-input" placeholder="ملاحظات أو بيانات تنظيمية..."></textarea><button class="btn-secondary btn-sm" onclick="saveOwnerExamNote()">حفظ الملاحظات</button>
+        <hr><h4>تعديل سؤال موجود</h4>
+        <label class="field-label" for="owner-quiz-edit-item">اختر السؤال</label><select id="owner-quiz-edit-item" class="select-input" onchange="loadOwnerQuizFields()"></select>
+        <label class="field-label" for="owner-quiz-edit-question">نص السؤال</label><textarea id="owner-quiz-edit-question" class="textarea-input"></textarea>
+        <div class="owner-admin-grid"><input id="owner-quiz-edit-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-edit-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-edit-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-edit-opt4" class="text-input" placeholder="الاختيار الرابع"></div>
+        <label class="field-label" for="owner-quiz-edit-answer">الإجابة الصحيحة</label><select id="owner-quiz-edit-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select>
+        <label class="field-label" for="owner-quiz-edit-explanation">تفسير الإجابة</label><textarea id="owner-quiz-edit-explanation" class="textarea-input"></textarea>
+        <button class="btn-primary btn-sm" type="button" onclick="saveOwnerQuizEdit()">حفظ تعديلات السؤال</button>
         <hr><h4>إضافة سؤال لاختبر نفسك</h4><label class="field-label" for="owner-quiz-question">نص السؤال</label><textarea id="owner-quiz-question" class="textarea-input"></textarea><div class="owner-admin-grid"><input id="owner-quiz-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-opt4" class="text-input" placeholder="الاختيار الرابع"></div><label class="field-label" for="owner-quiz-answer">رقم الإجابة الصحيحة</label><select id="owner-quiz-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select><label class="field-label" for="owner-quiz-explanation">تفسير الإجابة</label><textarea id="owner-quiz-explanation" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerQuizQuestion()">إضافة السؤال</button>
       </div>
       <div id="owner-pane-settings" class="owner-admin-pane inner-card">
@@ -3589,16 +3610,13 @@
        14. LECTURES MODULE
        ============================================================ */
     function getCurrentLecture() {
-      var all = LECTURES_DATA.concat(appState.customLectures || []);
-      for (var i = 0; i < all.length; i++) {
-        if (all[i].id === appState.currentLectureId) {
-          var ov = (appState.ownerOverrides && appState.ownerOverrides[all[i].id]) || {};
-          return Object.assign({}, all[i], { audioUrl: ov.audioUrl !== undefined ? ov.audioUrl : (all[i].audioUrl || ``), audioStoragePath: ov.audioStoragePath || all[i].audioStoragePath || `` });
-        }
+      var all=LECTURES_DATA.concat(appState.customLectures||[]);
+      for(var i=0;i<all.length;i++)if(all[i].id===appState.currentLectureId){
+        var ov=(appState.ownerOverrides&&appState.ownerOverrides[all[i].id])||{};
+        return Object.assign({},all[i],ov,{audioUrl:ov.audioUrl!==undefined?ov.audioUrl:(all[i].audioUrl||``),audioStoragePath:ov.audioStoragePath||all[i].audioStoragePath||``});
       }
       return LECTURES_DATA[0];
     }
-
     function renderLecturesList() {
       var listEl = document.getElementById(`lectures-list`);
       if (!listEl) return;
@@ -3606,7 +3624,7 @@
       var q = input ? input.value.trim().toLowerCase() : ``;
 
       var html = ``;
-      var allLectures = LECTURES_DATA.concat(appState.customLectures || []).filter(function(item){ return !((appState.deletedContent && appState.deletedContent.lectures) || []).includes(item.id) && !((appState.hiddenContent && appState.hiddenContent.lectures) || []).includes(item.id); });
+      var allLectures = LECTURES_DATA.concat(appState.customLectures || []).map(function(item){return Object.assign({},item,(appState.ownerOverrides&&appState.ownerOverrides[item.id])||{});}).filter(function(item){ return !((appState.deletedContent && appState.deletedContent.lectures) || []).includes(item.id) && !((appState.hiddenContent && appState.hiddenContent.lectures) || []).includes(item.id); });
       var sortMode = (document.getElementById('lecture-sort') || {}).value || 'default';
       if (sortMode !== 'default') allLectures.sort(function(a,b){ var c=String(a.title||'').localeCompare(String(b.title||''),'ar',{numeric:true}); return sortMode==='desc'?-c:c; });
       var matchedLectures=0;
@@ -3715,7 +3733,7 @@
       if (!grid) return;
       var catLabels = { mid: `ميدتيرم`, final: `فاينال`, review: `مراجعة` };
 
-      grid.innerHTML = EXAMS_DATA.concat(appState.customExams || []).filter(function(item) {
+      grid.innerHTML = EXAMS_DATA.concat(appState.customExams || []).map(function(item){return Object.assign({},item,(appState.ownerOverrides&&appState.ownerOverrides[item.id])||{});}).filter(function(item) {
         return !((appState.deletedContent && appState.deletedContent.exams) || []).includes(item.id) && !((appState.hiddenContent && appState.hiddenContent.exams) || []).includes(item.id) && (appState.examFilter === `all` || item.cat === appState.examFilter);
       }).map(function(item) {
         var rel = item.url || (`pdfs/` + item.name);
@@ -3925,7 +3943,7 @@
       var container = document.getElementById(`quiz-questions-container`);
       if (!container) return;
 
-      var allQuiz = QUIZ_DATA.concat(appState.customQuiz || []);
+      var allQuiz = QUIZ_DATA.concat(appState.customQuiz || []).map(function(q){return Object.assign({},q,(appState.ownerOverrides&&appState.ownerOverrides[q.id])||{});});
       var items = allQuiz.filter(function(q) {
         return !((appState.deletedContent && appState.deletedContent.quiz) || []).includes(q.id) && !((appState.hiddenContent && appState.hiddenContent.quiz) || []).includes(q.id) && (appState.quizCategory === `all` || q.cat === appState.quizCategory);
       });
@@ -4090,6 +4108,7 @@
       if (panel) panel.classList.add(`is-open`);
       populateOwnerSectionSelect();
       populateOwnerContentManager();
+      populateOwnerLectureEditor(); populateOwnerExamEditor(); populateOwnerQuizEditor();
       var note = document.getElementById(`owner-exam-note`); if (note) note.value = appState.ownerExamNote || ``;
       var st = document.getElementById(`owner-site-title`); if (st && appState.ownerSettings.title) st.value = appState.ownerSettings.title;
       var sn = document.getElementById(`owner-site-notice`); if (sn && appState.ownerSettings.notice) sn.value = appState.ownerSettings.notice;
@@ -4317,9 +4336,92 @@
         appState.hiddenSections=oldSections;appState.ownerChangeLog=oldLog;populateOwnerContentManager();
       }
     }
+    function populateOwnerLectureEditor(){
+      var sel=document.getElementById(`owner-lecture-edit-item`);if(!sel)return;
+      var all=LECTURES_DATA.concat(appState.customLectures||[]);
+      sel.innerHTML=all.map(function(x){var ov=(appState.ownerOverrides&&appState.ownerOverrides[x.id])||{};return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml(ov.title||x.title||x.id)+'</option>';}).join('');
+      loadOwnerLectureFields();
+    }
+    function loadOwnerLectureFields(){
+      var sel=document.getElementById(`owner-lecture-edit-item`);if(!sel)return;
+      var all=LECTURES_DATA.concat(appState.customLectures||[]),base=all.find(function(x){return x.id===sel.value;});if(!base)return;
+      var item=Object.assign({},base,(appState.ownerOverrides&&appState.ownerOverrides[base.id])||{});
+      var t=document.getElementById(`owner-lecture-edit-title`),sm=document.getElementById(`owner-lecture-edit-summary`),tr=document.getElementById(`owner-lecture-edit-transcript`),p=document.getElementById(`owner-lecture-edit-points`);
+      if(t)t.value=item.title||'';if(sm)sm.value=item.summary||'';if(tr)tr.value=(item.transcript||[]).join('\n\n');if(p)p.value=(item.points||[]).join('\n');
+    }
+    async function saveOwnerLectureEdit(){
+      var sel=document.getElementById(`owner-lecture-edit-item`);if(!sel||!sel.value)return showToast(`اختر محاضرة أولاً.`,true);
+      var id=sel.value,t=document.getElementById(`owner-lecture-edit-title`),sm=document.getElementById(`owner-lecture-edit-summary`),tr=document.getElementById(`owner-lecture-edit-transcript`),p=document.getElementById(`owner-lecture-edit-points`);
+      if(!t||!t.value.trim())return showToast(`اكتب عنوان المحاضرة.`,true);
+      var had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),old=Object.assign({},appState.ownerOverrides[id]||{}),log=(appState.ownerChangeLog||[]).slice();
+      appState.ownerOverrides[id]=Object.assign({},old,{title:t.value.trim(),summary:sm?sm.value.trim():'',transcript:tr?tr.value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean):[],points:p?p.value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean):[]});
+      logOwnerChange(`تعديل المحاضرة `+t.value.trim());
+      try{await persistState(true);renderLecturesList();renderCurrentLectureDetail();populateOwnerLectureEditor();showToast(`تم حفظ تعديلات المحاضرة ونشرها للطلاب.`,false);}
+      catch(e){if(had)appState.ownerOverrides[id]=old;else delete appState.ownerOverrides[id];appState.ownerChangeLog=log;populateOwnerLectureEditor();renderLecturesList();renderCurrentLectureDetail();showToast(`فشل حفظ المحاضرة: `+(e.message||''),true);}
+    }
+    function populateOwnerExamEditor(){
+      var sel=document.getElementById(`owner-exam-edit-item`);if(!sel)return;
+      var all=EXAMS_DATA.concat(appState.customExams||[]);
+      sel.innerHTML=all.map(function(x){var ov=(appState.ownerOverrides&&appState.ownerOverrides[x.id])||{};return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml(ov.title||x.title||x.name||x.id)+'</option>';}).join('');
+      loadOwnerExamFields();
+    }
+    function loadOwnerExamFields(){
+      var sel=document.getElementById(`owner-exam-edit-item`);if(!sel)return;
+      var all=EXAMS_DATA.concat(appState.customExams||[]),base=all.find(function(x){return x.id===sel.value;});if(!base)return;
+      var item=Object.assign({},base,(appState.ownerOverrides&&appState.ownerOverrides[base.id])||{});
+      var t=document.getElementById(`owner-exam-edit-title`),c=document.getElementById(`owner-exam-edit-category`),d=document.getElementById(`owner-exam-edit-desc`),f=document.getElementById(`owner-exam-edit-file`);
+      if(t)t.value=item.title||'';if(c)c.value=item.cat||'review';if(d)d.value=item.desc||'';if(f)f.value='';
+    }
+    async function saveOwnerExamEdit(){
+      var sel=document.getElementById(`owner-exam-edit-item`);if(!sel||!sel.value)return showToast(`اختر امتحاناً أولاً.`,true);
+      var id=sel.value,t=document.getElementById(`owner-exam-edit-title`),c=document.getElementById(`owner-exam-edit-category`),d=document.getElementById(`owner-exam-edit-desc`),f=document.getElementById(`owner-exam-edit-file`),file=f&&f.files?f.files[0]:null;
+      if(!t||!t.value.trim())return showToast(`اكتب عنوان الامتحان.`,true);
+      if(file&&file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف البديل يجب أن يكون PDF.`,true);
+      if(file&&file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);
+      var had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),old=Object.assign({},appState.ownerOverrides[id]||{}),log=(appState.ownerChangeLog||[]).slice(),uploaded=null;
+      try{
+        var patch={title:t.value.trim(),cat:c?c.value:'review',desc:d?d.value.trim():''};
+        if(file){uploaded=await uploadOwnerStorageFile(file,`exams`);patch.url=uploaded.url;patch.name=uploaded.name;patch.storagePath=uploaded.path;}
+        appState.ownerOverrides[id]=Object.assign({},old,patch);
+        logOwnerChange(`تعديل الامتحان `+t.value.trim());
+        await persistState(true);
+        if(uploaded&&old.storagePath&&old.storagePath!==uploaded.path){var removed=await thermoSupabaseClient.storage.from(`thermo-files`).remove([old.storagePath]);if(removed.error)showToast(`تم تحديث الامتحان لكن تعذر حذف الملف القديم: `+removed.error.message,true);}
+        renderExamsGrid();populateOwnerExamEditor();populateOwnerContentManager();if(f)f.value='';
+        showToast(`تم حفظ تعديلات الامتحان ونشرها للطلاب.`,false);
+      }catch(e){
+        if(had)appState.ownerOverrides[id]=old;else delete appState.ownerOverrides[id];appState.ownerChangeLog=log;
+        if(uploaded&&uploaded.path){try{await thermoSupabaseClient.storage.from(`thermo-files`).remove([uploaded.path]);}catch(cleanupError){console.warn(cleanupError);}}
+        renderExamsGrid();populateOwnerExamEditor();showToast(`فشل حفظ الامتحان: `+(e.message||''),true);
+      }
+    }
+    function populateOwnerQuizEditor(){
+      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel)return;
+      var all=QUIZ_DATA.concat(appState.customQuiz||[]);
+      sel.innerHTML=all.map(function(x){var ov=(appState.ownerOverrides&&appState.ownerOverrides[x.id])||{};return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml((ov.q||x.q||x.id).slice(0,100))+'</option>';}).join('');
+      loadOwnerQuizFields();
+    }
+    function loadOwnerQuizFields(){
+      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel)return;
+      var all=QUIZ_DATA.concat(appState.customQuiz||[]),base=all.find(function(x){return x.id===sel.value;});if(!base)return;
+      var item=Object.assign({},base,(appState.ownerOverrides&&appState.ownerOverrides[base.id])||{});
+      var q=document.getElementById(`owner-quiz-edit-question`),ans=document.getElementById(`owner-quiz-edit-answer`),ex=document.getElementById(`owner-quiz-edit-explanation`);
+      if(q)q.value=item.q||'';if(ans)ans.value=String(item.ans||0);if(ex)ex.value=item.exp||'';
+      for(var i=1;i<=4;i++){var o=document.getElementById(`owner-quiz-edit-opt`+i);if(o)o.value=(item.opts||[])[i-1]||'';}
+    }
+    async function saveOwnerQuizEdit(){
+      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel||!sel.value)return showToast(`اختر سؤالاً أولاً.`,true);
+      var id=sel.value,q=document.getElementById(`owner-quiz-edit-question`),ans=document.getElementById(`owner-quiz-edit-answer`),ex=document.getElementById(`owner-quiz-edit-explanation`),opts=[1,2,3,4].map(function(i){var el=document.getElementById(`owner-quiz-edit-opt`+i);return el?el.value.trim():'';});
+      if(!q||!q.value.trim()||opts.some(function(x){return !x;}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);
+      var had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),old=Object.assign({},appState.ownerOverrides[id]||{}),log=(appState.ownerChangeLog||[]).slice();
+      appState.ownerOverrides[id]=Object.assign({},old,{q:q.value.trim(),opts:opts,ans:Number(ans?ans.value:0),exp:ex?ex.value.trim():''});
+      logOwnerChange(`تعديل سؤال `+id);
+      try{await persistState(true);renderQuiz();populateOwnerQuizEditor();showToast(`تم حفظ تعديل السؤال ونشره للطلاب.`,false);}
+      catch(e){if(had)appState.ownerOverrides[id]=old;else delete appState.ownerOverrides[id];appState.ownerChangeLog=log;renderQuiz();populateOwnerQuizEditor();showToast(`فشل حفظ السؤال: `+(e.message||''),true);}
+    }
+
     function switchOwnerAdminPane(name,btn){document.querySelectorAll(`.owner-admin-pane`).forEach(function(p){p.classList.remove(`is-active`)});document.querySelectorAll(`.owner-admin-tabs button`).forEach(function(b){b.classList.remove(`is-active`)});var pane=document.getElementById(`owner-pane-`+name);if(pane)pane.classList.add(`is-active`);if(btn)btn.classList.add(`is-active`);}
     async function addOwnerSection(){var el=document.getElementById(`owner-new-section-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان السكشن أولاً.`,true);var id=`custom-sec-`+Date.now();appState.customSections.push({id:id,num:`سكشن إضافي`,title:title,topic:`محتوى مضاف`,audioFile:``,summary:``,keyPoints:[],formulas:[],transcript:[],files:[]});appState.ownerOverrides[id]={};appState.currentSectionId=id;try{await persistState(true);populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();logOwnerChange(`إضافة سكشن: `+title);if(el)el.value=``;showToast(`تمت إضافة السكشن ونشره للطلاب.`,false);}catch(e){appState.customSections=appState.customSections.filter(function(x){return x.id!==id;});delete appState.ownerOverrides[id];showToast(`فشل حفظ السكشن سحابياً: `+(e.message||``),true);}}
-    async function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);var item={id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]};appState.customLectures.push(item);try{await persistState(true);if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);renderLecturesList();showToast(`تم حفظ المحاضرة ونشرها للطلاب.`,false);}catch(e){appState.customLectures=appState.customLectures.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ المحاضرة سحابياً: `+(e.message||``),true);}}
+    async function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);var item={id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]};appState.customLectures.push(item);try{await persistState(true);if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);renderLecturesList();populateOwnerLectureEditor();showToast(`تم حفظ المحاضرة ونشرها للطلاب.`,false);}catch(e){appState.customLectures=appState.customLectures.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ المحاضرة سحابياً: `+(e.message||``),true);}}
     async function toggleCurrentSectionVisibility(){var id=appState.currentSectionId,old=!!appState.hiddenSections[id];appState.hiddenSections[id]=!old;try{await persistState(true);logOwnerChange((appState.hiddenSections[id]?`إخفاء `:`إظهار `)+id);renderSectionsList();showToast(`تم تحديث ظهور السكشن ونشر التغيير.`,false);}catch(e){appState.hiddenSections[id]=old;showToast(`فشل حفظ التغيير: `+(e.message||``),true);}}
     async function deleteCurrentCustomSection(){var id=appState.currentSectionId;if(id.indexOf(`custom-sec-`)!==0)return showToast(`الحذف متاح للسكاشن المضافة من لوحة الإدارة فقط.`,true);if(!confirm(`حذف السكشن المضاف نهائيًا؟`))return;var old=appState.customSections.slice(),oldOverrides=appState.ownerOverrides[id];appState.customSections=appState.customSections.filter(function(x){return x.id!==id});delete appState.ownerOverrides[id];try{await persistState(true);logOwnerChange(`حذف `+id);appState.currentSectionId=SECTIONS_DATA[0].id;populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();showToast(`تم حذف السكشن ونشر التغيير.`,false);}catch(e){appState.customSections=old;if(oldOverrides!==undefined)appState.ownerOverrides[id]=oldOverrides;showToast(`فشل حذف السكشن سحابياً: `+(e.message||``),true);}}
     async function uploadOwnerStorageFile(file,folder){if(!ownerAuthVerified||!thermoSupabaseClient)throw new Error(`سجّل دخول المالك أولاً.`);if(!file)throw new Error(`اختر ملفاً أولاً.`);var safeName=file.name.normalize(`NFKD`).replace(/[^a-zA-Z0-9._-]/g,`_`).replace(/_+/g,`_`); if (!safeName || safeName === `.m4a` || safeName === `.mp3`) safeName = `audio-recording` + (file.name.match(/\.[a-zA-Z0-9]{1,8}$/) || [``])[0];var unique=(window.crypto&&typeof window.crypto.randomUUID===`function`)?window.crypto.randomUUID():String(Date.now())+`-`+Math.random().toString(36).slice(2);var path=folder+`/`+unique+`-`+safeName;var uploaded=await thermoSupabaseClient.storage.from(`thermo-files`).upload(path,file,{cacheControl:`3600`,upsert:false,contentType:file.type||`application/octet-stream`});if(uploaded.error)throw uploaded.error;var publicResult=thermoSupabaseClient.storage.from(`thermo-files`).getPublicUrl(path);if(!publicResult||!publicResult.data||!publicResult.data.publicUrl)throw new Error(`تم رفع الملف لكن تعذر إنشاء رابط العرض العام.`);return {path:path,url:publicResult.data.publicUrl,name:file.name};}
@@ -4337,7 +4439,7 @@
         appState.customExams.push(item);
         logOwnerChange(`إضافة امتحان: `+title.value.trim());
         await persistState(true);
-        renderExamsGrid();populateOwnerContentManager();title.value=``;fileInput.value=``;if(desc)desc.value=``;
+        renderExamsGrid();populateOwnerContentManager();populateOwnerExamEditor();title.value=``;fileInput.value=``;if(desc)desc.value=``;
         showToast(`تم رفع الامتحان وحفظ رابطه للطلاب.`,false);
       } catch(error) {
         if(item)appState.customExams=appState.customExams.filter(function(x){return x.id!==item.id;});
