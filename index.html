@@ -4212,8 +4212,8 @@
 
     function switchOwnerEditTarget(target) {
       document.querySelectorAll('.owner-edit-panel').forEach(function(panel){panel.classList.remove('is-visible');});
-      var paneIds=['owner-pane-content','owner-pane-files','owner-pane-exams','owner-pane-settings','owner-pane-backup'];
-      if(!target){paneIds.forEach(function(id){var p=document.getElementById(id);if(p)p.classList.remove('is-active');});return;}
+      document.querySelectorAll('.owner-admin-pane').forEach(function(pane){pane.classList.remove('is-active');});
+      if(!target)return;
       var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'}};
       var route=routes[target];if(!route)return;
       if(route.pane)switchOwnerAdminPane(route.pane,null);
