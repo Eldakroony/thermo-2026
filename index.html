@@ -1697,6 +1697,7 @@
               <h2 id="lec-title">مدخل الديناميكا الحرارية وترشيد وتخزين الطاقة</h2>
             </div>
             <div class="utility-actions">
+              <button type="button" class="btn-secondary btn-sm" onclick="backToLecturesHome()">العودة لقائمة المحاضرات</button>
               <button type="button" class="btn-primary btn-sm" onclick="downloadCurrentLecturePackage()">تنزيل ملخص وتفريغ المحاضرة (.txt)</button>
             </div>
           </div>
@@ -3658,8 +3659,17 @@
 
     function selectLecture(lecId) {
       appState.currentLectureId = lecId;
+      var workspace = document.querySelector('#view-lectures .workspace-grid');
+      if (workspace) workspace.classList.add('is-section-open');
       renderLecturesList();
       renderCurrentLectureDetail();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToLecturesHome() {
+      var workspace = document.querySelector('#view-lectures .workspace-grid');
+      if (workspace) workspace.classList.remove('is-section-open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderCurrentLectureDetail() {
