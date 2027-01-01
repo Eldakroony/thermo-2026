@@ -1188,6 +1188,56 @@
       #view-sections .section-list,#view-lectures .section-list{grid-template-columns:minmax(0,1fr)}
     }
 
+
+    /* Dark theme: shared design tokens */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #111318;
+      --surface-container-low: #1a1d24;
+      --surface-container: #252a34;
+      --surface-container-high: #303744;
+      --on-surface: #edf0f5;
+      --on-surface-variant: #b0b8c5;
+      --outline: #414957;
+      --outline-variant: #303744;
+      --primary: #70b4ff;
+      --on-primary: #10243a;
+      --primary-container: #203b58;
+      --on-primary-container: #b8dcff;
+      --secondary: #ffad78;
+      --secondary-container: #422b20;
+      --tertiary: #edf0f5;
+      --error: #ff7d86;
+      --error-container: #48252a;
+      --on-error: #2a1013;
+      --positive: #82d99a;
+      --positive-container: #1e3b2a;
+      --warning: #ffc477;
+      --warning-container: #46351e;
+      --focus: #70b4ff;
+      --data-1: #70b4ff;
+      --data-2: #ffad78;
+      --data-3: #82d99a;
+      --data-4: #c99ae8;
+      --data-context: #778294;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.28);
+      --floating-shadow: 0 12px 36px rgb(0 0 0 / 0.4);
+    }
+    html[data-theme="dark"] body { background-color: var(--background); color: var(--on-surface); }
+    html[data-theme="dark"] .owner-auth-overlay { background: rgba(0,0,0,.78); }
+    html[data-theme="dark"] .owner-auth-message { background: var(--secondary-container); color: var(--secondary); }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] textarea,
+    html[data-theme="dark"] select { color-scheme: dark; }
+    html[data-theme="dark"] .dhikr-badge.salawat { color: var(--secondary); }
+    html[data-theme="dark"] .toast-banner.is-warning { border-color: var(--warning); }
+    #theme-toggle-btn { min-width: 42px; font-size: 18px; }
+    #theme-toggle-btn .theme-toggle-label { font-size: var(--label-size); }
+    @media (max-width: 520px) {
+      #theme-toggle-btn { min-width: 38px; padding-inline: 9px; }
+      #theme-toggle-btn .theme-toggle-label { display: none; }
+    }
+
 </style>
 </head>
 <body>
@@ -1199,6 +1249,7 @@
         <p id="dhikr-text" class="dhikr-text">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾ — سورة طه: ١١٤</p>
       </div>
       <div class="dhikr-controls">
+        <button type="button" id="theme-toggle-btn" class="icon-pill-btn" onclick="toggleTheme()" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span id="theme-toggle-icon" aria-hidden="true">🌙</span><span class="theme-toggle-label" id="theme-toggle-label">الوضع الليلي</span></button>
         <button type="button" class="icon-pill-btn" onclick="prevDhikr()" title="السابق" aria-label="الذكر السابق">
           <i data-lucide="chevron-right" aria-hidden="true"></i>
         </button>
@@ -4169,6 +4220,40 @@
         }
       }
     });
+
+
+    /* ============================================================
+       THEME MODE
+       ============================================================ */
+    function applyTheme(theme) {
+      var selected = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", selected);
+      var button = document.getElementById("theme-toggle-btn");
+      var icon = document.getElementById("theme-toggle-icon");
+      var label = document.getElementById("theme-toggle-label");
+      var nextLabel = selected === "dark" ? "تفعيل الوضع النهاري" : "تفعيل الوضع الليلي";
+      if (button) {
+        button.setAttribute("aria-label", nextLabel);
+        button.setAttribute("title", nextLabel);
+      }
+      if (icon) icon.textContent = selected === "dark" ? "☀️" : "🌙";
+      if (label) label.textContent = selected === "dark" ? "الوضع النهاري" : "الوضع الليلي";
+    }
+
+    function toggleTheme() {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("thermo2026-theme", next); } catch (e) {}
+    }
+
+    (function initializeTheme() {
+      var saved = "light";
+      try {
+        var stored = localStorage.getItem("thermo2026-theme");
+        if (stored === "dark" || stored === "light") saved = stored;
+      } catch (e) {}
+      applyTheme(saved);
+    })();
 
     /* ============================================================
        18. INITIALIZATION
