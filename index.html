@@ -1766,12 +1766,6 @@
       <div class="field-group"><label class="field-label" for="global-study-search">بحث شامل في المنصة</label><input id="global-study-search" class="text-input" type="search" placeholder="ابحث عن سكشن أو محاضرة أو موضوع..." oninput="runGlobalStudySearch(this.value)"></div>
       <div id="global-study-results" class="global-search-results" aria-live="polite"></div>
     </section>
-    <section class="tile" aria-label="ملاحظات الطلاب"><h3 style="margin:0">ملاحظاتك واقتراحاتك</h3><p class="audio-hint">اكتب أي مشكلة أو اقتراح أو طلب محتوى، وستصل رسالتك للمالك فقط.</p>
-      <div class="field-group"><label class="field-label" for="student-note-name">اسمك (اختياري)</label><input id="student-note-name" class="text-input" maxlength="80" placeholder="اسمك أو اتركه فارغًا"></div>
-      <div class="field-group"><label class="field-label" for="student-note-context">المكان المرتبط بالملاحظة</label><input id="student-note-context" class="text-input" maxlength="160" placeholder="مثال: سكشن 3 أو المنصة عامة" value="عام"></div>
-      <div class="field-group"><label class="field-label" for="student-note-message">الملاحظة</label><textarea id="student-note-message" class="textarea-input" rows="3" maxlength="2000" placeholder="اكتب ملاحظتك أو اقتراحك هنا..."></textarea></div>
-      <button type="button" class="btn-primary btn-sm" onclick="submitStudentNote()">إرسال للمالك</button>
-    </section>
     <section class="tile" aria-label="ملفات إضافية"><h3 style="margin:0">ملفات ومرفقات إضافية</h3><p class="audio-hint">ملفات يضيفها المالك لتكون متاحة لكل الطلاب.</p><div id="global-attachments-list" class="cards-grid"></div></section>
     <section id="study-help-panel" class="tile" hidden>
       <div class="audio-meta-row"><div><span class="eyebrow">دليل الاستخدام</span><h2 style="margin:0">تستخدم المنصة إزاي؟</h2></div><button class="btn-secondary btn-sm" onclick="toggleStudyHelp(false)">إغلاق</button></div>
@@ -2226,6 +2220,13 @@
         <p id="quiz-exam-result" class="audio-hint" aria-live="polite"></p>
         <div id="quiz-questions-container" class="quiz-shell"></div>
       </div>
+    </section>
+
+    <section class="tile" aria-label="ملاحظات الطلاب"><h3 style="margin:0">ملاحظاتك واقتراحاتك</h3><p class="audio-hint">اكتب أي مشكلة أو اقتراح أو طلب محتوى، وستصل رسالتك للمالك فقط.</p>
+      <div class="field-group"><label class="field-label" for="student-note-name">اسمك (اختياري)</label><input id="student-note-name" class="text-input" maxlength="80" placeholder="اسمك أو اتركه فارغًا"></div>
+      <div class="field-group"><label class="field-label" for="student-note-context">المكان المرتبط بالملاحظة</label><input id="student-note-context" class="text-input" maxlength="160" placeholder="مثال: سكشن 3 أو المنصة عامة" value="عام"></div>
+      <div class="field-group"><label class="field-label" for="student-note-message">الملاحظة</label><textarea id="student-note-message" class="textarea-input" rows="3" maxlength="2000" placeholder="اكتب ملاحظتك أو اقتراحك هنا..."></textarea></div>
+      <button type="button" class="btn-primary btn-sm" onclick="submitStudentNote()">إرسال للمالك</button>
     </section>
 
     <!-- Footer with discreet 2026 trigger (5 clicks unlocks secret owner mode) -->
