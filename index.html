@@ -465,7 +465,7 @@
       }
     }
 
-    .student-hub[hidden]{display:none!important}.student-profile-row{display:grid;gap:6px;max-width:420px;margin:18px 0}.student-favorites-list{display:grid;gap:8px}.student-favorite-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--surface-container-low);border-radius:12px}.favorite-star{border:0;background:transparent;color:#d18a00;font-size:21px;cursor:pointer;padding:2px 7px}.student-kpis{margin-block:14px}
+    .site-notifications-panel{max-width:1240px;margin:12px auto;padding:16px;border:1px solid var(--outline-variant);box-shadow:0 8px 24px rgba(0,0,0,.08)}.site-notifications-panel[hidden]{display:none!important}.notification-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d94841;vertical-align:top}.notification-item{padding:12px;border-radius:12px;background:var(--surface-container);white-space:pre-wrap;line-height:1.7}.student-hub[hidden]{display:none!important}.student-profile-row{display:grid;gap:6px;max-width:420px;margin:18px 0}.student-favorites-list{display:grid;gap:8px}.student-favorite-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--surface-container-low);border-radius:12px}.favorite-star{border:0;background:transparent;color:#d18a00;font-size:21px;cursor:pointer;padding:2px 7px}.student-kpis{margin-block:14px}
     @media(max-width:640px){.page-shell{padding:12px;gap:14px}.nav-bar-wrap{display:grid;grid-template-columns:1fr}.segmented-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.nav-tab{justify-content:center;padding:9px 7px;font-size:13px;white-space:normal}.utility-actions{display:grid;grid-template-columns:1fr 1fr}.utility-actions button{white-space:normal;min-width:0}.tile,.sidebar-panel{padding:14px}.student-favorite-item{align-items:flex-start}.feedback-controls{grid-template-columns:1fr}.detail-header .utility-actions{width:100%;grid-template-columns:1fr}.global-search-results{grid-template-columns:1fr}.student-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.student-favorite-item{flex-wrap:wrap}input,select,textarea,button{max-width:100%;box-sizing:border-box}}
     .feedback-controls{display:grid;grid-template-columns:minmax(130px,220px) 1fr auto;gap:8px;align-items:start}.content-feedback{margin-block:12px}
     .owner-edit-panel{display:none!important}.owner-edit-panel.is-visible{display:block!important}.owner-admin-tabs{display:none!important}
@@ -1460,6 +1460,8 @@
     #view-forum,
     .global-account-menu-wrap { display:none !important; }
 </style>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#173b57">
 </head>
 <body>
   <!-- Top Rotating Bar: Quranic Verses, Short Hadiths, and "صلِّ على النبي ﷺ" -->
@@ -1470,11 +1472,16 @@
         <p id="dhikr-text" class="dhikr-text">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾ — سورة طه: ١١٤</p>
       </div>
       <div class="dhikr-controls">
+        <button type="button" id="site-notifications-btn" class="icon-pill-btn" onclick="toggleSiteNotifications()" aria-expanded="false" aria-controls="site-notifications-panel" title="مركز الإشعارات">🔔 <span>الإشعارات</span><span id="site-notifications-dot" class="notification-dot" hidden></span></button>
         <button type="button" id="theme-toggle-btn" class="icon-pill-btn" onclick="toggleTheme()" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span id="theme-toggle-icon" aria-hidden="true">🌙</span><span class="theme-toggle-label" id="theme-toggle-label">الوضع الليلي</span></button>
         <div class="global-account-menu-wrap" style="position:relative;display:inline-flex"><button type="button" id="global-account-menu-btn" class="btn-soft btn-sm" aria-haspopup="true" aria-expanded="false" onclick="toggleGlobalAccountMenu()">حسابي / تسجيل الدخول</button><div id="global-account-menu" class="inner-card" hidden style="position:absolute;top:calc(100% + 8px);right:0;z-index:1302;min-width:190px"><button type="button" class="btn-soft btn-sm" style="width:100%" onclick="openGlobalAccountAction(1)">تسجيل الدخول</button><button type="button" class="btn-soft btn-sm" style="width:100%" onclick="openGlobalAccountAction(2)">إنشاء حساب جديد</button></div></div>
       </div>
     </div>
   </div>
+  <section id="site-notifications-panel" class="site-notifications-panel tile" hidden aria-label="مركز الإشعارات">
+    <div class="audio-meta-row"><div><span class="eyebrow">مركز التنبيهات</span><h2 style="margin:0;font-size:1.15rem">آخر تحديثات المنصة</h2></div><button type="button" class="btn-secondary btn-sm" onclick="toggleSiteNotifications(false)">إغلاق</button></div>
+    <div id="site-notifications-content" aria-live="polite">جارٍ تحميل التنبيهات...</div>
+  </section>
 
   <!-- Hidden file inputs for local audio/PDF linking -->
   <input type="file" id="single-audio-input" class="sr-only-input" accept="audio/*" onchange="handleSingleAudioSelect(this)">
@@ -1767,7 +1774,7 @@
       <div id="owner-pane-backup" class="owner-admin-pane inner-card owner-edit-panel">
         <h3>النسخ الاحتياطي وسجل التعديلات</h3>
         <p class="owner-status">النسخة الاحتياطية تشمل تعديلات المالك والتقدم والأسئلة المضافة والإعدادات المحفوظة في المتصفح.</p>
-        <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="downloadOwnerBackup()">تنزيل نسخة احتياطية JSON</button><label class="btn-secondary btn-sm" for="owner-backup-import">استعادة نسخة JSON</label><input id="owner-backup-import" type="file" accept="application/json,.json" hidden onchange="restoreOwnerBackup(this)"></div>
+        <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="downloadOwnerBackup()">تنزيل نسخة احتياطية JSON</button><button type="button" class="btn-secondary btn-sm" onclick="restoreLastPublishedSnapshot()">التراجع عن آخر نشر</button><label class="btn-secondary btn-sm" for="owner-backup-import">استعادة نسخة JSON</label><input id="owner-backup-import" type="file" accept="application/json,.json" hidden onchange="restoreOwnerBackup(this)"></div>
         <h4>آخر التعديلات</h4><div id="owner-change-log" class="owner-log">لا توجد تعديلات مسجلة.</div>
       </div>
     </section>
@@ -3079,6 +3086,7 @@
       ownerChangeLog: []
     };
     var studentLocalState={name:"",favorites:[],lastViewed:null};
+    var thermoSkipSnapshotCapture=false;
     var quizExamMode=false,quizExamSubmitted=false;
     function saveStudentLocalState(){try{localStorage.setItem("thermo-student-space-v1",JSON.stringify(studentLocalState));}catch(e){}}
     function loadStudentLocalState(){try{var x=JSON.parse(localStorage.getItem("thermo-student-space-v1")||"null");if(x){studentLocalState.name=x.name||"";studentLocalState.favorites=Array.isArray(x.favorites)?x.favorites:[];studentLocalState.lastViewed=x.lastViewed||null;}}catch(e){}}
@@ -3230,6 +3238,7 @@
           var previousRead=await thermoSupabaseClient.from(`thermo_app_state`).select(`state`).eq(`id`,1).maybeSingle();
           if(previousRead.error)throw previousRead.error;
           var previousState=previousRead.data&&previousRead.data.state?previousRead.data.state:null;
+          if(previousState&&!thermoSkipSnapshotCapture){try{localStorage.setItem("thermo-owner-last-published-v1",JSON.stringify(previousState));}catch(snapshotError){console.warn("Could not store local rollback snapshot:",snapshotError);}}
           var cloudWrite=await thermoSupabaseClient.from(`thermo_app_state`)
             .upsert({id:1,state:state,updated_at:new Date().toISOString()},{onConflict:`id`});
           if(cloudWrite.error)throw cloudWrite.error;
@@ -5098,6 +5107,25 @@
     function escapeOwnerHtml(value) { return String(value || ``).replace(/[&<>"']/g, function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];}); }
     function logOwnerChange(message) { appState.ownerChangeLog = appState.ownerChangeLog || []; appState.ownerChangeLog.unshift({at:new Date().toLocaleString(`ar-EG`),message:message}); appState.ownerChangeLog = appState.ownerChangeLog.slice(0,40); renderOwnerChangeLog(); }
     function renderOwnerChangeLog(){var el=document.getElementById(`owner-change-log`);if(el)el.innerHTML=(appState.ownerChangeLog||[]).map(function(x){return `<p><b>`+escapeOwnerHtml(x.at)+`</b> — `+escapeOwnerHtml(x.message)+`</p>`;}).join(``)||`لا توجد تعديلات مسجلة.`;}
+    async function restoreLastPublishedSnapshot(){
+      if(!ownerAuthVerified||!ownerUnlocked||!thermoSupabaseClient)return showToast("التراجع متاح للمالك بعد تسجيل الدخول فقط.",true);
+      var raw=null,target=null;
+      try{raw=localStorage.getItem("thermo-owner-last-published-v1");target=raw?JSON.parse(raw):null;}catch(e){}
+      if(!target||typeof target!=="object"||Array.isArray(target))return showToast("لا توجد نسخة سابقة محفوظة على هذا الجهاز. نزّل نسخة احتياطية قبل التعديلات القادمة.",true);
+      if(!confirm("سيتم استبدال محتوى المنصة بآخر نسخة منشورة محفوظة. هل تريد المتابعة؟"))return;
+      var before=JSON.parse(JSON.stringify(appState));
+      try{
+        Object.keys(target).forEach(function(k){if(k in appState)appState[k]=target[k];});
+        thermoSkipSnapshotCapture=true;
+        await persistState(true);
+        try{localStorage.setItem("thermo-owner-last-published-v1",JSON.stringify(target));localStorage.setItem("thermo-owner-pre-rollback-v1",JSON.stringify(before));}catch(e){}
+        populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderCurrentLectureDetail();renderExamsGrid();renderQuiz();renderOwnerChangeLog();
+        showToast("تم التراجع إلى آخر نسخة منشورة محفوظة.",false);
+      }catch(e){
+        Object.keys(before).forEach(function(k){if(k in appState)appState[k]=before[k];});
+        showToast("فشل التراجع ولم يتم اعتماد النسخة: "+(e&&e.message?e.message:"خطأ غير معروف"),true);
+      }finally{thermoSkipSnapshotCapture=false;}
+    }
 
     function ownerContentCollections(){return {sections:SECTIONS_DATA.concat(appState.customSections||[]),lectures:LECTURES_DATA.concat(appState.customLectures||[]),exams:EXAMS_DATA.concat(appState.customExams||[]),quiz:QUIZ_DATA.concat(appState.customQuiz||[])};}
     function populateOwnerContentManager(){var typeEl=document.getElementById('owner-manage-type'),itemEl=document.getElementById('owner-manage-item');var type=typeEl?typeEl.value:'sections',items=ownerContentCollections()[type]||[],deleted=(appState.deletedContent&&appState.deletedContent[type])||[],hidden=(appState.hiddenContent&&appState.hiddenContent[type])||[];function optionsFor(list){return list.map(function(item){var id=item.id||(type==='exams'?'exam-file-'+(item.name||item.title||'unknown'):('legacy-'+(item.name||item.title||item.q||'item')));if(!item.id)item.id=id;var state=deleted.includes(id)?' — محذوف':(hidden.includes(id)?' — مخفي':'');return '<option value="'+escapeOwnerHtml(id)+'">'+escapeOwnerHtml((item.num||'')+' '+(item.title||item.q||item.name||id)+state)+'</option>';}).join('');}if(itemEl)itemEl.innerHTML=optionsFor(items)||'<option value="">لا توجد عناصر</option>';var examEl=document.getElementById('owner-exam-manage-item');if(examEl){var exams=ownerContentCollections().exams||[];examEl.innerHTML=exams.map(function(item){var id=item.id||(item.id='exam-file-'+(item.name||item.title||'unknown'));var state=(appState.deletedContent&&appState.deletedContent.exams||[]).includes(id)?' — محذوف':((appState.hiddenContent&&appState.hiddenContent.exams||[]).includes(id)?' — مخفي':'');return '<option value="'+escapeOwnerHtml(id)+'">'+escapeOwnerHtml((item.title||item.name||id)+state)+'</option>';}).join('')||'<option value="">لا توجد امتحانات</option>';}}
@@ -5309,6 +5337,18 @@
       };
       reader.readAsText(f);
     }
+    function renderSiteNotifications(){
+      var content=document.getElementById("site-notifications-content"),dot=document.getElementById("site-notifications-dot"),notice=String((appState.ownerSettings&&appState.ownerSettings.notice)||"").trim();
+      if(content){content.replaceChildren();if(notice){var item=document.createElement("div");item.className="notification-item";item.textContent=notice;content.appendChild(item);}else{var empty=document.createElement("p");empty.className="audio-hint";empty.textContent="لا توجد تنبيهات جديدة من إدارة المنصة.";content.appendChild(empty);}}
+      var seen="";try{seen=localStorage.getItem("thermo-seen-site-notice-v1")||"";}catch(e){}
+      if(dot)dot.hidden=!notice||seen===notice;
+    }
+    function toggleSiteNotifications(force){
+      var panel=document.getElementById("site-notifications-panel"),btn=document.getElementById("site-notifications-btn");if(!panel)return;
+      var open=force===undefined?panel.hidden:!!force;panel.hidden=!open;if(btn)btn.setAttribute("aria-expanded",String(open));
+      if(open){renderSiteNotifications();var notice=String((appState.ownerSettings&&appState.ownerSettings.notice)||"").trim();if(notice){try{localStorage.setItem("thermo-seen-site-notice-v1",notice);}catch(e){}var dot=document.getElementById("site-notifications-dot");if(dot)dot.hidden=true;}panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
+    }
+
     function applyTheme(theme) {
       var selected = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", selected);
@@ -5377,6 +5417,7 @@
       await loadInitialState();
 
       renderDhikr();
+      renderSiteNotifications();
       startDhikrLoop();
       renderStudentHub();
       installClientErrorLogging();
@@ -5397,6 +5438,7 @@
 
       renderQuiz();
       switchMainView(appState.activeView || `sections`);
+      if("serviceWorker" in navigator && location.protocol === "https:"){navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("Offline app setup unavailable:",e);});}
       updateKPIs();
       refreshIcons();
 
