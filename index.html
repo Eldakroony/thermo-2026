@@ -2770,6 +2770,12 @@
       // Owner writes must reach both the private state and the public student projection before local success.
       if (ownerAuthVerified && thermoSupabaseClient) {
         try {
+          // Re-validate the live Supabase user and admin membership on every privileged write.
+          var liveAuth = await thermoSupabaseClient.auth.getUser();
+          if (liveAuth.error || !liveAuth.data || !liveAuth.data.user || !(await verifyOwnerRole(liveAuth.data.user))) {
+            ownerAuthVerified = false;
+            throw new Error(`انتهت صلاحية المالك أو لم يعد الحساب ضمن قائمة المالكين. سجّل الدخول مجددًا.`);
+          }
           var cloudWrite = await thermoSupabaseClient.from(`thermo_app_state`)
             .upsert({ id: 1, state: state, updated_at: new Date().toISOString() }, { onConflict: `id` });
           if (cloudWrite.error) throw cloudWrite.error;
@@ -3767,8 +3773,8 @@
       var v = parseFloat((document.getElementById(`qual-v`) || {}).value);
       var out = document.getElementById(`qual-result`);
       if (!out) return;
-      if (isNaN(vf) || isNaN(vg) || isNaN(v) || vg <= vf) {
-        out.textContent = `تحقق من القيم (vg > vf)`;
+      if (!Number.isFinite(vf) || !Number.isFinite(vg) || !Number.isFinite(v) || vf < 0 || v < 0 || vg <= vf) {
+        out.textContent = `تحقق من القيم: يجب أن تكون القيم محددة وغير سالبة وأن vg أكبر من vf.`;
         return;
       }
       if (v < vf) {
