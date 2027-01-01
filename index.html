@@ -1270,6 +1270,23 @@
     .student-hub .tile{border:1px solid var(--outline-variant);border-radius:20px;padding:clamp(16px,3vw,26px)}
     .student-hub h3{margin-top:24px}
     .student-favorite-item{border:1px solid var(--outline-variant);background:var(--surface-container-low);border-radius:13px}
+    .faculty-profile{display:block;padding:clamp(18px,3vw,30px);border:1px solid var(--outline-variant);margin-bottom:14px}
+    .faculty-profile-main{display:flex;align-items:flex-start;gap:22px}
+    .faculty-avatar{width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--primary-container);background:var(--surface-container);color:var(--on-surface-variant);font-size:32px;font-weight:800}
+    .faculty-profile-content{flex:1;min-width:0}
+    .faculty-profile h2{margin:3px 0 6px;font-size:clamp(1.25rem,2.5vw,1.7rem)}
+    .faculty-role{margin:0 0 18px;color:var(--on-surface-variant);line-height:1.8}
+    .faculty-cv{border-top:1px solid var(--outline-variant);padding-top:14px}
+    .faculty-cv h3,.faculty-links h3{margin:0 0 12px;font-size:1.08rem}
+    .faculty-cv-block{margin:0 0 13px}
+    .faculty-cv-block h4{margin:0 0 5px;color:var(--primary);font-size:.96rem}
+    .faculty-cv-block p,.faculty-cv-block ul{margin:0;color:var(--on-surface-variant);line-height:1.85;font-size:.94rem}
+    .faculty-cv-block ul{padding-inline-start:22px}
+    .faculty-links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:17px 22px;margin-bottom:18px}
+    .faculty-links h3{margin:3px 0 4px}
+    .faculty-links p{margin:0;color:var(--on-surface-variant);font-size:.9rem}
+    .faculty-link-list{display:flex;gap:9px;flex-wrap:wrap}
+    @media(max-width:600px){.faculty-profile-main{display:block}.faculty-avatar{margin:0 auto 16px}.faculty-profile-content{text-align:right}.faculty-links{align-items:flex-start;flex-direction:column}.faculty-link-list{width:100%}.faculty-link-list a{flex:1;text-align:center}}
     .toast-banner{z-index:1000}
     .toast-progress{height:7px;width:100%;margin-top:9px;border-radius:99px;background:var(--outline-variant);overflow:hidden}
     .toast-progress[hidden]{display:none!important}
@@ -1336,17 +1353,50 @@
       </p>
     </header>
 
-    <!-- Public faculty profile card -->
-    <section class="tile" aria-label="الملف المهني" style="display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;text-align:right;padding:20px 24px;border:1px solid var(--outline-variant);">
-      <div style="width:112px;height:112px;flex:0 0 112px;border-radius:50%;overflow:hidden;border:3px solid var(--primary-container);display:grid;place-items:center;background:var(--surface-container);color:var(--on-surface-variant);font-size:34px;font-weight:800;">
-        <span>م س</span>
+    <!-- Public faculty profile and CV -->
+    <section class="tile faculty-profile" aria-label="السيرة الذاتية لد/ مصطفى محمود سلامة">
+      <div class="faculty-profile-main">
+        <div class="faculty-avatar" aria-hidden="true">م س</div>
+        <div class="faculty-profile-content">
+          <div class="eyebrow">الإشراف الأكاديمي</div>
+          <h2>د/ مصطفى محمود سلامة</h2>
+          <p class="faculty-role">مهندس قوى ميكانيكية · مدرس مساعد بكلية الهندسة، جامعة سوهاج · باحث دكتوراه</p>
+          <div class="faculty-cv">
+            <h3>السيرة الذاتية</h3>
+            <div class="faculty-cv-block">
+              <h4>المؤهل العلمي</h4>
+              <p>بكالوريوس الهندسة، كلية الهندسة، جامعة جنوب الوادي — بتقدير امتياز (3.78 من 4)، 2018–2024.</p>
+            </div>
+            <div class="faculty-cv-block">
+              <h4>المسار الأكاديمي والمهني</h4>
+              <p>مدرس مساعد بكلية الهندسة، جامعة سوهاج، وباحث دكتوراه في مجال هندسة القوى الميكانيكية.</p>
+            </div>
+            <div class="faculty-cv-block">
+              <h4>مجالات البحث والاهتمام</h4>
+              <ul>
+                <li>تخزين الطاقة الحرارية الكيميائية الموسمية باستخدام مواد الامتزاز المركبة.</li>
+                <li>تطوير ودراسة مواد مركبة من الجرافيت الممدد وكبريتات المغنيسيوم لتحسين انتقال الحرارة والكتلة وكفاءة تخزين الطاقة.</li>
+                <li>دراسة تحلية مياه البحر باستخدام أنبوب الدوامة المعدل ومصادر الحرارة منخفضة الدرجة.</li>
+              </ul>
+            </div>
+            <div class="faculty-cv-block">
+              <h4>النشاط البحثي</h4>
+              <p>يتضمن النشاط البحثي أبحاثًا منشورة ومشاركة بمؤتمر علمي، إلى جانب مخطوطات بحثية قيد الإعداد.</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div style="flex:1 1 280px;min-width:220px;">
-        <div class="eyebrow" style="margin-bottom:4px;">الملف المهني</div>
-        <h2 style="margin:0 0 5px;font-size:clamp(1.2rem,2.5vw,1.65rem);">د/ مصطفى محمود سلامة</h2>
-        <p style="margin:0 0 8px;color:var(--on-surface-variant);">مهندس قوى ميكانيكية · مدرس مساعد بكلية الهندسة، جامعة سوهاج · باحث دكتوراه</p>
-        <p style="margin:0;color:var(--on-surface-variant);font-size:13px;">بكالوريوس الهندسة — جامعة جنوب الوادي، بتقدير امتياز (3.78/4).</p>
-        <a href="https://eg.linkedin.com/in/mostafa-m-salama-22aa0b155" target="_blank" rel="noopener noreferrer" class="btn-soft btn-sm" style="display:inline-flex;margin-top:10px;">عرض الملف المهني والأبحاث</a>
+    </section>
+
+    <section class="tile faculty-links" aria-label="روابط التواصل والحسابات المهنية">
+      <div>
+        <div class="eyebrow">تواصل ومتابعة</div>
+        <h3>روابط الحسابات والملفات المهنية</h3>
+        <p>تابع الحسابات المهنية وصفحات التواصل الخاصة بد/ مصطفى محمود سلامة.</p>
+      </div>
+      <div class="faculty-link-list">
+        <a class="btn-soft btn-sm" href="https://www.facebook.com/profile.php?id=100011775315122" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a class="btn-soft btn-sm" href="https://eg.linkedin.com/in/mostafa-m-salama-22aa0b155" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
     </section>
 
