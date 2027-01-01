@@ -4378,7 +4378,7 @@
       if(!t||!t.value.trim())return showToast(`اكتب عنوان الامتحان.`,true);
       if(file&&file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف البديل يجب أن يكون PDF.`,true);
       if(file&&file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);
-      var allExams=EXAMS_DATA.concat(appState.customExams||[]),baseExam=allExams.find(function(x){return x.id===id;}),oldFilePath=(baseExam&&baseExam.storagePath)||((appState.ownerOverrides[id]||{}).storagePath)||null;
+      var allExams=EXAMS_DATA.concat(appState.customExams||[]),baseExam=allExams.find(function(x){return x.id===id;}),oldFilePath=((appState.ownerOverrides[id]||{}).storagePath)||(baseExam&&baseExam.storagePath)||null;
       var had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),old=Object.assign({},appState.ownerOverrides[id]||{}),log=(appState.ownerChangeLog||[]).slice(),uploaded=null;
       try{
         var patch={title:t.value.trim(),cat:c?c.value:'review',desc:d?d.value.trim():''};
