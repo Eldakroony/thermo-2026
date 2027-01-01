@@ -3435,13 +3435,13 @@
         }
         if (uploadedCount) {
           logOwnerChange(`رفع ` + uploadedCount + ` تسجيل صوتي إلى التخزين السحابي`);
-          await persistState();
+          await persistState(true);
           renderSectionsList(); renderCurrentSectionDetail(); renderCurrentLectureDetail(); updateKPIs();
         }
         showToast(`تم رفع وحفظ ` + uploadedCount + ` تسجيل صوتي.` + (skipped.length ? ` لم تتطابق أسماء ` + skipped.length + ` ملفات.` : ``), skipped.length > 0);
       } catch (error) {
         console.error(`Batch audio upload failed:`, error);
-        if (uploadedCount) await persistState();
+        if (uploadedCount) await persistState(true);
         renderCurrentSectionDetail(); renderCurrentLectureDetail();
         showToast(`تم رفع ` + uploadedCount + ` ملف قبل حدوث خطأ. ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
       } finally { input.value = ``; }
@@ -3456,7 +3456,7 @@
         delete appState.ownerOverrides[id].audioStoragePath;
         delete appState.ownerOverrides[id].audioName;
       }
-      await persistState();
+      await persistState(true);
       renderSectionsList(); renderCurrentSectionDetail();
       showToast(`تم إلغاء ربط التسجيل والعودة للمسار الافتراضي.`, false);
     }
