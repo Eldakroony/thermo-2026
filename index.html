@@ -1279,6 +1279,20 @@
       </p>
     </header>
 
+    <!-- Public faculty profile card -->
+    <section class="tile" aria-label="الملف المهني" style="display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;text-align:right;padding:20px 24px;border:1px solid var(--outline-variant);">
+      <div style="width:112px;height:112px;flex:0 0 112px;border-radius:50%;overflow:hidden;border:3px solid var(--primary-container);display:grid;place-items:center;background:var(--surface-container);color:var(--on-surface-variant);font-size:34px;font-weight:800;">
+        <span>م س</span>
+      </div>
+      <div style="flex:1 1 280px;min-width:220px;">
+        <div class="eyebrow" style="margin-bottom:4px;">الملف المهني</div>
+        <h2 style="margin:0 0 5px;font-size:clamp(1.2rem,2.5vw,1.65rem);">مصطفى محمود سلامة</h2>
+        <p style="margin:0 0 8px;color:var(--on-surface-variant);">مهندس قوى ميكانيكية · مدرس مساعد بكلية الهندسة، جامعة سوهاج · باحث دكتوراه</p>
+        <p style="margin:0;color:var(--on-surface-variant);font-size:13px;">بكالوريوس الهندسة — جامعة جنوب الوادي، بتقدير امتياز (3.78/4).</p>
+        <a href="https://eg.linkedin.com/in/mostafa-m-salama-22aa0b155" target="_blank" rel="noopener noreferrer" class="btn-soft btn-sm" style="display:inline-flex;margin-top:10px;">عرض الملف المهني والأبحاث</a>
+      </div>
+    </section>
+
     <!-- KPI Strip -->
     <section class="kpi-grid" aria-label="إحصائيات المنهج والتقدم">
       <div class="tile figure">
@@ -1454,10 +1468,7 @@
           <i data-lucide="check-circle-2" aria-hidden="true"></i>
           <span>اختبر نفسك</span>
         </button>
-        <button type="button" id="tab-btn-supervisor" class="nav-tab" onclick="switchMainView('supervisor')">
-          <i data-lucide="user-round" aria-hidden="true"></i>
-          <span>الإشراف الأكاديمي</span>
-        </button>
+
       </div>
 
       <div class="utility-actions">
@@ -1889,38 +1900,6 @@
         </div>
 
         <div id="quiz-questions-container" class="quiz-shell"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 5: ACADEMIC SUPERVISION -->
-    <section id="view-supervisor" class="view-section" aria-label="الإشراف الأكاديمي">
-      <div class="tile" style="display:grid;gap:18px;text-align:center;max-width:900px;margin:0 auto;width:100%;padding:clamp(22px,4vw,42px);">
-        <span class="eyebrow">الإشراف الأكاديمي</span>
-        <div style="width:124px;height:124px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);font-size:42px;font-weight:800;border:1px solid var(--outline);overflow:hidden;">
-          <span aria-label="صورة تعريفية مؤقتة">م س</span>
-        </div>
-        <div>
-          <h2 style="margin:0 0 6px;font-size:clamp(1.4rem,3vw,2rem);">مصطفى محمود سلامة</h2>
-          <p style="margin:0;color:var(--on-surface-variant);">مهندس قوى ميكانيكية · مدرس مساعد · باحث دكتوراه</p>
-          <a href="https://eg.linkedin.com/in/mostafa-m-salama-22aa0b155" target="_blank" rel="noopener noreferrer" class="btn-soft btn-sm" style="display:inline-flex;margin-top:12px;">الملف المهني على LinkedIn</a>
-        </div>
-        <div style="text-align:right;background:var(--surface-container-low);border-radius:var(--rounded-md);padding:18px;">
-          <h3 style="margin:0 0 8px;">نبذة مهنية</h3>
-          <p style="margin:0;color:var(--on-surface-variant);line-height:1.9;">مهندس قوى ميكانيكية ومدرس مساعد بكلية الهندسة، جامعة سوهاج، وباحث دكتوراه. تخرج في كلية الهندسة بجامعة جنوب الوادي بتقدير امتياز، بمعدل 3.78 من 4 وفقًا للبيانات المنشورة في ملفه المهني.</p>
-        </div>
-        <div style="text-align:right;display:grid;gap:10px;">
-          <h3 style="margin:0;">المؤهلات والخبرة الأكاديمية</h3>
-          <p style="margin:0;color:var(--on-surface-variant);">• بكالوريوس الهندسة — كلية الهندسة، جامعة جنوب الوادي (2018–2024).</p>
-          <p style="margin:0;color:var(--on-surface-variant);">• التقدير: امتياز — المعدل 3.78/4.</p>
-          <p style="margin:0;color:var(--on-surface-variant);">• باحث دكتوراه في مجال هندسة القوى الميكانيكية.</p>
-          <p style="margin:0;color:var(--on-surface-variant);">• مدرس مساعد بكلية الهندسة، جامعة سوهاج، وفقًا للملف المهني المنشور.</p>
-        </div>
-        <div style="text-align:right;background:var(--surface-container-low);border-radius:var(--rounded-md);padding:18px;display:grid;gap:8px;">
-          <h3 style="margin:0 0 4px;">مشروعات وأبحاث</h3>
-          <p style="margin:0;color:var(--on-surface-variant);">• دراسة نظام تخزين موسمي للطاقة الحرارية بالامتزاز الكيميائي باستخدام مواد مركبة.</p>
-          <p style="margin:0;color:var(--on-surface-variant);">• دراسة تجريبية لتحلية مياه البحر باستخدام أنبوب الدوامة المعدّل (Modified Vortex Tube).</p>
-        </div>
-        <p style="margin:0;padding:12px;border-radius:var(--rounded-md);background:var(--warning-container);color:var(--warning);font-size:13px;">البيانات التعريفية أعلاه من الملف المهني المنشور، وتظل قابلة للتحديث أو التصحيح بموافقة صاحبها. لا تعني هذه الصفحة وحدها اعتماد إشراف أكاديمي رسمي.</p>
       </div>
     </section>
 
@@ -3043,7 +3022,7 @@
 
     function switchMainView(viewName) {
       appState.activeView = viewName;
-      var views = [`sections`, `lectures`, `exams`, `quiz`, `supervisor`];
+      var views = [`sections`, `lectures`, `exams`, `quiz`];
       for (var i = 0; i < views.length; i++) {
         var v = views[i];
         var secEl = document.getElementById(`view-` + v);
