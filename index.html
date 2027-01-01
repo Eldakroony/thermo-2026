@@ -1511,6 +1511,13 @@
             <label class="field-label" for="owner-section-files">ملفات السكشن (اسم كل PDF في سطر)</label>
             <textarea id="owner-section-files" class="textarea-input" rows="3" dir="ltr"></textarea>
           </div>
+          <hr>
+          <h4>إدارة فيديوهات السكشن</h4>
+          <p class="owner-status">اختَر السكشن من القائمة بالأعلى، ثم أضف عنوان الفيديو ورابط YouTube أو Vimeo أو رابط ملف فيديو مباشر MP4/WebM. التغييرات تُحفظ فورًا وتظهر للطلاب.</p>
+          <div class="field-group"><label class="field-label" for="owner-section-video-title">عنوان الفيديو</label><input id="owner-section-video-title" class="text-input" maxlength="120" placeholder="مثال: شرح القانون الأول"></div>
+          <div class="field-group"><label class="field-label" for="owner-section-video-url">رابط الفيديو</label><input id="owner-section-video-url" class="text-input" type="url" dir="ltr" placeholder="https://..."></div>
+          <div class="owner-admin-actions"><button type="button" class="btn-primary btn-sm" onclick="addOwnerSectionVideo()">إضافة الفيديو</button></div>
+          <div id="owner-section-videos-manage" class="owner-log">لا توجد فيديوهات مضافة.</div>
           <button type="button" class="btn-primary btn-sm" onclick="saveOwnerSectionEdit()">حفظ تعديلات السكشن</button>
         </div>
 
@@ -1740,6 +1747,10 @@
               <i data-lucide="paperclip" aria-hidden="true"></i>
               <span>الملفات والمراجع المرتبطة</span>
             </button>
+            <button type="button" id="subtab-videos" class="sub-tab-btn" onclick="switchSectionSubTab('videos')">
+              <i data-lucide="video" aria-hidden="true"></i>
+              <span>فيديوهات السكشن</span>
+            </button>
           </div>
 
           <!-- Sub-pane 1: Audio Player + Summary -->
@@ -1809,6 +1820,13 @@
               </div>
 
               <div id="sec-transcript-box" class="transcript-box"></div>
+            </div>
+          </div>
+
+          <div id="subpane-videos" class="sub-pane">
+            <div class="inner-card">
+              <div class="audio-meta-row"><div><h3 style="margin:0;">فيديوهات السكشن</h3><p class="audio-hint">شاهد الفيديوهات التعليمية المرتبطة بهذا السكشن.</p></div></div>
+              <div id="sec-videos-list" class="cards-grid"></div>
             </div>
           </div>
 
@@ -3254,7 +3272,8 @@
         keyPoints: sec.keyPoints,
         formulas: sec.formulas,
         transcript: ov.transcript ? ov.transcript : sec.transcript,
-        files: ov.files ? ov.files : sec.files
+        files: ov.files ? ov.files : sec.files,
+        videos: Array.isArray(ov.videos) ? ov.videos : (Array.isArray(sec.videos) ? sec.videos : [])
       };
     }
 
@@ -3382,7 +3401,7 @@
 
     function switchSectionSubTab(subTab) {
       appState.currentSubTab = subTab;
-      var tabs = [`audio`, `transcript`, `files`];
+      var tabs = [`audio`, `transcript`, `files`, `videos`];
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
         var btn = document.getElementById(`subtab-` + t);
@@ -3470,6 +3489,7 @@
 
       renderCurrentTranscript();
       renderCurrentSectionFiles(sec);
+      renderCurrentSectionVideos(sec);
       renderStudentAttachments("global-attachments-list","global","");
       renderStudentAttachments("exam-attachments-list","exam","");
       updateKPIs();
@@ -4515,6 +4535,110 @@
       if (s) s.value = base.summary;
       if (tr) tr.value = (base.transcript || []).join(`\n\n`);
       if (fl) fl.value = (base.files || []).map(function(f){return f.name;}).join(`\n`);
+      renderOwnerSectionVideosManage(base.videos || []);
+    }
+
+    function getVideoEmbedDetails(rawUrl) {
+      try {
+        var u = new URL(String(rawUrl || "").trim());
+        if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+        var host = u.hostname.toLowerCase().replace(/^www\./, "");
+        var ytId = "";
+        if (host === "youtu.be") ytId = u.pathname.split("/").filter(Boolean)[0] || "";
+        else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+          if (u.pathname === "/watch") ytId = u.searchParams.get("v") || "";
+          else { var ym = u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/); if (ym) ytId = ym[1]; }
+        }
+        if (/^[\w-]{11}$/.test(ytId)) return {type:"youtube",src:"https://www.youtube-nocookie.com/embed/"+ytId};
+        if (host === "vimeo.com" || host === "player.vimeo.com") {
+          var vm = u.pathname.match(/\/(?:video\/)?(\d+)/);
+          if (vm) return {type:"vimeo",src:"https://player.vimeo.com/video/"+vm[1]};
+        }
+        if (/\.(mp4|webm|ogg)(?:$|\?)/i.test(u.href)) return {type:"file",src:u.href};
+        return {type:"link",src:u.href};
+      } catch (e) { return null; }
+    }
+
+    function renderCurrentSectionVideos(sec) {
+      var box = document.getElementById("sec-videos-list");
+      if (!box) return;
+      var videos = Array.isArray(sec.videos) ? sec.videos : [];
+      if (!videos.length) { box.innerHTML = '<p class="audio-hint">لا توجد فيديوهات مضافة لهذا السكشن حتى الآن.</p>'; return; }
+      box.innerHTML = videos.map(function(v, index) {
+        var title = escapeOwnerHtml(v.title || ("فيديو " + (index + 1)));
+        var url = String(v.url || "");
+        var details = getVideoEmbedDetails(url);
+        if (!details) return "";
+        var safeUrl = escapeOwnerHtml(details.src);
+        var media = details.type === "youtube" || details.type === "vimeo"
+          ? '<div style="position:relative;width:100%;aspect-ratio:16/9;"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe></div>'
+          : details.type === "file"
+            ? '<video controls preload="metadata" playsinline style="width:100%;border-radius:12px;background:#000;" src="' + safeUrl + '"></video>'
+            : '<a class="btn-primary btn-sm" href="' + safeUrl + '" target="_blank" rel="noopener noreferrer">فتح الفيديو</a>';
+        return '<article class="inner-card" style="display:grid;gap:10px;"><h4 style="margin:0;">' + title + '</h4>' + media + '</article>';
+      }).join("");
+    }
+
+    function renderOwnerSectionVideosManage(videos) {
+      var box = document.getElementById("owner-section-videos-manage");
+      if (!box) return;
+      videos = Array.isArray(videos) ? videos : [];
+      if (!videos.length) { box.textContent = "لا توجد فيديوهات مضافة لهذا السكشن."; return; }
+      box.innerHTML = videos.map(function(v, index) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--outline-variant);"><span style="min-width:0;overflow-wrap:anywhere;">' + escapeOwnerHtml(v.title || ("فيديو " + (index + 1))) + '<small style="display:block;direction:ltr;text-align:left;">' + escapeOwnerHtml(v.url) + '</small></span><button type="button" class="btn-danger btn-sm" onclick="removeOwnerSectionVideo(' + index + ')">حذف</button></div>';
+      }).join("");
+    }
+
+    async function persistSectionVideos(id, nextVideos) {
+      var had = Object.prototype.hasOwnProperty.call(appState.ownerOverrides, id);
+      var previous = had ? Object.assign({}, appState.ownerOverrides[id]) : null;
+      appState.ownerOverrides[id] = Object.assign({}, previous || {}, {videos:nextVideos});
+      try {
+        await persistState(true);
+        var all = SECTIONS_DATA.concat(appState.customSections || []);
+        var base = all.find(function(x){return x.id === id;});
+        var merged = base ? getSectionMerged(base) : getCurrentSection();
+        renderOwnerSectionVideosManage(merged.videos);
+        if (appState.currentSectionId === id) renderCurrentSectionVideos(merged);
+        logOwnerChange("تحديث فيديوهات " + (merged.title || id));
+        showToast("تم حفظ قائمة الفيديوهات ونشرها للطلاب.", false);
+      } catch (e) {
+        if (had) appState.ownerOverrides[id] = previous; else delete appState.ownerOverrides[id];
+        loadOwnerSectionFields();
+        showToast("فشل حفظ الفيديوهات: " + (e.message || "تعذر الاتصال بالسحابة."), true);
+      }
+    }
+
+    async function addOwnerSectionVideo() {
+      if (!ownerAuthVerified || !ownerUnlocked) return showToast("سجّل دخول المالك أولاً.", true);
+      var sel = document.getElementById("owner-section-select");
+      var titleEl = document.getElementById("owner-section-video-title");
+      var urlEl = document.getElementById("owner-section-video-url");
+      var title = titleEl ? titleEl.value.trim() : "";
+      var url = urlEl ? urlEl.value.trim() : "";
+      if (!sel || !sel.value || !title || !url) return showToast("اختر السكشن واكتب عنوان الفيديو والرابط.", true);
+      if (!getVideoEmbedDetails(url)) return showToast("الرابط غير صالح. استخدم رابط HTTPS لفيديو YouTube أو Vimeo أو MP4/WebM.", true);
+      var all = SECTIONS_DATA.concat(appState.customSections || []);
+      var base = all.find(function(x){return x.id === sel.value;});
+      if (!base) return showToast("السكشن المحدد غير موجود.", true);
+      var current = getSectionMerged(base).videos || [];
+      var next = current.concat([{title:title,url:url}]);
+      await persistSectionVideos(sel.value, next);
+      if (titleEl) titleEl.value = "";
+      if (urlEl) urlEl.value = "";
+    }
+
+    async function removeOwnerSectionVideo(index) {
+      if (!ownerAuthVerified || !ownerUnlocked) return showToast("سجّل دخول المالك أولاً.", true);
+      var sel = document.getElementById("owner-section-select");
+      if (!sel || !sel.value) return;
+      var all = SECTIONS_DATA.concat(appState.customSections || []);
+      var base = all.find(function(x){return x.id === sel.value;});
+      if (!base) return;
+      var next = (getSectionMerged(base).videos || []).slice();
+      if (!Number.isInteger(index) || index < 0 || index >= next.length) return;
+      next.splice(index, 1);
+      await persistSectionVideos(sel.value, next);
     }
 
     async function importOwnerTranscriptFile() {
