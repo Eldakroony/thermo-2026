@@ -4120,7 +4120,7 @@
       if (fl) fl.value = (base.files || []).map(function(f){return f.name;}).join(`\n`);
     }
 
-    function saveOwnerSectionEdit() {
+    async function saveOwnerSectionEdit() {
       var sel = document.getElementById(`owner-section-select`);
       var t = document.getElementById(`owner-section-title`);
       var a = document.getElementById(`owner-section-audio`);
@@ -4129,12 +4129,23 @@
       var fl = document.getElementById(`owner-section-files`);
       if (!sel || !t || !a || !s) return;
       var files = fl ? fl.value.split(/\r?\n/).map(function(n){return n.trim();}).filter(Boolean).map(function(n){return {name:n,type:`ملف مضاف من لوحة المالك`,desc:``};}) : undefined;
-      appState.ownerOverrides[sel.value] = { title:t.value.trim(), audioFile:a.value.trim(), summary:s.value.trim(), transcript:tr ? tr.value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean) : undefined, files:files };
+      var previousOverride = appState.ownerOverrides[sel.value] || {};
+      appState.ownerOverrides[sel.value] = Object.assign({}, previousOverride, {
+        title:t.value.trim(),
+        audioFile:a.value.trim(),
+        summary:s.value.trim(),
+        transcript:tr ? tr.value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean) : undefined,
+        files:files
+      });
       logOwnerChange(`تعديل محتوى ` + t.value.trim());
       renderSectionsList();
       renderCurrentSectionDetail();
-      persistState();
-      showToast(`تم حفظ تعديلات المالك للسكشن المحدد.`, false);
+      try {
+        await persistState(true);
+        showToast(`تم حفظ تعديلات السكشن سحابياً مع الحفاظ على بياناته الأخرى.`, false);
+      } catch (error) {
+        showToast(`التعديلات محفوظة على هذا الجهاز فقط؛ تعذر تأكيد حفظها سحابياً. ` + (error && error.message ? error.message : ``), true);
+      }
     }
 
     function addOwnerDhikr() {
