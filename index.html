@@ -1356,9 +1356,19 @@
         </div>
       </div>
 
+      <div class="inner-card" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 10px;">ماذا تريد أن تعدل؟</h3>
+        <label class="field-label" for="owner-edit-target">اختر نوع التعديل</label>
+        <select id="owner-edit-target" class="select-input" onchange="switchOwnerEditTarget(this.value)">
+          <option value="">اختر السكشن أو المحاضرة</option>
+          <option value="section">تعديل سكشن</option>
+          <option value="lecture">تعديل محاضرة</option>
+        </select>
+        <p class="owner-status">لن تظهر حقول التعديل إلا بعد اختيار النوع الذي تريد تعديله.</p>
+      </div>
       <div class="owner-grid">
-        <div class="inner-card">
-          <h3 style="margin:0;">تعديل السكشن المحدد حالياً</h3>
+        <div id="owner-section-edit-panel" class="inner-card owner-edit-panel">
+          <h3 style="margin:0;">تعديل السكشن المحدد</h3>
           <div class="field-group">
             <label class="field-label" for="owner-section-select">اختر السكشن</label>
             <select id="owner-section-select" class="select-input" onchange="loadOwnerSectionFields()"></select>
@@ -1390,6 +1400,19 @@
             <textarea id="owner-section-files" class="textarea-input" rows="3" dir="ltr"></textarea>
           </div>
           <button type="button" class="btn-primary btn-sm" onclick="saveOwnerSectionEdit()">حفظ تعديلات السكشن</button>
+        </div>
+
+        <div id="owner-lecture-edit-panel" class="inner-card owner-edit-panel">
+          <h3 style="margin:0;">تعديل محاضرة موجودة</h3>
+          <div class="field-group">
+            <label class="field-label" for="owner-lecture-edit-item">اختر المحاضرة</label><select id="owner-lecture-edit-item" class="select-input" onchange="loadOwnerLectureFields()"></select>
+          </div>
+          <div class="field-group"><label class="field-label" for="owner-lecture-edit-title">عنوان المحاضرة</label><input id="owner-lecture-edit-title" class="text-input"></div>
+          <div class="field-group"><label class="field-label" for="owner-lecture-edit-summary">ملخص المحاضرة</label><textarea id="owner-lecture-edit-summary" class="textarea-input"></textarea></div>
+          <div class="field-group"><label class="field-label" for="owner-lecture-edit-transcript">التفريغ (كل فقرة في سطر مستقل)</label><textarea id="owner-lecture-edit-transcript" class="textarea-input" rows="5"></textarea></div>
+          <div class="field-group"><label class="field-label" for="owner-lecture-edit-points">النقاط الرئيسية (كل نقطة في سطر)</label><textarea id="owner-lecture-edit-points" class="textarea-input" rows="3"></textarea></div>
+          <button class="btn-primary btn-sm" type="button" onclick="saveOwnerLectureEdit()">حفظ تعديلات المحاضرة</button>
+          <p class="owner-status">التعديلات تُحفظ في قاعدة البيانات وتُنشر للطلاب بعد تأكيد نجاح الحفظ السحابي.</p>
         </div>
 
         <div class="inner-card">
@@ -1425,14 +1448,6 @@
           <div><label class="field-label" for="owner-new-section-title">إضافة سكشن جديد</label><input id="owner-new-section-title" class="text-input" placeholder="عنوان السكشن"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerSection()">إضافة السكشن</button></div></div>
           <div><label class="field-label" for="owner-new-lecture-title">إضافة محاضرة جديدة</label><input id="owner-new-lecture-title" class="text-input" placeholder="عنوان المحاضرة"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerLecture()">إضافة المحاضرة</button></div></div>
         </div>
-        <hr><h4>تعديل محاضرة موجودة</h4>
-        <label class="field-label" for="owner-lecture-edit-item">اختر المحاضرة</label><select id="owner-lecture-edit-item" class="select-input" onchange="loadOwnerLectureFields()"></select>
-        <label class="field-label" for="owner-lecture-edit-title">عنوان المحاضرة</label><input id="owner-lecture-edit-title" class="text-input">
-        <label class="field-label" for="owner-lecture-edit-summary">ملخص المحاضرة</label><textarea id="owner-lecture-edit-summary" class="textarea-input"></textarea>
-        <label class="field-label" for="owner-lecture-edit-transcript">التفريغ (كل فقرة في سطر مستقل)</label><textarea id="owner-lecture-edit-transcript" class="textarea-input" rows="5"></textarea>
-        <label class="field-label" for="owner-lecture-edit-points">النقاط الرئيسية (كل نقطة في سطر)</label><textarea id="owner-lecture-edit-points" class="textarea-input" rows="3"></textarea>
-        <button class="btn-primary btn-sm" type="button" onclick="saveOwnerLectureEdit()">حفظ تعديلات المحاضرة</button>
-        <p class="owner-status">الإضافة والحذف والإخفاء وتعديلات المحاضرات تُحفظ في قاعدة البيانات وتُنشر للطلاب بعد تأكيد نجاح الحفظ السحابي.</p>
         <div class="owner-admin-actions"><button class="btn-danger btn-sm" onclick="toggleCurrentSectionVisibility()">إخفاء / إظهار السكشن المحدد</button><button class="btn-danger btn-sm" onclick="deleteCurrentCustomSection()">حذف السكشن المضاف</button></div>
         <hr><h4>التحكم في أي عنصر بالمنصة</h4><p class="owner-status">الإخفاء قابل للاستعادة. حذف العناصر الأصلية يؤرشفها مع إمكانية استعادتها، وحذف العناصر المضافة يزيلها من المحتوى.</p>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-manage-type">نوع المحتوى</label><select id="owner-manage-type" class="select-input" onchange="populateOwnerContentManager()"><option value="sections">السكاشن</option><option value="lectures">المحاضرات</option><option value="exams">الامتحانات</option><option value="quiz">الأسئلة</option></select></div><div><label class="field-label" for="owner-manage-item">العنصر</label><select id="owner-manage-item" class="select-input"></select></div></div><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="toggleManagedContent()">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="deleteManagedContent()">حذف</button><button type="button" class="btn-soft btn-sm" onclick="restoreManagedContent()">استعادة</button></div>
@@ -4178,6 +4193,15 @@
       showToast(`تم إغلاق وضع المالك. يلزم تسجيل الدخول من جديد عند فتحه.`, false);
     }
     async function logoutOwner() { await closeOwnerMode(); }
+
+    function switchOwnerEditTarget(target) {
+      var sectionPanel=document.getElementById('owner-section-edit-panel');
+      var lecturePanel=document.getElementById('owner-lecture-edit-panel');
+      if(sectionPanel)sectionPanel.style.display=target==='section'?'block':'none';
+      if(lecturePanel)lecturePanel.style.display=target==='lecture'?'block':'none';
+      if(target==='section')loadOwnerSectionFields();
+      if(target==='lecture')loadOwnerLectureFields();
+    }
 
     function populateOwnerSectionSelect() {
       var sel = document.getElementById(`owner-section-select`);
