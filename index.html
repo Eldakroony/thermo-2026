@@ -1959,6 +1959,9 @@
             <h2 style="margin:0;">اختبر نفسك في مفاهيم ومسائل الثيرمودايناميك</h2>
           </div>
           <div class="utility-actions">
+            <button type="button" class="btn-soft btn-sm" onclick="startQuizExam()">بدء محاكاة اختبار</button>
+            <button type="button" class="btn-primary btn-sm" onclick="submitQuizExam()">تصحيح الاختبار</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="exitQuizExam()">إنهاء المحاكاة</button>
             <button type="button" class="btn-primary btn-sm" onclick="exportQuizReport()">تنزيل تقرير النتيجة (.txt)</button>
             <button type="button" id="quiz-reset-btn" class="btn-danger btn-sm" onclick="resetQuizAnswers(this)">إعادة ضبط الاختبار</button>
           </div>
@@ -1971,6 +1974,7 @@
           <button type="button" id="qcat-secondlaw" class="chip-btn" onclick="setQuizCategory('secondlaw')">القانون الثاني والدورات</button>
         </div>
 
+        <p id="quiz-exam-result" class="audio-hint" aria-live="polite"></p>
         <div id="quiz-questions-container" class="quiz-shell"></div>
       </div>
     </section>
@@ -2744,6 +2748,7 @@
       ownerChangeLog: []
     };
     var studentLocalState={name:"",favorites:[]};
+    var quizExamMode=false,quizExamSubmitted=false;
     function saveStudentLocalState(){try{localStorage.setItem("thermo-student-space-v1",JSON.stringify(studentLocalState));}catch(e){}}
     function loadStudentLocalState(){try{var x=JSON.parse(localStorage.getItem("thermo-student-space-v1")||"null");if(x){studentLocalState.name=x.name||"";studentLocalState.favorites=Array.isArray(x.favorites)?x.favorites:[];}}catch(e){}}
     function isStudentFavorite(type,id){return studentLocalState.favorites.some(function(x){return x.type===type&&x.id===id;});}
@@ -4036,7 +4041,7 @@
         var optsHtml = q.opts.map(function(optText, optIdx) {
           var cls = `quiz-opt-btn`;
           var tag = ``;
-          if (isAnswered) {
+          if (isAnswered && (!quizExamMode || quizExamSubmitted)) {
             if (optIdx === q.ans) {
               cls += ` is-correct`;
               tag = `<span>إجابة صحيحة ✓</span>`;
@@ -4050,7 +4055,7 @@
             `</button>`;
         }).join(``);
 
-        var fbClass = isAnswered ? `quiz-feedback is-visible` : `quiz-feedback`;
+        var fbClass = (isAnswered && (!quizExamMode || quizExamSubmitted)) ? `quiz-feedback is-visible` : `quiz-feedback`;
         return '<div class="quiz-question-card" data-question-id="'+q.id+'">' +
           '<div class="section-item-top"><span class="section-num-tag">سؤال ' + (idx + 1) + '</span>' + favoriteButton("quiz",q.id,q.q) +
           `</div>` +
@@ -4063,8 +4068,14 @@
           `</div>`;
       }).join(``);
 
+      var resultBox=document.getElementById("quiz-exam-result");
+      if(resultBox){if(quizExamMode&&quizExamSubmitted){var right=0,answered=0;items.forEach(function(q){if(appState.quizAnswers[q.id]!==undefined){answered++;if(appState.quizAnswers[q.id]===q.ans)right++;}});resultBox.textContent="نتيجتك: "+right+" من "+items.length+" — أجبت عن "+answered+" سؤالاً.";}else if(quizExamMode){resultBox.textContent="محاكاة اختبار: الإجابات والتفسيرات ستظهر بعد التصحيح.";}else resultBox.textContent="";}
       updateKPIs();
     }
+
+    function startQuizExam(){quizExamMode=true;quizExamSubmitted=false;appState.quizAnswers={};renderQuiz();showToast("بدأت محاكاة الاختبار. حل الأسئلة ثم اضغط تصحيح الاختبار.",false);}
+    function submitQuizExam(){if(!quizExamMode)return;quizExamSubmitted=true;renderQuiz();showToast("تم التصحيح. راجع الإجابات والتفسيرات.",false);}
+    function exitQuizExam(){quizExamMode=false;quizExamSubmitted=false;renderQuiz();}
 
     function answerQuizQuestion(qId, optIdx) {
       appState.quizAnswers[qId] = optIdx;
