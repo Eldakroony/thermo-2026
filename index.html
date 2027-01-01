@@ -4383,9 +4383,14 @@
       try {
         thermoVisitorId = localStorage.getItem("thermo2026-visitor-id");
         if (!thermoVisitorId) {
-          thermoVisitorId = (window.crypto && typeof window.crypto.randomUUID === "function")
-            ? window.crypto.randomUUID()
-            : "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+          if (window.crypto && typeof window.crypto.randomUUID === "function") {
+            thermoVisitorId = window.crypto.randomUUID();
+          } else {
+            var randomHex = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
+              var r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);
+            });
+            thermoVisitorId = randomHex;
+          }
           localStorage.setItem("thermo2026-visitor-id", thermoVisitorId);
         }
       } catch (e) {
@@ -4400,6 +4405,16 @@
       if (/mobile|iphone|ipod|android/i.test(ua)) return "mobile";
       if (/windows|macintosh|linux|x11/i.test(ua)) return "desktop";
       return "unknown";
+    }
+
+    function getThermoBrowserName() {
+      var ua = navigator.userAgent || "";
+      if (/edg\//i.test(ua)) return "Edge";
+      if (/opr\//i.test(ua) || /opera/i.test(ua)) return "Opera";
+      if (/firefox\//i.test(ua)) return "Firefox";
+      if (/chrome\//i.test(ua) && !/edg\//i.test(ua)) return "Chrome";
+      if (/safari\//i.test(ua) && !/chrome\//i.test(ua)) return "Safari";
+      return "غير محدد";
     }
 
     async function recordPlatformVisit(viewName) {
@@ -4439,7 +4454,7 @@
         table.style.width = "100%";
         table.style.borderCollapse = "collapse";
         var head = document.createElement("tr");
-        ["وقت الزيارة","المعرّف","القسم","الجهاز"].forEach(function(label){
+        ["وقت الزيارة","المعرّف","القسم","الجهاز","المتصفح"].forEach(function(label){
           var th=document.createElement("th");th.textContent=label;th.style.padding="9px";th.style.textAlign="right";head.appendChild(th);
         });
         table.appendChild(head);
@@ -4449,7 +4464,8 @@
             row.visited_at ? new Date(row.visited_at).toLocaleString("ar-EG") : "—",
             String(row.visitor_id || "").slice(0,8) + "…",
             row.page_title || row.page || "—",
-            row.device_type === "mobile" ? "موبايل" : row.device_type === "tablet" ? "تابلت" : row.device_type === "desktop" ? "كمبيوتر" : "غير محدد"
+            row.device_type === "mobile" ? "موبايل" : row.device_type === "tablet" ? "تابلت" : row.device_type === "desktop" ? "كمبيوتر" : "غير محدد",
+            getThermoBrowserName()
           ];
           values.forEach(function(value){
             var td=document.createElement("td");td.textContent=value;td.style.padding="9px";td.style.borderTop="1px solid var(--outline)";tr.appendChild(td);
