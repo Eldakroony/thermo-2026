@@ -1474,7 +1474,7 @@
           <option value="settings">إعدادات الموقع</option>
           <option value="backup">النسخ الاحتياطي وسجل التعديلات</option>
           <option value="visits">سجل زوار المنصة</option>
-          <option value="analytics">إحصائيات الاستخدام</option><option value="feedback">ملاحظات الطلاب</option><option value="errors">سجل أخطاء المنصة</option><option value="security">مراجعة الصلاحيات</option>
+          <option value="analytics">إحصائيات الاستخدام</option><option value="feedback">ملاحظات ورسائل الطلاب</option><option value="errors">سجل أخطاء المنصة</option><option value="security">مراجعة الصلاحيات</option>
         </select>
         <p class="owner-status">اختار العملية المطلوبة، وهيظهر الجزء الخاص بيها فقط.</p>
       </div>
@@ -4353,7 +4353,7 @@
     }
 
     function setOwnerAudioControlsVisibility(visible) {
-      var ids = [`owner-batch-audio-btn`, `owner-section-audio-btn`, `owner-lecture-audio-btn`];
+      var ids = [`owner-section-audio-btn`, `owner-lecture-audio-btn`];
       for (var i = 0; i < ids.length; i++) {
         var control = document.getElementById(ids[i]);
         if (control) control.hidden = !visible;
@@ -4426,7 +4426,7 @@
       if(target==='exams')populateOwnerExamEditor();
 
       if(target==='questions')populateOwnerQuizEditor();
-      if(target==='visits')loadOwnerVisits();if(target==='analytics')loadOwnerAnalytics();if(target==='feedback')loadOwnerFeedback();if(target==='errors')loadOwnerErrors();if(target==='security')verifyOwnerPermissions();
+      if(target==='visits')loadOwnerVisits();if(target==='analytics')loadOwnerAnalytics();if(target==='feedback')loadOwnerStudentNotes();if(target==='errors')loadOwnerErrors();if(target==='security')verifyOwnerPermissions();
     }
 
     var thermoVisitorId = null;
