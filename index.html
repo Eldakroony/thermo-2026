@@ -4272,7 +4272,34 @@
       }
     }
     async function runOwnerExamControl(action){var source=document.getElementById('owner-exam-manage-item'),type=document.getElementById('owner-manage-type'),target=document.getElementById('owner-manage-item');if(!source||!source.value)return showToast('لا يوجد امتحان محدد.',true);if(type)type.value='exams';populateOwnerContentManager();if(target)target.value=source.value;if(action==='hide')await toggleManagedContent();else if(action==='delete')await deleteManagedContent();else if(action==='restore')await restoreManagedContent();populateOwnerContentManager();}
-        async function toggleManagedContent() {
+        async function deleteManagedContent() {
+      var typeEl=document.getElementById(`owner-manage-type`),itemEl=document.getElementById(`owner-manage-item`);
+      var type=typeEl&&typeEl.value,id=itemEl&&itemEl.value;
+      if(!id)return showToast(`اختر عنصرًا أولاً.`,true);
+      if(!confirm(`تأكيد حذف هذا العنصر؟`))return;
+      var key={sections:`customSections`,lectures:`customLectures`,exams:`customExams`,quiz:`customQuiz`}[type];
+      var arr=key?(appState[key]||[]):[],item=arr.find(function(x){return x.id===id;});
+      var oldArray=arr.slice(),oldDeleted=((appState.deletedContent||{})[type]||[]).slice(),oldHidden=((appState.hiddenContent||{})[type]||[]).slice();
+      var oldOverride=appState.ownerOverrides[id],oldLog=(appState.ownerChangeLog||[]).slice();
+      if(item&&key){appState[key]=arr.filter(function(x){return x.id!==id;});if(type===`sections`)delete appState.ownerOverrides[id];}
+      else {appState.deletedContent=appState.deletedContent||{sections:[],lectures:[],exams:[],quiz:[]};var d=appState.deletedContent[type]||(appState.deletedContent[type]=[]);if(!d.includes(id))d.push(id);}
+      if(appState.hiddenContent&&appState.hiddenContent[type])appState.hiddenContent[type]=appState.hiddenContent[type].filter(function(x){return x!==id;});
+      var saved=await saveOwnerContentControl(`حذف/أرشفة `+id);
+      if(!saved){
+        if(key&&item)appState[key]=oldArray;
+        appState.deletedContent=appState.deletedContent||{};appState.deletedContent[type]=oldDeleted;
+        appState.hiddenContent=appState.hiddenContent||{};appState.hiddenContent[type]=oldHidden;
+        if(oldOverride!==undefined)appState.ownerOverrides[id]=oldOverride;
+        appState.ownerChangeLog=oldLog;populateOwnerContentManager();
+        return;
+      }
+      if(type===`exams`&&item&&item.storagePath){
+        var removed=await thermoSupabaseClient.storage.from(`thermo-files`).remove([item.storagePath]);
+        if(removed.error)showToast(`تم حذف الامتحان من المنصة، لكن تعذر حذف الملف المخزن: `+removed.error.message,true);
+      }
+    }
+
+    async function toggleManagedContent() {
       var typeEl=document.getElementById(`owner-manage-type`),itemEl=document.getElementById(`owner-manage-item`);
       var type=typeEl&&typeEl.value,id=itemEl&&itemEl.value;
       if(!id)return showToast(`اختر عنصرًا أولاً.`,true);
