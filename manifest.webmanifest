@@ -1,16 +1,21 @@
 {
-  "id": "/thermo-2026/",
-  "name": "منصة الديناميكا الحرارية",
-  "short_name": "ثيرمودايناميك",
+  "id": "./",
+  "name": "Thermo Academy",
+  "short_name": "Thermo Academy",
   "description": "منصة تعليمية للديناميكا الحرارية",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/thermo-2026/",
-  "scope": "/thermo-2026/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7fa",
   "theme_color": "#173b57",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
