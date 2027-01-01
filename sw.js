@@ -49,5 +49,5 @@ self.addEventListener("fetch", event => {
   }).catch(() => null);
 
   event.waitUntil(networkUpdate.then(() => undefined));
-  event.respondWith(cachedResponse.then(cached => cached || networkUpdate || Response.error()));
+  event.respondWith(cachedResponse.then(cached => cached || networkUpdate.then(response => response || Response.error())));
 });
