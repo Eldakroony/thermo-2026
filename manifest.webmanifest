@@ -1,0 +1,16 @@
+{
+  "id": "/thermo-2026/",
+  "name": "منصة الديناميكا الحرارية",
+  "short_name": "ثيرمودايناميك",
+  "description": "منصة تعليمية للديناميكا الحرارية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/thermo-2026/",
+  "scope": "/thermo-2026/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#173b57",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
