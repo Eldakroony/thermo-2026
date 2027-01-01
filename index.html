@@ -2787,36 +2787,47 @@
     }
 
     async function persistState(requireCloudSave) {
-      var state = getPersistableAppState();
-      // Owner writes must reach both the private state and the public student projection before local success.
-      if (ownerAuthVerified && thermoSupabaseClient) {
-        try {
-          // Re-validate the live Supabase user and admin membership on every privileged write.
-          var liveAuth = await thermoSupabaseClient.auth.getUser();
-          if (liveAuth.error || !liveAuth.data || !liveAuth.data.user || !(await verifyOwnerRole(liveAuth.data.user))) {
-            ownerAuthVerified = false;
+      var state=getPersistableAppState();
+      if(ownerAuthVerified&&thermoSupabaseClient){
+        try{
+          var liveAuth=await thermoSupabaseClient.auth.getUser();
+          if(liveAuth.error||!liveAuth.data||!liveAuth.data.user||!(await verifyOwnerRole(liveAuth.data.user))){
+            ownerAuthVerified=false;
             throw new Error(`انتهت صلاحية المالك أو لم يعد الحساب ضمن قائمة المالكين. سجّل الدخول مجددًا.`);
           }
-          var cloudWrite = await thermoSupabaseClient.from(`thermo_app_state`)
-            .upsert({ id: 1, state: state, updated_at: new Date().toISOString() }, { onConflict: `id` });
-          if (cloudWrite.error) throw cloudWrite.error;
-          await publishPublicCourseState();
-        } catch (cloudError) {
-          console.error(`Thermodynamics cloud save/publish failed:`, cloudError);
-          showToast(`تعذر حفظ المحتوى سحابياً أو نشره للطلاب: ` + (cloudError && cloudError.message ? cloudError.message : `راجع الاتصال والصلاحيات.`), true);
-          if (requireCloudSave) throw new Error(`فشل حفظ/نشر البيانات: ` + (cloudError && cloudError.message ? cloudError.message : `خطأ غير معروف`));
+          // Keep the previous private snapshot so a failed public publish cannot leave the two copies inconsistent.
+          var previousRead=await thermoSupabaseClient.from(`thermo_app_state`).select(`state`).eq(`id`,1).maybeSingle();
+          if(previousRead.error)throw previousRead.error;
+          var previousState=previousRead.data&&previousRead.data.state?previousRead.data.state:null;
+          var cloudWrite=await thermoSupabaseClient.from(`thermo_app_state`)
+            .upsert({id:1,state:state,updated_at:new Date().toISOString()},{onConflict:`id`});
+          if(cloudWrite.error)throw cloudWrite.error;
+          try{
+            await publishPublicCourseState();
+          }catch(publishError){
+            if(previousState){
+              var rollback=await thermoSupabaseClient.from(`thermo_app_state`)
+                .upsert({id:1,state:previousState,updated_at:new Date().toISOString()},{onConflict:`id`});
+              if(rollback.error)console.error(`Private state rollback failed after public publish error:`,rollback.error);
+            }
+            throw publishError;
+          }
+        }catch(cloudError){
+          console.error(`Thermodynamics cloud save/publish failed:`,cloudError);
+          showToast(`تعذر حفظ المحتوى سحابياً أو نشره للطلاب: `+(cloudError&&cloudError.message?cloudError.message:`راجع الاتصال والصلاحيات.`),true);
+          if(requireCloudSave)throw new Error(`فشل حفظ/نشر البيانات: `+(cloudError&&cloudError.message?cloudError.message:`خطأ غير معروف`));
           return false;
         }
-      } else if (requireCloudSave) {
+      }else if(requireCloudSave){
         throw new Error(`جلسة المالك غير متصلة بالتخزين السحابي. سجّل الدخول مرة أخرى.`);
       }
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) await window.notebookAppApi.setAppState(state);
-        else localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(state));
-      } catch (e) {
-        try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(state)); } catch (ignored) {}
+      try{
+        if(window.notebookAppApi&&typeof window.notebookAppApi.setAppState===`function`)await window.notebookAppApi.setAppState(state);
+        else localStorage.setItem(`thermo-2026-app-state-v2`,JSON.stringify(state));
+      }catch(e){
+        try{localStorage.setItem(`thermo-2026-app-state-v2`,JSON.stringify(state));}catch(ignored){}
       }
-      return !!(ownerAuthVerified && thermoSupabaseClient);
+      return !!(ownerAuthVerified&&thermoSupabaseClient);
     }
 
     function getPublicCourseState() {
