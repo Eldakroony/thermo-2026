@@ -2706,13 +2706,41 @@
           .from(`thermo_app_state`)
           .upsert({ id: 1, state: state, updated_at: new Date().toISOString() }, { onConflict: `id` });
         if (cloudWrite.error) throw cloudWrite.error;
+        await publishPublicCourseState();
         return true;
       } catch (cloudError) {
-        console.error(`Thermodynamics cloud save failed:`, cloudError);
-        showToast(`تعذر حفظ التعديلات سحابيًا. احتفظ بنسخة احتياطية وراجع الاتصال.`, true);
-        if (requireCloudSave) throw new Error(`فشل حفظ البيانات في قاعدة البيانات: ` + (cloudError && cloudError.message ? cloudError.message : `خطأ غير معروف`));
+        console.error(`Thermodynamics cloud save/publish failed:`, cloudError);
+        showToast(`تعذر حفظ المحتوى سحابيًا أو نشره للطلاب: ` + (cloudError && cloudError.message ? cloudError.message : `راجع الاتصال والصلاحيات.`), true);
+        if (requireCloudSave) throw new Error(`فشل حفظ/نشر البيانات: ` + (cloudError && cloudError.message ? cloudError.message : `خطأ غير معروف`));
         return false;
       }
+    }
+
+    function getPublicCourseState() {
+      // Explicit allowlist: never publish owner audit logs or student-specific progress/answers.
+      return {
+        ownerOverrides: appState.ownerOverrides || {},
+        customDhikrs: appState.customDhikrs || [],
+        customSections: appState.customSections || [],
+        customLectures: appState.customLectures || [],
+        customExams: appState.customExams || [],
+        customQuiz: appState.customQuiz || [],
+        hiddenSections: appState.hiddenSections || {},
+        ownerSettings: {
+          title: appState.ownerSettings && appState.ownerSettings.title || ``,
+          notice: appState.ownerSettings && appState.ownerSettings.notice || ``
+        },
+        ownerExamNote: appState.ownerExamNote || ``
+      };
+    }
+
+    async function publishPublicCourseState() {
+      if (!ownerAuthVerified || !thermoSupabaseClient) throw new Error(`جلسة المالك غير متصلة بالتخزين السحابي.`);
+      var publicWrite = await thermoSupabaseClient
+        .from(`thermo_public_course_state`)
+        .upsert({ id: 1, state: getPublicCourseState(), updated_at: new Date().toISOString() }, { onConflict: `id` });
+      if (publicWrite.error) throw publicWrite.error;
+      return true;
     }
 
     async function loadOwnerCloudState() {
@@ -2728,16 +2756,18 @@
         applyPersistedAppState(cloudRead.data.state);
         try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(getPersistableAppState())); } catch (ignored) {}
       } else {
-        // First authorized owner login seeds the cloud with this browser's current content.
+        // First authorized owner login seeds the private owner state from this browser's current content.
         var seed = await thermoSupabaseClient
           .from(`thermo_app_state`)
           .upsert({ id: 1, state: getPersistableAppState(), updated_at: new Date().toISOString() }, { onConflict: `id` });
         if (seed.error) throw seed.error;
       }
+      // Republish the allowlisted student-facing projection from the authoritative owner state.
+      await publishPublicCourseState();
     }
 
     async function loadInitialState() {
-      // Load a local snapshot first so the interface can still work if the network is unavailable.
+      // Local storage is only a fallback; shared student content comes from the public projection.
       try {
         var saved = null;
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
@@ -2750,11 +2780,11 @@
         console.warn(`Thermodynamics local state load failed:`, localError);
       }
 
-      // Public visitors (without an owner login) must receive the latest shared course content.
+      // Public visitors can read only the explicitly published course-content projection.
       if (thermoSupabaseClient) {
         try {
           var publicRead = await thermoSupabaseClient
-            .from(`thermo_app_state`)
+            .from(`thermo_public_course_state`)
             .select(`state`)
             .eq(`id`, 1)
             .maybeSingle();
@@ -2764,7 +2794,7 @@
             try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(getPersistableAppState())); } catch (ignored) {}
           }
         } catch (cloudReadError) {
-          console.warn(`Thermodynamics public cloud state unavailable; using local snapshot:`, cloudReadError);
+          console.warn(`Thermodynamics public course state unavailable; using local snapshot:`, cloudReadError);
         }
       }
     }
