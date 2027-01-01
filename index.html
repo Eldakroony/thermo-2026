@@ -1157,6 +1157,32 @@
       .nav-tab { padding-inline: 10px; }
     }
 
+
+    /* Archive-style browsing for sections and lectures */
+    .archive-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .archive-heading h2{margin:2px 0;font-size:var(--headline-size)}
+    .archive-heading p{margin:4px 0 0;color:var(--on-surface-variant);font-size:var(--label-size)}
+    .archive-sort{width:min(220px,100%);display:grid;gap:4px}
+    .archive-results-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--on-surface-variant);font-size:var(--label-size)}
+    .archive-results-bar strong{color:var(--on-surface);font-size:var(--body-size)}
+    #view-sections .workspace-grid,#view-lectures .workspace-grid{grid-template-columns:minmax(0,1fr)}
+    #view-sections .sidebar-panel,#view-lectures .sidebar-panel{background:transparent;padding:0;gap:14px}
+    #view-sections .section-list,#view-lectures .section-list{max-height:none;overflow:visible;padding:0;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px}
+    #view-sections .section-item-btn,#view-lectures .section-item-btn{min-height:126px;padding:16px;border:1px solid var(--outline-variant);box-shadow:0 2px 10px rgba(0,0,0,.035);transition:border-color var(--dur-short),background var(--dur-short),transform var(--dur-short)}
+    #view-sections .section-item-btn:hover,#view-lectures .section-item-btn:hover{border-color:var(--primary);transform:translateY(-2px)}
+    #view-sections .section-item-btn.is-selected,#view-lectures .section-item-btn.is-selected{border:2px solid var(--primary);background:var(--primary-container)}
+    #sec-audio-path,#lec-audio-path{display:none!important}
+    @media(max-width:640px){
+      #view-sections .section-list,#view-lectures .section-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      #view-sections .section-item-btn,#view-lectures .section-item-btn{min-height:118px;padding:11px}
+      .archive-heading{align-items:stretch}
+      .archive-sort{width:100%}
+      .archive-results-bar{align-items:flex-start;flex-direction:column;gap:2px}
+    }
+    @media(max-width:380px){
+      #view-sections .section-list,#view-lectures .section-list{grid-template-columns:minmax(0,1fr)}
+    }
+
 </style>
 </head>
 <body>
@@ -1391,9 +1417,13 @@
       <div class="workspace-grid">
         <!-- Sections Sidebar -->
         <aside class="sidebar-panel" aria-label="قائمة السكاشن">
+          <div class="archive-heading">
+            <div><span class="eyebrow">أرشيف السكاشن</span><h2>تصفح السكاشن</h2><p>ابحث عن السكشن المناسب، ثم اختره لعرض الشرح والتسجيل والملفات.</p></div>
+            <div class="archive-sort"><label class="field-label" for="section-sort">ترتيب العرض</label><select id="section-sort" class="select-input" onchange="renderSectionsList()"><option value="default">الترتيب الأصلي</option><option value="asc">الاسم: أ إلى ي</option><option value="desc">الاسم: ي إلى أ</option></select></div>
+          </div>
           <div class="field-group">
-            <label class="field-label" for="section-search-input">ابحث في السكاشن أو الموضوعات</label>
-            <input type="search" id="section-search-input" class="text-input" placeholder="مثال: الجداول، البستون، السكند لو، البالون..." oninput="renderSectionsList()">
+            <label class="field-label" for="section-search-input">ابحث في الأرشيف</label>
+            <input type="search" id="section-search-input" class="text-input" placeholder="ابحث باسم السكشن أو الموضوع..." oninput="renderSectionsList()">
           </div>
 
           <div class="filter-chips" role="group" aria-label="تصفية السكاشن">
@@ -1403,7 +1433,7 @@
             <button type="button" id="filter-linked" class="chip-btn" onclick="setSectionFilter('linked')">صوت مربوط محلياً</button>
           </div>
 
-          <div id="sections-list" class="section-list"></div>
+          <div class="archive-results-bar"><strong id="sections-count">كل السكاشن</strong><span>اختر بطاقة لفتح محتواها</span></div><div id="sections-list" class="section-list"></div>
         </aside>
 
         <!-- Active Section Detail + Sub-Menu -->
@@ -1542,10 +1572,15 @@
     <section id="view-lectures" class="view-section" aria-label="قسم المحاضرات">
       <div class="workspace-grid">
         <aside class="sidebar-panel" aria-label="قائمة المحاضرات">
-          <div class="field-group">
-            <label class="field-label" for="lecture-search-input">ابحث في المحاضرات</label>
-            <input type="search" id="lecture-search-input" class="text-input" placeholder="مثال: ترشيد الطاقة، الجداول، العزل، التوربينة..." oninput="renderLecturesList()">
+          <div class="archive-heading">
+            <div><span class="eyebrow">أرشيف المحاضرات</span><h2>تصفح المحاضرات</h2><p>ابحث في المحاضرات واختر المحاضرة لعرض التسجيل والملخص والتفريغ.</p></div>
+            <div class="archive-sort"><label class="field-label" for="lecture-sort">ترتيب العرض</label><select id="lecture-sort" class="select-input" onchange="renderLecturesList()"><option value="default">الترتيب الأصلي</option><option value="asc">الاسم: أ إلى ي</option><option value="desc">الاسم: ي إلى أ</option></select></div>
           </div>
+          <div class="field-group">
+            <label class="field-label" for="lecture-search-input">ابحث في الأرشيف</label>
+            <input type="search" id="lecture-search-input" class="text-input" placeholder="ابحث باسم المحاضرة أو موضوعها..." oninput="renderLecturesList()">
+          </div>
+          <div class="archive-results-bar"><strong id="lectures-count">كل المحاضرات</strong><span>اختر بطاقة لفتح محتواها</span></div>
           <div id="lectures-list" class="section-list"></div>
         </aside>
 
@@ -2910,6 +2945,8 @@
       var html = ``;
       var matched = 0;
       var allSections = SECTIONS_DATA.concat(appState.customSections || []);
+      var sortMode = (document.getElementById('section-sort') || {}).value || 'default';
+      if (sortMode !== 'default') allSections.sort(function(a,b){ var c=String(a.title||'').localeCompare(String(b.title||''),'ar',{numeric:true}); return sortMode==='desc'?-c:c; });
       for (var i = 0; i < allSections.length; i++) {
         if (appState.hiddenSections && appState.hiddenSections[allSections[i].id]) continue;
         var s = getSectionMerged(allSections[i]);
@@ -2945,6 +2982,7 @@
         html = `<div class="audio-hint">لا توجد سكاشن مطابقة لبحثك. جرّب مسح نص البحث أو اختيار «الكل».</div>`;
       }
       listEl.innerHTML = html;
+      var countEl=document.getElementById('sections-count'); if(countEl) countEl.textContent=matched+' سكشن';
     }
 
     function selectSection(secId) {
@@ -3011,6 +3049,7 @@
       if (statusEl) {
         statusEl.textContent = cloudAudioUrl ? `متاح لكل الطلاب ✓` : (isLinked ? `مربوط محلياً ✓` : `مسار المجلد audio/`);
         statusEl.className = (cloudAudioUrl || isLinked) ? `status-pill done` : `status-pill`;
+        statusEl.style.display = (cloudAudioUrl || isLinked) ? `inline-flex` : `none`;
       }
       if (unlinkBtn) {
         unlinkBtn.style.display = (isLinked || cloudAudioUrl) && ownerAuthVerified ? `inline-flex` : `none`;
@@ -3422,9 +3461,13 @@
 
       var html = ``;
       var allLectures = LECTURES_DATA.concat(appState.customLectures || []);
+      var sortMode = (document.getElementById('lecture-sort') || {}).value || 'default';
+      if (sortMode !== 'default') allLectures.sort(function(a,b){ var c=String(a.title||'').localeCompare(String(b.title||''),'ar',{numeric:true}); return sortMode==='desc'?-c:c; });
+      var matchedLectures=0;
       for (var i = 0; i < allLectures.length; i++) {
         var lec = allLectures[i];
         if (q && (lec.num + ` ` + lec.title + ` ` + lec.summary).toLowerCase().indexOf(q) === -1) continue;
+        matchedLectures++;
         var selected = lec.id === appState.currentLectureId ? ` is-selected` : ``;
         html += `<button type="button" class="section-item-btn` + selected + `" onclick="selectLecture('` + lec.id + `')">` +
           `<div class="section-item-top">` +
@@ -3435,6 +3478,7 @@
           `</button>`;
       }
       listEl.innerHTML = html || `<div class="audio-hint">لا توجد محاضرات مطابقة للبحث.</div>`;
+      var countEl=document.getElementById('lectures-count'); if(countEl) countEl.textContent=matchedLectures+' محاضرة';
     }
 
     function selectLecture(lecId) {
@@ -3474,6 +3518,7 @@
       if (statusEl) {
         statusEl.textContent = cloudAudioUrl ? `متاح لكل الطلاب ✓` : (isLinked ? `مربوط محلياً ✓` : (defaultPath ? `مسار المجلد audio/` : `سلايدات فقط`));
         statusEl.className = (cloudAudioUrl || isLinked) ? `status-pill done` : `status-pill`;
+        statusEl.style.display = (cloudAudioUrl || isLinked || !defaultPath) ? `inline-flex` : `none`;
       }
       if (hintEl) hintEl.textContent = cloudAudioUrl ? `التسجيل محفوظ سحابياً ويمكن لجميع الطلاب تشغيله من أي جهاز.` : (isLinked ? `يعمل من جهازك مباشرة` : `جاهز لرفع التسجيل من لوحة المالك`);
 
