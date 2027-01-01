@@ -465,6 +465,8 @@
       }
     }
 
+    .student-hub[hidden]{display:none!important}.student-profile-row{display:grid;gap:6px;max-width:420px;margin:18px 0}.student-favorites-list{display:grid;gap:8px}.student-favorite-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--surface-container-low);border-radius:12px}.favorite-star{border:0;background:transparent;color:#d18a00;font-size:21px;cursor:pointer;padding:2px 7px}.student-kpis{margin-block:14px}
+    @media(max-width:640px){.page-shell{padding:12px;gap:14px}.nav-bar-wrap{display:grid;grid-template-columns:1fr}.segmented-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.nav-tab{justify-content:center;padding:9px 7px;font-size:13px;white-space:normal}.utility-actions{display:grid;grid-template-columns:1fr 1fr}.utility-actions button{white-space:normal;min-width:0}.tile,.sidebar-panel{padding:14px}.student-favorite-item{align-items:flex-start}}
     .owner-edit-panel{display:none!important}.owner-edit-panel.is-visible{display:block!important}.owner-admin-tabs{display:none!important}
     .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}    .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.owner-admin-tabs button{border:1px solid var(--outline);border-radius:10px;padding:9px 13px;background:var(--surface-container-low);color:var(--on-surface);cursor:pointer}.owner-admin-tabs button.is-active{background:var(--primary-container);border-color:var(--primary);color:var(--on-primary-container)}.owner-admin-pane{display:none}.owner-admin-pane.is-active{display:block}.owner-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.owner-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.owner-log{max-height:180px;overflow:auto;padding:10px;border:1px solid var(--outline-variant);border-radius:10px;font-size:13px}.owner-log p{margin:5px 0}.owner-status{padding:10px;border-radius:10px;background:var(--surface-container-low);font-size:13px}
     .owner-auth-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(12,18,30,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
@@ -1527,6 +1529,7 @@
       </div>
 
       <div class="utility-actions">
+        <button type="button" class="btn-soft btn-sm" onclick="openStudentHub()">مساحتي الدراسية</button>
         <button type="button" class="btn-soft btn-sm" id="owner-batch-audio-btn" hidden onclick="triggerBatchAudioPicker()">
           <i data-lucide="folder-up" aria-hidden="true"></i>
           <span>رفع تسجيلات صوتية دفعة واحدة</span>
@@ -1538,6 +1541,19 @@
       </div>
     </nav>
 
+    <section id="student-hub" class="student-hub" hidden>
+      <div class="tile">
+        <div class="audio-meta-row"><div><span class="eyebrow">مساحة الطالب</span><h2 style="margin:0">متابعة مذاكرتك</h2></div><button class="btn-secondary btn-sm" onclick="closeStudentHub()">رجوع للمنصة</button></div>
+        <label class="field-label" for="student-display-name">اسمك (اختياري ومحفوظ على جهازك</label><input id="student-display-name" class="text-input" maxlength="40" placeholder="اكتب اسمك" onchange="saveStudentProfile()">
+        <div class="kpi-grid student-kpis">
+          <div class="tile figure"><div class="label">السكاشن المكتملة</div><div class="value" id="student-progress-sections">0</div></div>
+          <div class="tile figure"><div class="label">إجابات صحيحة</div><div class="value" id="student-progress-correct">0</div></div>
+          <div class="tile figure"><div class="label">المفضلة</div><div class="value" id="student-favorite-count">0</div></div>
+        </div>
+        <h3>المفضلة</h3><div id="student-favorites-list" class="student-favorites-list"></div>
+        <p class="audio-hint">الاسم والمفضلة محفوظان محليًا على هذا الجهاز فقط.</p>
+      </div>
+    </section>
     <!-- VIEW 1: SECTIONS MODULE -->
     <section id="view-sections" class="view-section is-active" aria-label="قسم السكاشن الرئيسي">
       <div class="workspace-grid">
@@ -2727,6 +2743,18 @@
       ownerExamNote: ``,
       ownerChangeLog: []
     };
+    var studentLocalState={name:"",favorites:[]};
+    function saveStudentLocalState(){try{localStorage.setItem("thermo-student-space-v1",JSON.stringify(studentLocalState));}catch(e){}}
+    function loadStudentLocalState(){try{var x=JSON.parse(localStorage.getItem("thermo-student-space-v1")||"null");if(x){studentLocalState.name=x.name||"";studentLocalState.favorites=Array.isArray(x.favorites)?x.favorites:[];}}catch(e){}}
+    function isStudentFavorite(type,id){return studentLocalState.favorites.some(function(x){return x.type===type&&x.id===id;});}
+    function toggleStudentFavorite(type,id,title){var i=studentLocalState.favorites.findIndex(function(x){return x.type===type&&x.id===id;});if(i>=0)studentLocalState.favorites.splice(i,1);else studentLocalState.favorites.push({type:type,id:id,title:title||id});saveStudentLocalState();renderStudentHub();renderSectionsList();renderLecturesList();renderQuiz();}
+    function favoriteButton(type,id,title){var safeId=String(id).replace(/'/g,"");var safeTitle=String(title||"").replace(/'/g,"");return '<button type="button" class="favorite-star" aria-pressed="'+isStudentFavorite(type,id)+'" onclick="event.stopPropagation();toggleStudentFavorite(\''+type+'\',\''+safeId+'\',\''+safeTitle+'\')">'+(isStudentFavorite(type,id)?"★":"☆")+'</button>';}
+    function openStudentHub(){document.querySelectorAll(".view-section").forEach(function(x){x.hidden=true;});document.querySelector(".nav-bar-wrap").hidden=true;document.getElementById("student-hub").hidden=false;renderStudentHub();window.scrollTo({top:0,behavior:"smooth"});}
+    function closeStudentHub(){document.getElementById("student-hub").hidden=true;document.querySelectorAll(".view-section").forEach(function(x){x.hidden=false;});document.querySelector(".nav-bar-wrap").hidden=false;switchMainView(appState.activeView||"sections");}
+    function saveStudentProfile(){var e=document.getElementById("student-display-name");studentLocalState.name=e?e.value.trim():"";saveStudentLocalState();}
+    function renderStudentHub(){var n=document.getElementById("student-display-name");if(n&&n.value!==studentLocalState.name)n.value=studentLocalState.name;var done=Object.keys(appState.completedSections||{}).filter(function(k){return appState.completedSections[k];}).length;var total=SECTIONS_DATA.length+(appState.customSections||[]).length;var qs=QUIZ_DATA.concat(appState.customQuiz||[]),correct=0;qs.forEach(function(q){var ov=(appState.ownerOverrides&&appState.ownerOverrides[q.id])||{};if(appState.quizAnswers[q.id]===((ov.ans!==undefined)?ov.ans:q.ans))correct++;});var a=document.getElementById("student-progress-sections"),b=document.getElementById("student-progress-correct"),c=document.getElementById("student-favorite-count");if(a)a.textContent=done+" / "+total;if(b)b.textContent=correct+" / "+qs.length;if(c)c.textContent=studentLocalState.favorites.length;var list=document.getElementById("student-favorites-list");if(list)list.innerHTML=studentLocalState.favorites.length?studentLocalState.favorites.map(function(f){return '<div class="student-favorite-item"><span>'+escapeOwnerHtml(f.title||f.id)+'</span><button class="btn-secondary btn-sm" onclick="openStudentFavorite(\''+f.type+'\',\''+f.id+'\')">فتح</button><button class="favorite-star" onclick="toggleStudentFavorite(\''+f.type+'\',\''+f.id+'\')">★</button></div>';}).join(""):'<p class="audio-hint">لا توجد عناصر محفوظة بعد. اضغط ☆ بجوار المحتوى لإضافته.</p>';}
+    function openStudentFavorite(type,id){closeStudentHub();if(type==="section"){switchMainView("sections");selectSection(id);}else if(type==="lecture"){switchMainView("lectures");selectLecture(id);}else if(type==="quiz"){switchMainView("quiz");var e=document.querySelector("[data-question-id=\""+id+"\"]");if(e)e.scrollIntoView({behavior:"smooth"});}}
+    loadStudentLocalState();
 
     var localAudioUrls = {};     // { 'sec-1': 'blob:...', 'lec-1': 'blob:...' }
     var localAudioNames = {};    // { 'sec-1': 'file.m4a' }
@@ -3158,7 +3186,7 @@
         html += `<button type="button" class="section-item-btn` + selectedCls + `" onclick="selectSection('` + s.id + `')">` +
           `<div class="section-item-top">` +
           `<span class="section-num-tag">` + s.num + `</span>` +
-          statusTag +
+          favoriteButton("section",s.id,s.title) + statusTag +
           `</div>` +
           `<div class="section-item-title">` + s.title + `</div>` +
           `<div class="section-item-sub">` + s.topic + `</div>` +
@@ -3673,6 +3701,7 @@
         html += `<button type="button" class="section-item-btn` + selected + `" data-lecture-id="` + lec.id + `">` +
           `<div class="section-item-top">` +
           `<span class="section-num-tag">` + lec.num + `</span>` +
+          favoriteButton("lecture",lec.id,lec.title) +
           `<span class="status-pill">` + (lec.audioFile ? `صوت + PDF` : `ملفات PDF`) + `</span>` +
           `</div>` +
           `<div class="section-item-title">` + lec.title + `</div>` +
@@ -4022,9 +4051,8 @@
         }).join(``);
 
         var fbClass = isAnswered ? `quiz-feedback is-visible` : `quiz-feedback`;
-        return `<div class="quiz-question-card">` +
-          `<div class="section-item-top">` +
-          `<span class="section-num-tag">سؤال ` + (idx + 1) + `</span>` +
+        return '<div class="quiz-question-card" data-question-id="'+q.id+'">' +
+          '<div class="section-item-top"><span class="section-num-tag">سؤال ' + (idx + 1) + '</span>' + favoriteButton("quiz",q.id,q.q) + '</div>' +
           `</div>` +
           `<h3 style="margin:0;">` + q.q + `</h3>` +
           `<div class="quiz-options">` + optsHtml + `</div>` +
@@ -4584,6 +4612,7 @@
 
       renderDhikr();
       startDhikrLoop();
+      renderStudentHub();
 
       renderSectionsList();
       renderCurrentSectionDetail();
