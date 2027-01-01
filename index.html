@@ -3307,57 +3307,62 @@
       if (file.size > 200 * 1024 * 1024) throw new Error(`حجم الملف أكبر من 200 MB.`);
     }
 
-    async function handleSingleAudioSelect(input) {
+        async function handleSingleAudioSelect(input) {
       if (!ownerAuthVerified) return;
       var file = input && input.files && input.files[0];
       if (!file) return;
+      var id = appState.currentSectionId, uploaded = null;
+      var previous = appState.ownerOverrides[id] ? Object.assign({}, appState.ownerOverrides[id]) : null;
+      var oldLog = (appState.ownerChangeLog || []).slice();
       try {
         validateOwnerAudioFile(file);
-        var id = appState.currentSectionId;
         file = await prepareAudioForCloudUpload(file);
         showToast(`جارٍ رفع تسجيل السكشن إلى التخزين السحابي...`, false);
-        var uploaded = await uploadOwnerStorageFile(file, `audio/sections`);
+        uploaded = await uploadOwnerStorageFile(file, `audio/sections`);
         if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
-        appState.ownerOverrides[id].audioUrl = uploaded.url;
-        appState.ownerOverrides[id].audioStoragePath = uploaded.path;
-        appState.ownerOverrides[id].audioName = uploaded.name;
-        if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; delete localAudioNames[id]; }
+        Object.assign(appState.ownerOverrides[id], {audioUrl:uploaded.url,audioStoragePath:uploaded.path,audioName:uploaded.name});
         logOwnerChange(`رفع تسجيل صوتي للسكشن ` + id);
         await persistState(true);
-        renderSectionsList();
-        renderCurrentSectionDetail();
+        if (previous && previous.audioStoragePath && previous.audioStoragePath !== uploaded.path) await thermoSupabaseClient.storage.from(`thermo-files`).remove([previous.audioStoragePath]);
+        renderSectionsList(); renderCurrentSectionDetail();
         showToast(`تم رفع التسجيل وحفظه للطلاب بنجاح.`, false);
       } catch (error) {
+        if (previous) appState.ownerOverrides[id] = previous; else delete appState.ownerOverrides[id];
+        appState.ownerChangeLog = oldLog;
+        if (uploaded && uploaded.path) { try { await thermoSupabaseClient.storage.from(`thermo-files`).remove([uploaded.path]); } catch (cleanupError) { console.warn(`Audio cleanup failed:`,cleanupError); } }
+        renderSectionsList(); renderCurrentSectionDetail();
         console.error(`Section audio upload failed:`, error);
         showToast(`فشل رفع التسجيل: ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
       } finally { if (input) input.value = ``; }
     }
-
-    async function handleLectureAudioSelect(input) {
+        async function handleLectureAudioSelect(input) {
       if (!ownerAuthVerified) return;
       var file = input && input.files && input.files[0];
       if (!file) return;
+      var id = appState.currentLectureId, uploaded = null;
+      var previous = appState.ownerOverrides[id] ? Object.assign({}, appState.ownerOverrides[id]) : null;
+      var oldLog = (appState.ownerChangeLog || []).slice();
       try {
         validateOwnerAudioFile(file);
-        var id = appState.currentLectureId;
         file = await prepareAudioForCloudUpload(file);
         showToast(`جارٍ رفع تسجيل المحاضرة إلى التخزين السحابي...`, false);
-        var uploaded = await uploadOwnerStorageFile(file, `audio/lectures`);
+        uploaded = await uploadOwnerStorageFile(file, `audio/lectures`);
         if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
-        appState.ownerOverrides[id].audioUrl = uploaded.url;
-        appState.ownerOverrides[id].audioStoragePath = uploaded.path;
-        appState.ownerOverrides[id].audioName = uploaded.name;
-        if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; delete localAudioNames[id]; }
+        Object.assign(appState.ownerOverrides[id], {audioUrl:uploaded.url,audioStoragePath:uploaded.path,audioName:uploaded.name});
         logOwnerChange(`رفع تسجيل صوتي للمحاضرة ` + id);
         await persistState(true);
+        if (previous && previous.audioStoragePath && previous.audioStoragePath !== uploaded.path) await thermoSupabaseClient.storage.from(`thermo-files`).remove([previous.audioStoragePath]);
         renderCurrentLectureDetail();
         showToast(`تم رفع تسجيل المحاضرة وحفظه للطلاب بنجاح.`, false);
       } catch (error) {
+        if (previous) appState.ownerOverrides[id] = previous; else delete appState.ownerOverrides[id];
+        appState.ownerChangeLog = oldLog;
+        if (uploaded && uploaded.path) { try { await thermoSupabaseClient.storage.from(`thermo-files`).remove([uploaded.path]); } catch (cleanupError) { console.warn(`Audio cleanup failed:`,cleanupError); } }
+        renderCurrentLectureDetail();
         console.error(`Lecture audio upload failed:`, error);
         showToast(`فشل رفع التسجيل: ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
       } finally { if (input) input.value = ``; }
     }
-
     async function prepareAudioForCloudUpload(file) {
       var limit = 48 * 1024 * 1024;
       if (file.size <= limit) return file;
@@ -3408,29 +3413,30 @@
       });
     }
 
-    async function handleBatchAudioSelect(input) {
+        async function handleBatchAudioSelect(input) {
       if (!ownerAuthVerified) return;
       if (!input || !input.files || !input.files.length) return;
       var files = Array.prototype.slice.call(input.files);
       var targets = SECTIONS_DATA.concat(appState.customSections || []).concat(LECTURES_DATA).concat(appState.customLectures || []);
-      var uploadedCount = 0, skipped = [];
+      var oldOverrides = JSON.parse(JSON.stringify(appState.ownerOverrides || {}));
+      var oldLog = (appState.ownerChangeLog || []).slice();
+      var uploadedPaths = [], uploadedCount = 0, skipped = [];
       try {
         for (var f = 0; f < files.length; f++) {
           var file = files[f];
           validateOwnerAudioFile(file);
-          var normUpload = normalizeArabicFilename(file.name);
-          var target = null;
+          var normUpload = normalizeArabicFilename(file.name), target = null;
           for (var i = 0; i < targets.length; i++) {
             if (targets[i].audioFile && (file.name === targets[i].audioFile || normalizeArabicFilename(targets[i].audioFile) === normUpload)) { target = targets[i]; break; }
           }
           if (!target) { skipped.push(file.name); continue; }
+          file = await prepareAudioForCloudUpload(file);
           showToast(`جارٍ رفع ` + file.name + ` (` + (f + 1) + `/` + files.length + `)...`, false);
           var folder = target.id.indexOf(`lec-`) === 0 || target.id.indexOf(`custom-lec-`) === 0 ? `audio/lectures` : `audio/sections`;
           var uploaded = await uploadOwnerStorageFile(file, folder);
+          uploadedPaths.push(uploaded.path);
           if (!appState.ownerOverrides[target.id]) appState.ownerOverrides[target.id] = {};
-          appState.ownerOverrides[target.id].audioUrl = uploaded.url;
-          appState.ownerOverrides[target.id].audioStoragePath = uploaded.path;
-          appState.ownerOverrides[target.id].audioName = uploaded.name;
+          Object.assign(appState.ownerOverrides[target.id], {audioUrl:uploaded.url,audioStoragePath:uploaded.path,audioName:uploaded.name});
           uploadedCount++;
         }
         if (uploadedCount) {
@@ -3440,13 +3446,14 @@
         }
         showToast(`تم رفع وحفظ ` + uploadedCount + ` تسجيل صوتي.` + (skipped.length ? ` لم تتطابق أسماء ` + skipped.length + ` ملفات.` : ``), skipped.length > 0);
       } catch (error) {
+        appState.ownerOverrides = oldOverrides;
+        appState.ownerChangeLog = oldLog;
+        if (uploadedPaths.length) { try { await thermoSupabaseClient.storage.from(`thermo-files`).remove(uploadedPaths); } catch (cleanupError) { console.warn(`Batch audio cleanup failed:`,cleanupError); } }
+        renderSectionsList(); renderCurrentSectionDetail(); renderCurrentLectureDetail();
         console.error(`Batch audio upload failed:`, error);
-        if (uploadedCount) await persistState(true);
-        renderCurrentSectionDetail(); renderCurrentLectureDetail();
-        showToast(`تم رفع ` + uploadedCount + ` ملف قبل حدوث خطأ. ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
+        showToast(`لم يتم اعتماد الرفع الجماعي بسبب خطأ؛ أُعيدت الحالة السابقة. ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
       } finally { input.value = ``; }
     }
-
     async function unlinkCurrentSectionAudio() {
       if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var id = appState.currentSectionId;
@@ -4252,11 +4259,44 @@
 
     function ownerContentCollections(){return {sections:SECTIONS_DATA.concat(appState.customSections||[]),lectures:LECTURES_DATA.concat(appState.customLectures||[]),exams:EXAMS_DATA.concat(appState.customExams||[]),quiz:QUIZ_DATA.concat(appState.customQuiz||[])};}
     function populateOwnerContentManager(){var typeEl=document.getElementById('owner-manage-type'),itemEl=document.getElementById('owner-manage-item');var type=typeEl?typeEl.value:'sections',items=ownerContentCollections()[type]||[],deleted=(appState.deletedContent&&appState.deletedContent[type])||[],hidden=(appState.hiddenContent&&appState.hiddenContent[type])||[];function optionsFor(list){return list.map(function(item){var id=item.id||(type==='exams'?'exam-file-'+(item.name||item.title||'unknown'):('legacy-'+(item.name||item.title||item.q||'item')));if(!item.id)item.id=id;var state=deleted.includes(id)?' — محذوف':(hidden.includes(id)?' — مخفي':'');return '<option value="'+escapeOwnerHtml(id)+'">'+escapeOwnerHtml((item.num||'')+' '+(item.title||item.q||item.name||id)+state)+'</option>';}).join('');}if(itemEl)itemEl.innerHTML=optionsFor(items)||'<option value="">لا توجد عناصر</option>';var examEl=document.getElementById('owner-exam-manage-item');if(examEl){var exams=ownerContentCollections().exams||[];examEl.innerHTML=exams.map(function(item){var id=item.id||(item.id='exam-file-'+(item.name||item.title||'unknown'));var state=(appState.deletedContent&&appState.deletedContent.exams||[]).includes(id)?' — محذوف':((appState.hiddenContent&&appState.hiddenContent.exams||[]).includes(id)?' — مخفي':'');return '<option value="'+escapeOwnerHtml(id)+'">'+escapeOwnerHtml((item.title||item.name||id)+state)+'</option>';}).join('')||'<option value="">لا توجد امتحانات</option>';}}
-    async function saveOwnerContentControl(message){logOwnerChange(message);try{await persistState(true);renderSectionsList();renderLecturesList();renderExamsGrid();renderQuiz();populateOwnerContentManager();showToast('تم حفظ التغيير سحابياً ونشره للطلاب.',false);}catch(error){showToast('لم يتم تأكيد الحفظ السحابي: '+(error&&error.message?error.message:''),true);}}
+        async function saveOwnerContentControl(message) {
+      logOwnerChange(message);
+      try {
+        await persistState(true);
+        renderSectionsList();renderLecturesList();renderExamsGrid();renderQuiz();populateOwnerContentManager();
+        showToast(`تم حفظ التغيير سحابياً ونشره للطلاب.`,false);
+        return true;
+      } catch(error) {
+        showToast(`لم يتم تأكيد الحفظ السحابي: `+(error&&error.message?error.message:``),true);
+        return false;
+      }
+    }
     async function runOwnerExamControl(action){var source=document.getElementById('owner-exam-manage-item'),type=document.getElementById('owner-manage-type'),target=document.getElementById('owner-manage-item');if(!source||!source.value)return showToast('لا يوجد امتحان محدد.',true);if(type)type.value='exams';populateOwnerContentManager();if(target)target.value=source.value;if(action==='hide')await toggleManagedContent();else if(action==='delete')await deleteManagedContent();else if(action==='restore')await restoreManagedContent();populateOwnerContentManager();}
-    async function toggleManagedContent(){var type=document.getElementById('owner-manage-type').value,id=document.getElementById('owner-manage-item').value;if(!id)return showToast('اختر عنصرًا أولاً.',true);appState.hiddenContent=appState.hiddenContent||{sections:[],lectures:[],exams:[],quiz:[]};var arr=appState.hiddenContent[type]||(appState.hiddenContent[type]=[]),i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else arr.push(id);await saveOwnerContentControl((i>=0?'إظهار ':'إخفاء ')+id);}
-    async function deleteManagedContent(){var type=document.getElementById('owner-manage-type').value,id=document.getElementById('owner-manage-item').value;if(!id)return showToast('اختر عنصرًا أولاً.',true);if(!confirm('تأكيد حذف هذا العنصر؟'))return;var key={sections:'customSections',lectures:'customLectures',exams:'customExams',quiz:'customQuiz'}[type],arr=appState[key]||[],custom=arr.some(function(x){return x.id===id;});if(custom){appState[key]=arr.filter(function(x){return x.id!==id;});if(type==='sections')delete appState.ownerOverrides[id];}else{appState.deletedContent=appState.deletedContent||{sections:[],lectures:[],exams:[],quiz:[]};var d=appState.deletedContent[type]||(appState.deletedContent[type]=[]);if(!d.includes(id))d.push(id);}if(appState.hiddenContent&&appState.hiddenContent[type])appState.hiddenContent[type]=appState.hiddenContent[type].filter(function(x){return x!==id;});await saveOwnerContentControl('حذف/أرشفة '+id);}
-    async function restoreManagedContent(){var type=document.getElementById('owner-manage-type').value,id=document.getElementById('owner-manage-item').value;if(!id)return showToast('اختر عنصرًا أولاً.',true);if(appState.deletedContent&&appState.deletedContent[type])appState.deletedContent[type]=appState.deletedContent[type].filter(function(x){return x!==id;});if(appState.hiddenContent&&appState.hiddenContent[type])appState.hiddenContent[type]=appState.hiddenContent[type].filter(function(x){return x!==id;});if(type==='sections'&&appState.hiddenSections)delete appState.hiddenSections[id];await saveOwnerContentControl('استعادة '+id);}
+        async function toggleManagedContent() {
+      var typeEl=document.getElementById(`owner-manage-type`),itemEl=document.getElementById(`owner-manage-item`);
+      var type=typeEl&&typeEl.value,id=itemEl&&itemEl.value;
+      if(!id)return showToast(`اختر عنصرًا أولاً.`,true);
+      appState.hiddenContent=appState.hiddenContent||{sections:[],lectures:[],exams:[],quiz:[]};
+      var arr=appState.hiddenContent[type]||(appState.hiddenContent[type]=[]),old=arr.slice(),oldLog=(appState.ownerChangeLog||[]).slice(),i=arr.indexOf(id);
+      if(i>=0)arr.splice(i,1);else arr.push(id);
+      var saved=await saveOwnerContentControl((i>=0?`إظهار `:`إخفاء `)+id);
+      if(!saved){appState.hiddenContent[type]=old;appState.ownerChangeLog=oldLog;populateOwnerContentManager();}
+    }
+        async function restoreManagedContent() {
+      var typeEl=document.getElementById(`owner-manage-type`),itemEl=document.getElementById(`owner-manage-item`);
+      var type=typeEl&&typeEl.value,id=itemEl&&itemEl.value;
+      if(!id)return showToast(`اختر عنصرًا أولاً.`,true);
+      var oldDeleted=((appState.deletedContent||{})[type]||[]).slice(),oldHidden=((appState.hiddenContent||{})[type]||[]).slice(),oldSections=Object.assign({},appState.hiddenSections||{}),oldLog=(appState.ownerChangeLog||[]).slice();
+      if(appState.deletedContent&&appState.deletedContent[type])appState.deletedContent[type]=appState.deletedContent[type].filter(function(x){return x!==id;});
+      if(appState.hiddenContent&&appState.hiddenContent[type])appState.hiddenContent[type]=appState.hiddenContent[type].filter(function(x){return x!==id;});
+      if(type===`sections`&&appState.hiddenSections)delete appState.hiddenSections[id];
+      var saved=await saveOwnerContentControl(`استعادة `+id);
+      if(!saved){
+        appState.deletedContent=appState.deletedContent||{};appState.deletedContent[type]=oldDeleted;
+        appState.hiddenContent=appState.hiddenContent||{};appState.hiddenContent[type]=oldHidden;
+        appState.hiddenSections=oldSections;appState.ownerChangeLog=oldLog;populateOwnerContentManager();
+      }
+    }
     function switchOwnerAdminPane(name,btn){document.querySelectorAll(`.owner-admin-pane`).forEach(function(p){p.classList.remove(`is-active`)});document.querySelectorAll(`.owner-admin-tabs button`).forEach(function(b){b.classList.remove(`is-active`)});var pane=document.getElementById(`owner-pane-`+name);if(pane)pane.classList.add(`is-active`);if(btn)btn.classList.add(`is-active`);}
     async function addOwnerSection(){var el=document.getElementById(`owner-new-section-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان السكشن أولاً.`,true);var id=`custom-sec-`+Date.now();appState.customSections.push({id:id,num:`سكشن إضافي`,title:title,topic:`محتوى مضاف`,audioFile:``,summary:``,keyPoints:[],formulas:[],transcript:[],files:[]});appState.ownerOverrides[id]={};appState.currentSectionId=id;try{await persistState(true);populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();logOwnerChange(`إضافة سكشن: `+title);if(el)el.value=``;showToast(`تمت إضافة السكشن ونشره للطلاب.`,false);}catch(e){appState.customSections=appState.customSections.filter(function(x){return x.id!==id;});delete appState.ownerOverrides[id];showToast(`فشل حفظ السكشن سحابياً: `+(e.message||``),true);}}
     async function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);var item={id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]};appState.customLectures.push(item);try{await persistState(true);if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);renderLecturesList();showToast(`تم حفظ المحاضرة ونشرها للطلاب.`,false);}catch(e){appState.customLectures=appState.customLectures.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ المحاضرة سحابياً: `+(e.message||``),true);}}
@@ -4264,29 +4304,58 @@
     async function deleteCurrentCustomSection(){var id=appState.currentSectionId;if(id.indexOf(`custom-sec-`)!==0)return showToast(`الحذف متاح للسكاشن المضافة من لوحة الإدارة فقط.`,true);if(!confirm(`حذف السكشن المضاف نهائيًا؟`))return;var old=appState.customSections.slice(),oldOverrides=appState.ownerOverrides[id];appState.customSections=appState.customSections.filter(function(x){return x.id!==id});delete appState.ownerOverrides[id];try{await persistState(true);logOwnerChange(`حذف `+id);appState.currentSectionId=SECTIONS_DATA[0].id;populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();showToast(`تم حذف السكشن ونشر التغيير.`,false);}catch(e){appState.customSections=old;if(oldOverrides!==undefined)appState.ownerOverrides[id]=oldOverrides;showToast(`فشل حذف السكشن سحابياً: `+(e.message||``),true);}}
     async function uploadOwnerStorageFile(file,folder){if(!ownerAuthVerified||!thermoSupabaseClient)throw new Error(`سجّل دخول المالك أولاً.`);if(!file)throw new Error(`اختر ملفاً أولاً.`);var safeName=file.name.normalize(`NFKD`).replace(/[^a-zA-Z0-9._-]/g,`_`).replace(/_+/g,`_`); if (!safeName || safeName === `.m4a` || safeName === `.mp3`) safeName = `audio-recording` + (file.name.match(/\.[a-zA-Z0-9]{1,8}$/) || [``])[0];var unique=(window.crypto&&typeof window.crypto.randomUUID===`function`)?window.crypto.randomUUID():String(Date.now())+`-`+Math.random().toString(36).slice(2);var path=folder+`/`+unique+`-`+safeName;var uploaded=await thermoSupabaseClient.storage.from(`thermo-files`).upload(path,file,{cacheControl:`3600`,upsert:false,contentType:file.type||`application/octet-stream`});if(uploaded.error)throw uploaded.error;var publicResult=thermoSupabaseClient.storage.from(`thermo-files`).getPublicUrl(path);if(!publicResult||!publicResult.data||!publicResult.data.publicUrl)throw new Error(`تم رفع الملف لكن تعذر إنشاء رابط العرض العام.`);return {path:path,url:publicResult.data.publicUrl,name:file.name};}
     function previewOwnerFile(input,kind){var f=input&&input.files&&input.files[0],out=document.getElementById(`owner-file-status`);if(!f||!out)return;out.textContent=`${kind===`audio`?`صوت`:`PDF`}: ${f.name} — ${(f.size/1024/1024).toFixed(2)} MB. اختر زر الرفع من لوحة المالك لحفظ الملف سحابياً.`;if(kind===`audio`&&f.type.indexOf(`audio/`)===0){var url=URL.createObjectURL(f);var a=document.createElement(`audio`);a.controls=true;a.src=url;out.appendChild(document.createElement(`br`));out.appendChild(a);}}
-    async function addOwnerExam(){var title=document.getElementById(`owner-exam-title`),fileInput=document.getElementById(`owner-exam-pdf-file`),file=fileInput&&fileInput.files?fileInput.files[0]:null,cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);if(!title||!title.value.trim()||!file)return showToast(`اكتب عنوان الامتحان واختر ملف PDF.`,true);if(file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف يجب أن يكون بصيغة PDF.`,true);if(file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);try{showToast(`جارٍ رفع ملف الامتحان إلى التخزين السحابي...`,false);var uploaded=await uploadOwnerStorageFile(file,`exams`);appState.customExams.push({id:`owner-exam-`+Date.now(),title:title.value.trim(),name:uploaded.name,url:uploaded.url,storagePath:uploaded.path,cat:cat?cat.value:`review`,desc:desc?desc.value.trim():``});logOwnerChange(`إضافة امتحان: `+title.value.trim());await persistState(true);renderExamsGrid();title.value=``;fileInput.value=``;if(desc)desc.value=``;showToast(`تم رفع الامتحان وحفظ رابطه للطلاب.`,false);}catch(error){console.error(`Thermodynamics exam upload failed:`,error);showToast(`فشل رفع الامتحان: `+(error&&error.message?error.message:`خطأ غير معروف`),true);}}
+        async function addOwnerExam() {
+      var title=document.getElementById(`owner-exam-title`),fileInput=document.getElementById(`owner-exam-pdf-file`),file=fileInput&&fileInput.files?fileInput.files[0]:null,cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);
+      if(!title||!title.value.trim()||!file)return showToast(`اكتب عنوان الامتحان واختر ملف PDF.`,true);
+      if(file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف يجب أن يكون بصيغة PDF.`,true);
+      if(file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);
+      var uploaded=null,item=null,oldLog=(appState.ownerChangeLog||[]).slice();
+      try {
+        showToast(`جارٍ رفع ملف الامتحان إلى التخزين السحابي...`,false);
+        uploaded=await uploadOwnerStorageFile(file,`exams`);
+        item={id:`owner-exam-`+Date.now(),title:title.value.trim(),name:uploaded.name,url:uploaded.url,storagePath:uploaded.path,cat:cat?cat.value:`review`,desc:desc?desc.value.trim():``};
+        appState.customExams.push(item);
+        logOwnerChange(`إضافة امتحان: `+title.value.trim());
+        await persistState(true);
+        renderExamsGrid();populateOwnerContentManager();title.value=``;fileInput.value=``;if(desc)desc.value=``;
+        showToast(`تم رفع الامتحان وحفظ رابطه للطلاب.`,false);
+      } catch(error) {
+        if(item)appState.customExams=appState.customExams.filter(function(x){return x.id!==item.id;});
+        appState.ownerChangeLog=oldLog;
+        if(uploaded&&uploaded.path){try{await thermoSupabaseClient.storage.from(`thermo-files`).remove([uploaded.path]);}catch(cleanupError){console.warn(`Exam file cleanup failed:`,cleanupError);}}
+        renderExamsGrid();populateOwnerContentManager();
+        console.error(`Thermodynamics exam upload failed:`,error);
+        showToast(`فشل رفع الامتحان ولم يتم اعتماده: `+(error&&error.message?error.message:`خطأ غير معروف`),true);
+      }
+    }
     async function addOwnerQuizQuestion(){var q=document.getElementById(`owner-quiz-question`),opts=[1,2,3,4].map(function(i){return document.getElementById(`owner-quiz-opt`+i).value.trim()}),ans=document.getElementById(`owner-quiz-answer`),ex=document.getElementById(`owner-quiz-explanation`);if(!q||!q.value.trim()||opts.some(function(x){return !x}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);var item={id:`owner-q-`+Date.now(),cat:`firstlaw`,q:q.value.trim(),opts:opts,ans:Number(ans.value),exp:ex?ex.value.trim():``};appState.customQuiz.push(item);try{await persistState(true);logOwnerChange(`إضافة سؤال لاختبر نفسك`);renderQuiz();showToast(`تمت إضافة السؤال ونشره للطلاب.`,false);}catch(e){appState.customQuiz=appState.customQuiz.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ السؤال سحابياً: `+(e.message||``),true);}}
     async function saveOwnerExamNote(){var el=document.getElementById(`owner-exam-note`),old=appState.ownerExamNote;appState.ownerExamNote=el?el.value:``;try{await persistState(true);logOwnerChange(`تحديث ملاحظات الامتحانات`);showToast(`تم حفظ الملاحظات ونشرها للطلاب.`,false);}catch(e){appState.ownerExamNote=old;showToast(`فشل حفظ الملاحظات: `+(e.message||``),true);}}
     async function saveOwnerSiteSettings(){var t=document.getElementById(`owner-site-title`),n=document.getElementById(`owner-site-notice`),old=appState.ownerSettings;appState.ownerSettings={title:t?t.value.trim():``,notice:n?n.value.trim():``};try{await persistState(true);if(appState.ownerSettings.title)document.title=appState.ownerSettings.title;logOwnerChange(`تحديث إعدادات المنصة`);showToast(`تم حفظ الإعدادات ونشرها للطلاب.`,false);}catch(e){appState.ownerSettings=old;showToast(`فشل حفظ الإعدادات: `+(e.message||``),true);}}
     async function removeOwnerDhikr(){if(!appState.customDhikrs.length)return showToast(`لا توجد أذكار مضافة للحذف.`,true);var old=appState.customDhikrs.slice();appState.customDhikrs.pop();try{await persistState(true);dhikrIndex=0;renderDhikr();logOwnerChange(`حذف آخر ذكر مضاف`);showToast(`تم حذف الذكر ونشر التغيير.`,false);}catch(e){appState.customDhikrs=old;showToast(`فشل حفظ حذف الذكر: `+(e.message||``),true);}}
     function downloadOwnerBackup(){var blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),appState:appState},null,2)],{type:`application/json`});var url=URL.createObjectURL(blob),a=document.createElement(`a`);a.href=url;a.download=`thermo-2026-backup.json`;a.click();URL.revokeObjectURL(url);}
-    function restoreOwnerBackup(input){var f=input&&input.files&&input.files[0];if(!f)return;var reader=new FileReader();reader.onload=async function(){try{var data=JSON.parse(reader.result);var saved=data.appState||data;if(!saved||typeof saved!==`object`)throw new Error(`invalid`);if(!confirm(`استبدال بيانات الإدارة الحالية بالنسخة المختارة؟`))return;Object.keys(saved).forEach(function(k){if(k in appState)appState[k]=saved[k]});await persistState(true);logOwnerChange(`استعادة نسخة احتياطية`);populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();showToast(`تمت استعادة النسخة محليًا.`,false);}catch(e){showToast(`ملف النسخة الاحتياطية غير صالح.`,true);}};reader.readAsText(f);}
-
-    document.addEventListener(`keydown`, function(e) {
-      if (e.ctrlKey && e.shiftKey && (e.key === `M` || e.key === `m`)) {
-        e.preventDefault();
-        if (ownerUnlocked) {
-          closeOwnerMode();
-        } else {
-          openOwnerMode();
+        function restoreOwnerBackup(input) {
+      var f=input&&input.files&&input.files[0];if(!f)return;
+      var reader=new FileReader();
+      reader.onload=async function(){
+        var before=JSON.parse(JSON.stringify(appState)),oldLog=(appState.ownerChangeLog||[]).slice();
+        try{
+          var data=JSON.parse(reader.result),saved=data.appState||data;
+          if(!saved||typeof saved!==`object`||Array.isArray(saved))throw new Error(`ملف النسخة الاحتياطية غير صالح.`);
+          if(!confirm(`استبدال بيانات الإدارة الحالية بالنسخة المختارة؟`))return;
+          Object.keys(saved).forEach(function(k){if(k in appState)appState[k]=saved[k];});
+          logOwnerChange(`استعادة نسخة احتياطية`);
+          await persistState(true);
+          populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderExamsGrid();renderQuiz();
+          showToast(`تمت استعادة النسخة الاحتياطية وحفظها سحابياً.`,false);
+        }catch(e){
+          Object.keys(appState).forEach(function(k){if(k in before)appState[k]=before[k];});
+          appState.ownerChangeLog=oldLog;
+          populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderExamsGrid();renderQuiz();
+          showToast(`فشلت استعادة النسخة الاحتياطية: `+(e&&e.message?e.message:`الملف غير صالح أو تعذر الحفظ السحابي.`),true);
         }
-      }
-    });
-
-
-    /* ============================================================
-       THEME MODE
-       ============================================================ */
+      };
+      reader.readAsText(f);
+    }
     function applyTheme(theme) {
       var selected = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", selected);
