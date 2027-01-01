@@ -3359,7 +3359,8 @@
       var hintId = target === `sec` ? `sec-audio-hint` : `lec-audio-hint`;
       var hint = document.getElementById(hintId);
       if (hint) {
-        hint.textContent = `تنبيه: لم يتم العثور على ملف الصوت في المسار الافتراضي (audio/).`;
+        hint.textContent = ``;
+        hint.style.display = `none`;
       }
     }
 
