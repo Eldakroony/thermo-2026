@@ -3079,6 +3079,7 @@
       try {
         validateOwnerAudioFile(file);
         var id = appState.currentSectionId;
+        file = await prepareAudioForCloudUpload(file);
         showToast(`جارٍ رفع تسجيل السكشن إلى التخزين السحابي...`, false);
         var uploaded = await uploadOwnerStorageFile(file, `audio/sections`);
         if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
@@ -3104,6 +3105,7 @@
       try {
         validateOwnerAudioFile(file);
         var id = appState.currentLectureId;
+        file = await prepareAudioForCloudUpload(file);
         showToast(`جارٍ رفع تسجيل المحاضرة إلى التخزين السحابي...`, false);
         var uploaded = await uploadOwnerStorageFile(file, `audio/lectures`);
         if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
@@ -3119,6 +3121,49 @@
         console.error(`Lecture audio upload failed:`, error);
         showToast(`فشل رفع التسجيل: ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
       } finally { if (input) input.value = ``; }
+    }
+
+    async function prepareAudioForCloudUpload(file) {
+      var limit = 48 * 1024 * 1024;
+      if (file.size <= limit) return file;
+      if (!window.MediaRecorder || !(window.AudioContext || window.webkitAudioContext)) throw new Error("الملف أكبر من 48 MB والمتصفح لا يدعم الضغط التلقائي. استخدم Chrome أو Firefox حديثاً.");
+      showToast("حجم التسجيل " + (file.size/1048576).toFixed(1) + " MB. جارٍ ضغطه تلقائياً قبل الرفع...", false);
+      var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+      var audio = document.createElement("audio"), url = URL.createObjectURL(file), chunks = [], recorder = null;
+      try {
+        audio.preload = "auto"; audio.src = url;
+        await new Promise(function(ok,bad){ audio.onloadedmetadata=ok; audio.onerror=function(){bad(new Error("تعذر قراءة التسجيل الصوتي."));}; audio.load(); });
+        var duration=audio.duration;
+        if(!isFinite(duration)||duration<=0) throw new Error("تعذر تحديد مدة التسجيل.");
+        var dest=ctx.createMediaStreamDestination(); dest.channelCount=1;
+        var node=ctx.createMediaElementSource(audio); node.connect(dest); node.connect(ctx.destination);
+        var mime="audio/webm;codecs=opus";
+        if(!MediaRecorder.isTypeSupported(mime)) mime=MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"";
+        if(!mime&&!MediaRecorder.isTypeSupported("audio/webm")) throw new Error("المتصفح لا يدعم صيغة ضغط صوت مناسبة.");
+        var required=Math.floor(limit*8*0.88/duration);
+        if(required<24000) throw new Error("مدة التسجيل طويلة جداً على حد التخزين حتى بعد الضغط.");
+        var rate=Math.max(24000,Math.min(56000,required));
+        recorder=new MediaRecorder(dest.stream,mime?{mimeType:mime,audioBitsPerSecond:rate}:{audioBitsPerSecond:rate});
+        var stopped=new Promise(function(ok,bad){recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};recorder.onerror=function(){bad(new Error("حدث خطأ أثناء ضغط التسجيل."));};recorder.onstop=ok;});
+        await ctx.resume(); recorder.start(1000); await audio.play();
+        var last=0;
+        await new Promise(function(ok,bad){
+          audio.ontimeupdate=function(){var pct=Math.min(99,Math.floor(audio.currentTime/duration*100));if(pct>=last+10){last=Math.floor(pct/10)*10;showToast("جارٍ ضغط التسجيل تلقائياً... "+pct+"%",false);}};
+          audio.onended=ok; audio.onerror=function(){bad(new Error("توقف التسجيل أثناء الضغط."));};
+        });
+        if(recorder.state!=="inactive")recorder.stop(); await stopped;
+        var type=recorder.mimeType||mime||"audio/webm", blob=new Blob(chunks,{type:type});
+        if(!blob.size||blob.size>limit)throw new Error("الحجم بعد الضغط ما زال أكبر من 48 MB. قسّم التسجيل إلى ملفين.");
+        var ext=type.indexOf("mp4")>=0?"m4a":"webm";
+        var base=file.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"_")||"audio-recording";
+        var result=new File([blob],base+"-compressed."+ext,{type:type,lastModified:Date.now()});
+        showToast("اكتمل الضغط: "+(file.size/1048576).toFixed(1)+" → "+(result.size/1048576).toFixed(1)+" MB. جارٍ الرفع...",false);
+        return result;
+      } finally {
+        try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}
+        try{audio.pause();audio.removeAttribute("src");audio.load();}catch(e){}
+        URL.revokeObjectURL(url); try{await ctx.close();}catch(e){}
+      }
     }
 
     function normalizeArabicFilename(name) {
