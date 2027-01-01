@@ -4717,42 +4717,80 @@
     async function loadOwnerVisits() {
       var summary = document.getElementById("owner-visits-summary");
       var list = document.getElementById("owner-visits-list");
-      if (summary) summary.textContent = "جارٍ تحميل سجل الزيارات...";
-      if (list) list.textContent = "";
+      if (summary) summary.textContent = "جارٍ تحميل الأجهزة المسجلة...";
+      if (list) list.replaceChildren();
       try {
         if (!ownerUnlocked || !ownerAuthVerified || !thermoSupabaseClient) throw new Error("يلزم تسجيل دخول المالك أولاً.");
         var result = await thermoSupabaseClient.from("thermo_visits")
           .select("visitor_id,visited_at,page,page_title,device_type,user_agent")
-          .order("visited_at",{ascending:false}).limit(250);
+          .order("visited_at",{ascending:false}).limit(1000);
         if (result.error) throw result.error;
         var rows = result.data || [];
-        var unique = new Set(rows.map(function(row){return row.visitor_id;})).size;
-        if (summary) summary.textContent = "آخر " + rows.length + " زيارة معروضة · " + unique + " متصفحًا مميزًا ضمن النتائج.";
+        var devices = Object.create(null);
+        rows.forEach(function(row,index){
+          var id = String(row.visitor_id || "").trim();
+          if (!id) id = "unknown-" + index;
+          if (!devices[id]) devices[id] = {
+            id:id, visits:0, firstSeen:row.visited_at || null, lastSeen:row.visited_at || null,
+            deviceType:row.device_type || "unknown", userAgent:row.user_agent || "",
+            pages:Object.create(null)
+          };
+          var device = devices[id];
+          device.visits++;
+          if (row.visited_at && (!device.firstSeen || new Date(row.visited_at) < new Date(device.firstSeen))) device.firstSeen=row.visited_at;
+          if (row.visited_at && (!device.lastSeen || new Date(row.visited_at) > new Date(device.lastSeen))) {
+            device.lastSeen=row.visited_at;
+            device.deviceType=row.device_type || device.deviceType;
+            device.userAgent=row.user_agent || device.userAgent;
+          }
+          var page = row.page_title || row.page || "غير محدد";
+          device.pages[page]=true;
+        });
+        var grouped = Object.keys(devices).map(function(id){return devices[id];});
+        grouped.sort(function(a,b){return new Date(b.lastSeen||0)-new Date(a.lastSeen||0);});
+        if (summary) summary.textContent = "عدد الأجهزة والمتصفحات المميزة: " + grouped.length + " · إجمالي الزيارات المسجلة: " + rows.length + (rows.length >= 1000 ? " · يتم عرض أحدث 1000 زيارة فقط" : "");
         if (!list) return;
-        if (!rows.length) { list.textContent = "لا توجد زيارات مسجلة حتى الآن."; return; }
-        var table = document.createElement("table");
-        table.style.width = "100%";
-        table.style.borderCollapse = "collapse";
-        var head = document.createElement("tr");
-        ["وقت الزيارة","المعرّف","القسم","الجهاز","المتصفح"].forEach(function(label){
-          var th=document.createElement("th");th.textContent=label;th.style.padding="9px";th.style.textAlign="right";head.appendChild(th);
+        if (!grouped.length) { list.textContent = "لا توجد أجهزة مسجلة حتى الآن."; return; }
+        var wrap=document.createElement("div");
+        wrap.style.display="grid";
+        wrap.style.gridTemplateColumns="repeat(auto-fit,minmax(250px,1fr))";
+        wrap.style.gap="12px";
+        grouped.forEach(function(device,index){
+          var card=document.createElement("article");
+          card.style.cssText="border:1px solid var(--outline);border-radius:16px;padding:14px;background:var(--surface,transparent);min-width:0";
+          var top=document.createElement("div");
+          top.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px";
+          var name=document.createElement("strong");
+          var type=device.deviceType==="mobile"?"موبايل":device.deviceType==="tablet"?"تابلت":device.deviceType==="desktop"?"كمبيوتر":"جهاز غير محدد";
+          name.textContent=(index+1)+". "+type;
+          var count=document.createElement("span");
+          count.textContent=device.visits+" زيارة";
+          count.style.cssText="font-size:12px;border-radius:20px;padding:4px 9px;background:var(--primary-container);color:var(--on-surface)";
+          top.append(name,count);
+          card.appendChild(top);
+          var browser=document.createElement("div");
+          browser.textContent="المتصفح: "+getThermoBrowserName(device.userAgent);
+          browser.style.marginBottom="7px";
+          card.appendChild(browser);
+          var idLine=document.createElement("div");
+          idLine.textContent="معرّف الجهاز: "+(device.id.length>18?device.id.slice(0,8)+"…"+device.id.slice(-5):device.id);
+          idLine.style.cssText="font-size:12px;opacity:.75;direction:ltr;text-align:right;margin-bottom:9px";
+          card.appendChild(idLine);
+          var first=document.createElement("div");
+          first.textContent="أول زيارة: "+(device.firstSeen?new Date(device.firstSeen).toLocaleString("ar-EG"):"—");
+          first.style.cssText="font-size:12px;margin:5px 0";
+          card.appendChild(first);
+          var last=document.createElement("div");
+          last.textContent="آخر نشاط: "+(device.lastSeen?new Date(device.lastSeen).toLocaleString("ar-EG"):"—");
+          last.style.cssText="font-size:12px;margin:5px 0";
+          card.appendChild(last);
+          var pages=document.createElement("div");
+          pages.textContent="الأقسام: "+Object.keys(device.pages).join("، ");
+          pages.style.cssText="font-size:12px;line-height:1.7;margin-top:8px;padding-top:8px;border-top:1px solid var(--outline)";
+          card.appendChild(pages);
+          wrap.appendChild(card);
         });
-        table.appendChild(head);
-        rows.forEach(function(row){
-          var tr=document.createElement("tr");
-          var values=[
-            row.visited_at ? new Date(row.visited_at).toLocaleString("ar-EG") : "—",
-            String(row.visitor_id || "").slice(0,8) + "…",
-            row.page_title || row.page || "—",
-            row.device_type === "mobile" ? "موبايل" : row.device_type === "tablet" ? "تابلت" : row.device_type === "desktop" ? "كمبيوتر" : "غير محدد",
-            getThermoBrowserName(row.user_agent)
-          ];
-          values.forEach(function(value){
-            var td=document.createElement("td");td.textContent=value;td.style.padding="9px";td.style.borderTop="1px solid var(--outline)";tr.appendChild(td);
-          });
-          table.appendChild(tr);
-        });
-        list.replaceChildren(table);
+        list.replaceChildren(wrap);
       } catch (e) {
         if (summary) summary.textContent = "تعذر تحميل السجل: " + (e.message || "خطأ غير معروف");
       }
