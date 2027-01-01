@@ -1459,6 +1459,7 @@
     #tab-btn-forum,
     #view-forum,
     .global-account-menu-wrap { display:none !important; }
+.attachment-lists-grid{display:grid;gap:14px}.attachment-list-card{padding:14px;border:1px solid var(--outline-variant);border-radius:14px;background:var(--surface-container-low)}.attachment-list-card h3{margin:0 0 12px}.owner-attachment-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--outline-variant)}.owner-attachment-list-row:last-child{border-bottom:0}.owner-attachment-list-row span{flex:1;min-width:180px}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#173b57">
@@ -1718,8 +1719,15 @@
         </div>
       </div>
       <div id="owner-pane-files" class="owner-admin-pane inner-card owner-edit-panel">
-        <h3>إضافة ملفات للطلاب في أي مكان</h3><p class="owner-status">ارفع ملفات PDF أو Word أو صورًا أو غيرها، وحدد ظهورها في سكشن أو محاضرة أو في الملفات العامة. الرفع متاح للمالك فقط.</p>
-        <div class="field-group"><label class="field-label" for="owner-attachment-target-type">مكان ظهور الملف</label><select id="owner-attachment-target-type" class="select-input" onchange="populateAttachmentTargets()"><option value="global">ملفات عامة لكل الطلاب</option><option value="section">داخل سكشن محدد</option><option value="lecture">داخل محاضرة محددة</option><option value="exam">داخل قسم الامتحانات والمراجعات</option></select></div>
+        <h3>إدارة قوائم ومرفقات الطلاب</h3><p class="owner-status">أنشئ قوائم بأسماء من اختيارك، ثم أضف الملفات داخل القائمة المناسبة. القوائم الفارغة لا تظهر للطلاب.</p>
+        <div class="inner-card" style="margin:12px 0;padding:14px;border:1px solid var(--outline-variant);border-radius:12px">
+          <h4>إنشاء قائمة جديدة</h4>
+          <div class="field-group"><label class="field-label" for="owner-attachment-list-name">اسم القائمة</label><input id="owner-attachment-list-name" class="text-input" maxlength="80" placeholder="مثال: مراجع إضافية أو ملفات المراجعة"></div>
+          <button type="button" class="btn-primary btn-sm" onclick="createOwnerAttachmentList()">إنشاء القائمة</button>
+          <div id="owner-attachment-lists-manage" class="owner-log" style="margin-top:12px">لا توجد قوائم مضافة.</div>
+        </div>
+        <h4>إضافة ملف داخل قائمة</h4>
+        <div class="field-group"><label class="field-label" for="owner-attachment-target-type">مكان ظهور الملف</label><select id="owner-attachment-target-type" class="select-input" onchange="populateAttachmentTargets()"><option value="list">داخل قائمة مخصصة</option><option value="global">ملفات عامة لكل الطلاب (قديمة)</option><option value="section">داخل سكشن محدد</option><option value="lecture">داخل محاضرة محددة</option><option value="exam">داخل قسم الامتحانات والمراجعات</option></select></div>
         <div class="field-group" id="owner-attachment-target-wrap" hidden><label class="field-label" for="owner-attachment-target">اختر المكان</label><select id="owner-attachment-target" class="select-input"></select></div>
         <div class="field-group"><label class="field-label" for="owner-attachment-title">اسم أو وصف الملف (اختياري)</label><input id="owner-attachment-title" class="text-input" maxlength="120" placeholder="مثال: ورقة قوانين أو حل مسائل"></div>
         <div class="field-group"><label class="field-label" for="owner-attachment-input">اختيار الملف</label><input id="owner-attachment-input" class="text-input" type="file" onchange="uploadStudentAttachment(this)"></div>
@@ -1821,7 +1829,7 @@
       <div class="field-group"><label class="field-label" for="global-study-search">بحث شامل في المنصة</label><input id="global-study-search" class="text-input" type="search" placeholder="ابحث عن سكشن أو محاضرة أو موضوع..." oninput="runGlobalStudySearch(this.value)"></div>
       <div id="global-study-results" class="global-search-results" aria-live="polite"></div>
     </section>
-    <section class="tile" aria-label="ملفات إضافية"><h3 style="margin:0">ملفات ومرفقات إضافية</h3><p class="audio-hint">ملفات يضيفها المالك لتكون متاحة لكل الطلاب.</p><div id="global-attachments-list" class="cards-grid"></div></section>
+    <section id="student-attachment-lists" class="tile" aria-label="مكتبة المرفقات" hidden><div id="student-attachment-lists-content" class="attachment-lists-grid"></div></section>
     <section id="study-help-panel" class="tile" hidden>
       <div class="audio-meta-row"><div><span class="eyebrow">دليل الاستخدام</span><h2 style="margin:0">تستخدم المنصة إزاي؟</h2></div><button class="btn-secondary btn-sm" onclick="toggleStudyHelp(false)">إغلاق</button></div>
       <ol class="study-help-list"><li>اختار السكشن أو المحاضرة واستخدم البحث للوصول للمحتوى.</li><li>افتح التسجيل أو الملخص أو التفريغ أو الملفات من صفحة المحتوى.</li><li>حدد السكشن كمكتمل بعد المذاكرة.</li><li>اضغط ☆ لحفظ المحتوى في المفضلة.</li><li>مساحتك الدراسية تعرض تقدمك وآخر مشاهدة والمفضلة على نفس الجهاز.</li><li>صدّر سجل المذاكرة للاحتفاظ بنسخة منه.</li></ol>
@@ -3073,6 +3081,7 @@
       quizAnswers: {},
       ownerOverrides: {},
       customAttachments: [],
+      customAttachmentLists: [],
       customDhikrs: [],
       customSections: [],
       customLectures: [],
@@ -3104,11 +3113,76 @@
     function runGlobalStudySearch(query){var value=String(query||"");if(globalStudySearchTimer)clearTimeout(globalStudySearchTimer);globalStudySearchTimer=setTimeout(function(){runGlobalStudySearchNow(value);},140);}
     function runGlobalStudySearchNow(query){var box=document.getElementById("global-study-results");if(!box)return;var q=String(query||"").trim().toLowerCase();box.replaceChildren();if(q.length<2)return;var items=[];SECTIONS_DATA.concat(appState.customSections||[]).forEach(function(x){var v=getSectionMerged(x),t=[v.num,v.title,v.topic,v.summary,(v.transcript||[]).join(" ")].join(" ").toLowerCase();if(t.indexOf(q)>=0)items.push({type:"section",id:v.id,title:(v.num||"")+" — "+v.title,sub:"سكشن"});});LECTURES_DATA.concat(appState.customLectures||[]).forEach(function(x){var v=Object.assign({},x,(appState.ownerOverrides&&appState.ownerOverrides[x.id])||{}),t=[v.num,v.title,v.summary,(v.transcript||[]).join(" ")].join(" ").toLowerCase();if(t.indexOf(q)>=0)items.push({type:"lecture",id:v.id,title:(v.num||"")+" — "+v.title,sub:"محاضرة"});});EXAMS_DATA.concat(appState.customExams||[]).forEach(function(x){var t=[x.title,x.name,x.desc,x.type].join(" ").toLowerCase();if(t.indexOf(q)>=0)items.push({type:"exam",id:x.id||x.name,title:x.title||x.name||"ملف امتحان",sub:"امتحان أو مرجع"});});items.slice(0,15).forEach(function(x){var b=document.createElement("button");b.type="button";b.className="global-search-result";b.textContent=x.sub+" · "+x.title;b.onclick=function(){if(x.type==="section"){switchMainView("sections");selectSection(x.id);}else if(x.type==="lecture"){switchMainView("lectures");selectLecture(x.id);}else{switchMainView("exams");}};box.appendChild(b);});if(!items.length)box.textContent="لا توجد نتائج مطابقة.";}
     async function submitStudentNote(){var name=document.getElementById("student-note-name"),context=document.getElementById("student-note-context"),message=document.getElementById("student-note-message"),body=String(message&&message.value||"").trim();if(body.length<2)return showToast("اكتب ملاحظة واضحة قبل الإرسال.",true);if(!thermoSupabaseClient)return showToast("إرسال الملاحظات غير متاح حاليًا.",true);try{var x=await thermoSupabaseClient.from("thermo_student_notes").insert({visitor_id:getThermoVisitorId(),student_name:String(name&&name.value||"").trim().slice(0,80)||null,context:String(context&&context.value||"عام").trim().slice(0,160)||"عام",message:body.slice(0,2000)});if(x.error)throw x.error;if(message)message.value="";showToast("وصلت ملاحظتك للمالك بنجاح.",false);}catch(e){showToast("تعذر إرسال الملاحظة: "+e.message,true);}}
-    function populateAttachmentTargets(){var type=document.getElementById("owner-attachment-target-type"),wrap=document.getElementById("owner-attachment-target-wrap"),sel=document.getElementById("owner-attachment-target");if(!type||!sel)return;var t=type.value,items=t==="section"?SECTIONS_DATA.concat(appState.customSections||[]):(t==="lecture"?LECTURES_DATA.concat(appState.customLectures||[]):EXAMS_DATA.concat(appState.customExams||[]));if(wrap)wrap.hidden=t==="global";sel.innerHTML=items.map(function(x){return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml((x.num||"")+" — "+(x.title||x.topic||x.id))+'</option>';}).join("");}
+    function populateAttachmentTargets(){var type=document.getElementById("owner-attachment-target-type"),wrap=document.getElementById("owner-attachment-target-wrap"),sel=document.getElementById("owner-attachment-target");if(!type||!sel)return;var t=type.value,items=t==="list"?(appState.customAttachmentLists||[]):(t==="section"?SECTIONS_DATA.concat(appState.customSections||[]):(t==="lecture"?LECTURES_DATA.concat(appState.customLectures||[]):EXAMS_DATA.concat(appState.customExams||[])));if(wrap)wrap.hidden=t==="global";sel.innerHTML=items.map(function(x){return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml((x.num||"")+" — "+(x.title||x.topic||x.name||x.id))+'</option>';}).join("");if(t==="list"&&!items.length)sel.innerHTML='<option value="">أنشئ قائمة أولاً</option>';}
+    function renderStudentAttachmentLists(){
+      var section=document.getElementById("student-attachment-lists"),container=document.getElementById("student-attachment-lists-content");
+      if(!section||!container)return;
+      var lists=appState.customAttachmentLists||[],files=appState.customAttachments||[],visible=lists.map(function(list){return {list:list,files:files.filter(function(file){return file.targetType==="list"&&file.targetId===list.id;})};}).filter(function(x){return x.files.length>0;});
+      container.replaceChildren();
+      if(!visible.length){section.hidden=true;return;}
+      section.hidden=false;
+      visible.forEach(function(group){
+        var card=document.createElement("article");card.className="attachment-list-card";
+        var heading=document.createElement("h3");heading.textContent=group.list.name||"ملفات إضافية";card.appendChild(heading);
+        var grid=document.createElement("div");grid.className="cards-grid";
+        group.files.forEach(function(file){
+          var item=document.createElement("article");item.className="file-card";
+          var info=document.createElement("div"),tag=document.createElement("span"),title=document.createElement("h4"),filename=document.createElement("p");
+          tag.className="file-type-chip";tag.textContent="ملف";
+          title.textContent=file.title||file.name||"مرفق";
+          filename.textContent=file.name||"";
+          info.append(tag,title,filename);
+          var actions=document.createElement("div");actions.className="file-actions";
+          var link=document.createElement("a");link.className="btn-primary btn-sm";link.href=file.url;link.target="_blank";link.rel="noopener";link.textContent="فتح / تنزيل";
+          actions.appendChild(link);item.append(info,actions);grid.appendChild(item);
+        });
+        card.appendChild(grid);container.appendChild(card);
+      });
+    }
+    async function createOwnerAttachmentList(){
+      if(!ownerAuthVerified||!ownerUnlocked)return showToast("سجّل دخول المالك أولاً.",true);
+      var input=document.getElementById("owner-attachment-list-name"),name=String(input&&input.value||"").trim();
+      if(!name)return showToast("اكتب اسم القائمة أولاً.",true);
+      var old=(appState.customAttachmentLists||[]).slice(),list={id:"attachment-list-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),name:name.slice(0,80),createdAt:new Date().toISOString()};
+      appState.customAttachmentLists=old.concat([list]);
+      try{logOwnerChange("إنشاء قائمة مرفقات: "+list.name);await persistState(true);if(input)input.value="";renderOwnerAttachmentListsManage();populateAttachmentTargets();showToast("تم إنشاء القائمة وحفظها.",false);}
+      catch(e){appState.customAttachmentLists=old;renderOwnerAttachmentListsManage();showToast("تعذر إنشاء القائمة: "+(e.message||"خطأ غير معروف"),true);}
+    }
+    async function renameOwnerAttachmentList(id){
+      if(!ownerAuthVerified||!ownerUnlocked)return showToast("سجّل دخول المالك أولاً.",true);
+      var list=(appState.customAttachmentLists||[]).find(function(x){return x.id===id;});if(!list)return;
+      var name=prompt("اكتب الاسم الجديد للقائمة:",list.name||"");if(name===null)return;name=name.trim();if(!name)return showToast("اسم القائمة لا يمكن أن يكون فارغاً.",true);
+      var old=list.name;list.name=name.slice(0,80);
+      try{logOwnerChange("إعادة تسمية قائمة مرفقات: "+old+" ← "+list.name);await persistState(true);renderOwnerAttachmentListsManage();renderStudentAttachmentLists();populateAttachmentTargets();showToast("تم تعديل اسم القائمة.",false);}
+      catch(e){list.name=old;showToast("تعذر تعديل اسم القائمة: "+(e.message||"خطأ غير معروف"),true);}
+    }
+    async function deleteOwnerAttachmentList(id){
+      if(!ownerAuthVerified||!ownerUnlocked)return showToast("سجّل دخول المالك أولاً.",true);
+      var list=(appState.customAttachmentLists||[]).find(function(x){return x.id===id;});if(!list)return;
+      var count=(appState.customAttachments||[]).filter(function(x){return x.targetType==="list"&&x.targetId===id;}).length;
+      if(count)return showToast("لا يمكن حذف القائمة قبل حذف الملفات الموجودة بداخلها من قائمة الملفات المضافة.",true);
+      if(!confirm("حذف قائمة «"+list.name+"»؟"))return;
+      var old=(appState.customAttachmentLists||[]).slice();appState.customAttachmentLists=old.filter(function(x){return x.id!==id;});
+      try{logOwnerChange("حذف قائمة مرفقات: "+list.name);await persistState(true);renderOwnerAttachmentListsManage();populateAttachmentTargets();showToast("تم حذف القائمة.",false);}
+      catch(e){appState.customAttachmentLists=old;showToast("تعذر حذف القائمة: "+(e.message||"خطأ غير معروف"),true);}
+    }
+    function renderOwnerAttachmentListsManage(){
+      var el=document.getElementById("owner-attachment-lists-manage");if(!el)return;
+      var lists=appState.customAttachmentLists||[],files=appState.customAttachments||[];
+      el.replaceChildren();
+      if(!lists.length){el.textContent="لا توجد قوائم مضافة.";return;}
+      lists.forEach(function(list){
+        var row=document.createElement("div");row.className="owner-attachment-list-row";
+        var label=document.createElement("span");label.textContent=list.name+" · "+files.filter(function(x){return x.targetType==="list"&&x.targetId===list.id;}).length+" ملف";
+        var rename=document.createElement("button");rename.type="button";rename.className="btn-secondary btn-sm";rename.textContent="تغيير الاسم";rename.onclick=function(){renameOwnerAttachmentList(list.id);};
+        var remove=document.createElement("button");remove.type="button";remove.className="btn-danger btn-sm";remove.textContent="حذف القائمة";remove.onclick=function(){deleteOwnerAttachmentList(list.id);};
+        row.append(label,rename,remove);el.appendChild(row);
+      });
+    }
     function renderStudentAttachments(containerId,type,id){var el=document.getElementById(containerId);if(!el)return;el.querySelectorAll(".uploaded-student-attachment,.attachment-empty-state").forEach(function(x){x.remove();});var rows=(appState.customAttachments||[]).filter(function(x){return x.targetType===type&&(type==="global"||x.targetId===id);});if(!rows.length){if(type==="global")el.innerHTML='<p class="audio-hint attachment-empty-state">لا توجد ملفات عامة مضافة حاليًا.</p>';return;}var html=rows.map(function(x){return '<article class="file-card uploaded-student-attachment"><div><span class="file-type-chip">ملف مضاف</span><h4>'+escapeOwnerHtml(x.title||x.name)+'</h4><p>'+escapeOwnerHtml(x.name)+'</p></div><div class="file-actions"><a class="btn-primary btn-sm" href="'+escapeOwnerHtml(x.url)+'" target="_blank" rel="noopener" download>فتح / تنزيل</a></div></article>';}).join("");el.insertAdjacentHTML("beforeend",html);}
-    async function uploadStudentAttachment(input){var file=input&&input.files&&input.files[0],status=document.getElementById("owner-attachment-status"),type=document.getElementById("owner-attachment-target-type"),target=document.getElementById("owner-attachment-target"),title=document.getElementById("owner-attachment-title");if(!file)return;if(!ownerAuthVerified)return showToast("رفع الملفات متاح للمالك فقط.",true);var t=type?type.value:"global",id=t==="global"?"":(target?target.value:"");if(t!=="global"&&!id)return showToast("اختار السكشن أو المحاضرة أولًا.",true);var uploaded=null,old=(appState.customAttachments||[]).slice();try{if(status)status.textContent="جارٍ رفع الملف...";uploaded=await uploadOwnerStorageFile(file,"resources/"+t);appState.customAttachments=old.concat([{targetType:t,targetId:id,name:file.name,title:String(title&&title.value||"").trim()||file.name,url:uploaded.url,path:uploaded.path,size:file.size,addedAt:new Date().toISOString()}]);logOwnerChange("إضافة ملف للطلاب: "+file.name);await persistState(true);renderStudentAttachments("global-attachments-list","global","");renderStudentAttachments("sec-files-grid","section",appState.currentSectionId);renderStudentAttachments("lec-files-grid","lecture",appState.currentLectureId);renderStudentAttachments("exam-attachments-list","exam","");renderOwnerAttachmentsManage();if(status)status.textContent="تم رفع الملف وحفظه للطلاب.";if(title)title.value="";showToast("تم رفع الملف ونشره للطلاب.",false);}catch(e){appState.customAttachments=old;if(uploaded&&uploaded.path){try{await thermoSupabaseClient.storage.from("thermo-files").remove([uploaded.path]);}catch(ignore){}}if(status)status.textContent="فشل رفع الملف: "+e.message;showToast("فشل رفع الملف: "+e.message,true);}finally{if(input)input.value="";}}
-    function renderOwnerAttachmentsManage(){var el=document.getElementById("owner-attachments-manage");if(!el)return;var rows=appState.customAttachments||[];el.innerHTML=rows.map(function(x,i){return '<p>'+escapeOwnerHtml(x.title||x.name)+' — '+escapeOwnerHtml(x.targetType==="global"?"عام":x.targetType==="section"?"سكشن":x.targetType==="lecture"?"محاضرة":"الامتحانات")+' <button class="btn-danger btn-sm" onclick="removeStudentAttachment('+i+')">حذف</button></p>';}).join("")||"لا توجد ملفات مضافة.";}
-    async function removeStudentAttachment(index){if(!ownerAuthVerified)return showToast("سجّل دخول المالك.",true);var old=(appState.customAttachments||[]).slice(),item=old[index];if(!item)return;appState.customAttachments=old.filter(function(_,i){return i!==index;});try{await persistState(true);if(item.path)await thermoSupabaseClient.storage.from("thermo-files").remove([item.path]);renderOwnerAttachmentsManage();renderStudentAttachments("global-attachments-list","global","");renderStudentAttachments("sec-files-grid","section",appState.currentSectionId);renderStudentAttachments("lec-files-grid","lecture",appState.currentLectureId);renderStudentAttachments("exam-attachments-list","exam","");showToast("تم حذف الملف.",false);}catch(e){appState.customAttachments=old;showToast("تعذر حذف الملف: "+e.message,true);}}
+    async function uploadStudentAttachment(input){var file=input&&input.files&&input.files[0],status=document.getElementById("owner-attachment-status"),type=document.getElementById("owner-attachment-target-type"),target=document.getElementById("owner-attachment-target"),title=document.getElementById("owner-attachment-title");if(!file)return;if(!ownerAuthVerified)return showToast("رفع الملفات متاح للمالك فقط.",true);var t=type?type.value:"global",id=t==="global"?"":(target?target.value:"");if(t!=="global"&&!id)return showToast(t==="list"?"أنشئ قائمة واخترها أولاً.":"اختار السكشن أو المحاضرة أولًا.",true);if(t==="list"&&!(appState.customAttachmentLists||[]).some(function(x){return x.id===id;}))return showToast("القائمة المحددة غير موجودة.",true);var uploaded=null,old=(appState.customAttachments||[]).slice();try{if(status)status.textContent="جارٍ رفع الملف...";uploaded=await uploadOwnerStorageFile(file,"resources/"+t);appState.customAttachments=old.concat([{targetType:t,targetId:id,name:file.name,title:String(title&&title.value||"").trim()||file.name,url:uploaded.url,path:uploaded.path,size:file.size,addedAt:new Date().toISOString()}]);logOwnerChange("إضافة ملف للطلاب: "+file.name);await persistState(true);renderStudentAttachmentLists();renderStudentAttachments("sec-files-grid","section",appState.currentSectionId);renderStudentAttachments("lec-files-grid","lecture",appState.currentLectureId);renderStudentAttachments("exam-attachments-list","exam","");renderOwnerAttachmentsManage();renderOwnerAttachmentListsManage();if(status)status.textContent="تم رفع الملف وحفظه للطلاب.";if(title)title.value="";showToast("تم رفع الملف ونشره للطلاب.",false);}catch(e){appState.customAttachments=old;if(uploaded&&uploaded.path){try{await thermoSupabaseClient.storage.from("thermo-files").remove([uploaded.path]);}catch(ignore){}}if(status)status.textContent="فشل رفع الملف: "+e.message;showToast("فشل رفع الملف: "+e.message,true);}finally{if(input)input.value="";}}
+    function renderOwnerAttachmentsManage(){var el=document.getElementById("owner-attachments-manage");if(!el)return;var rows=appState.customAttachments||[];el.innerHTML=rows.map(function(x,i){var list=(appState.customAttachmentLists||[]).find(function(v){return v.id===x.targetId;});var place=x.targetType==="list"?(list?"قائمة: "+list.name:"قائمة غير موجودة"):(x.targetType==="global"?"عام":x.targetType==="section"?"سكشن":x.targetType==="lecture"?"محاضرة":"الامتحانات");return '<p>'+escapeOwnerHtml(x.title||x.name)+' — '+escapeOwnerHtml(place)+' <button class="btn-danger btn-sm" onclick="removeStudentAttachment('+i+')">حذف</button></p>';}).join("")||"لا توجد ملفات مضافة.";}
+    async function removeStudentAttachment(index){if(!ownerAuthVerified)return showToast("سجّل دخول المالك.",true);var old=(appState.customAttachments||[]).slice(),item=old[index];if(!item)return;appState.customAttachments=old.filter(function(_,i){return i!==index;});try{await persistState(true);if(item.path)await thermoSupabaseClient.storage.from("thermo-files").remove([item.path]);renderOwnerAttachmentsManage();renderOwnerAttachmentListsManage();renderStudentAttachmentLists();renderStudentAttachments("sec-files-grid","section",appState.currentSectionId);renderStudentAttachments("lec-files-grid","lecture",appState.currentLectureId);renderStudentAttachments("exam-attachments-list","exam","");showToast("تم حذف الملف.",false);}catch(e){appState.customAttachments=old;showToast("تعذر حذف الملف: "+e.message,true);}}
     async function submitContentFeedback(type,ratingId,commentId){if(!thermoSupabaseClient)return showToast("التقييم غير متاح حاليًا.",true);var rEl=document.getElementById(ratingId),cEl=document.getElementById(commentId),id=type==="section"?appState.currentSectionId:appState.currentLectureId,rating=Number(rEl&&rEl.value),comment=String(cEl&&cEl.value||"").trim();if(!Number.isInteger(rating)||rating<1||rating>5)return showToast("اختار تقييمًا صحيحًا.",true);try{var x=await thermoSupabaseClient.from("thermo_feedback").insert({visitor_id:getThermoVisitorId(),item_type:type,item_id:String(id),rating:rating,comment:comment||null});if(x.error)throw x.error;if(cEl)cEl.value="";showToast("شكرًا، تم إرسال تقييمك.",false);}catch(e){showToast("تعذر إرسال التقييم: "+e.message,true);}}
     function installClientErrorLogging(){if(window.__thermoErrorLogReady)return;window.__thermoErrorLogReady=true;var recent={};function send(msg){if(!thermoSupabaseClient)return;var m=String(msg||"خطأ غير محدد").slice(0,450),k=m+"|"+appState.activeView,n=Date.now();if(recent[k]&&n-recent[k]<30000)return;recent[k]=n;thermoSupabaseClient.from("thermo_client_errors").insert({visitor_id:getThermoVisitorId(),page:String(appState.activeView||"unknown"),message:m}).then(function(){},function(){});}window.addEventListener("error",function(e){send(e.message||"JavaScript error");});window.addEventListener("unhandledrejection",function(e){send(e.reason&&e.reason.message?e.reason.message:String(e.reason||"Unhandled promise rejection"));});}
     async function loadOwnerAnalytics(){var el=document.getElementById("owner-analytics-summary");if(el)el.textContent="جارٍ التحميل...";try{if(!ownerAuthVerified||!ownerUnlocked)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_visits").select("visited_at,page_title,device_type").order("visited_at",{ascending:false}).limit(500);if(x.error)throw x.error;var rows=x.data||[],p={},d={};rows.forEach(function(v){p[v.page_title||"غير محدد"]=(p[v.page_title||"غير محدد"]||0)+1;d[v.device_type||"غير محدد"]=(d[v.device_type||"غير محدد"]||0)+1;});if(el)el.textContent="آخر "+rows.length+" زيارة. الصفحات: "+Object.keys(p).map(function(k){return k+" "+p[k];}).join(" · ")+" | الأجهزة: "+Object.keys(d).map(function(k){return k+" "+d[k];}).join(" · ");}catch(e){if(el)el.textContent="تعذر التحميل: "+e.message;}}
@@ -3192,6 +3266,8 @@
         completedSections: appState.completedSections,
         quizAnswers: appState.quizAnswers,
         ownerOverrides: appState.ownerOverrides,
+        customAttachments: appState.customAttachments || [],
+        customAttachmentLists: appState.customAttachmentLists || [],
         customDhikrs: appState.customDhikrs,
         customSections: appState.customSections,
         customLectures: appState.customLectures,
@@ -3214,6 +3290,8 @@
       if (saved.completedSections) appState.completedSections = saved.completedSections;
       if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
       if (saved.ownerOverrides) appState.ownerOverrides = saved.ownerOverrides;
+      if (Array.isArray(saved.customAttachments)) appState.customAttachments = saved.customAttachments;
+      if (Array.isArray(saved.customAttachmentLists)) appState.customAttachmentLists = saved.customAttachmentLists;
       if (Array.isArray(saved.customDhikrs)) appState.customDhikrs = saved.customDhikrs;
       if (Array.isArray(saved.customSections)) appState.customSections = saved.customSections;
       if (Array.isArray(saved.customLectures)) appState.customLectures = saved.customLectures;
@@ -3276,6 +3354,8 @@
       // Explicit allowlist: never publish owner audit logs or student-specific progress/answers.
       return {
         ownerOverrides: appState.ownerOverrides || {},
+        customAttachments: appState.customAttachments || [],
+        customAttachmentLists: appState.customAttachmentLists || [],
         customDhikrs: appState.customDhikrs || [],
         customSections: appState.customSections || [],
         customLectures: appState.customLectures || [],
@@ -4728,7 +4808,7 @@
       document.querySelectorAll('.owner-edit-panel').forEach(function(panel){panel.classList.remove('is-visible');});
       document.querySelectorAll('.owner-admin-pane').forEach(function(pane){pane.classList.remove('is-active');});
       if(!target)return;
-      if(target==="files"){populateAttachmentTargets();renderOwnerAttachmentsManage();}
+      if(target==="files"){populateAttachmentTargets();renderOwnerAttachmentsManage();renderOwnerAttachmentListsManage();renderStudentAttachmentLists();}
       var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'},analytics:{pane:'analytics',panel:'owner-pane-analytics'},feedback:{pane:'feedback',panel:'owner-pane-feedback'},errors:{pane:'errors',panel:'owner-pane-errors'},security:{pane:'security',panel:'owner-pane-security'},forum:{pane:'forum',panel:'owner-pane-forum'}};
       var route=routes[target];if(!route)return;
       if(route.pane)switchOwnerAdminPane(route.pane,null);
