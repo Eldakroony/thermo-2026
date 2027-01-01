@@ -2684,7 +2684,7 @@
       if (Array.isArray(saved.ownerChangeLog)) appState.ownerChangeLog = saved.ownerChangeLog;
     }
 
-    async function persistState() {
+    async function persistState(requireCloudSave) {
       var state = getPersistableAppState();
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
@@ -2697,16 +2697,21 @@
       }
 
       // Cloud writes are restricted to a session that has passed the owner-role check.
-      if (ownerAuthVerified && thermoSupabaseClient) {
-        try {
-          var cloudWrite = await thermoSupabaseClient
-            .from(`thermo_app_state`)
-            .upsert({ id: 1, state: state, updated_at: new Date().toISOString() }, { onConflict: `id` });
-          if (cloudWrite.error) throw cloudWrite.error;
-        } catch (cloudError) {
-          console.error(`Thermodynamics cloud save failed:`, cloudError);
-          showToast(`تعذر حفظ التعديلات سحابيًا. احتفظ بنسخة احتياطية وراجع الاتصال.`, true);
-        }
+      if (!ownerAuthVerified || !thermoSupabaseClient) {
+        if (requireCloudSave) throw new Error(`جلسة المالك غير متصلة بالتخزين السحابي. سجّل الدخول مرة أخرى.`);
+        return false;
+      }
+      try {
+        var cloudWrite = await thermoSupabaseClient
+          .from(`thermo_app_state`)
+          .upsert({ id: 1, state: state, updated_at: new Date().toISOString() }, { onConflict: `id` });
+        if (cloudWrite.error) throw cloudWrite.error;
+        return true;
+      } catch (cloudError) {
+        console.error(`Thermodynamics cloud save failed:`, cloudError);
+        showToast(`تعذر حفظ التعديلات سحابيًا. احتفظ بنسخة احتياطية وراجع الاتصال.`, true);
+        if (requireCloudSave) throw new Error(`فشل حفظ البيانات في قاعدة البيانات: ` + (cloudError && cloudError.message ? cloudError.message : `خطأ غير معروف`));
+        return false;
       }
     }
 
@@ -3204,7 +3209,7 @@
         appState.ownerOverrides[id].audioName = uploaded.name;
         if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; delete localAudioNames[id]; }
         logOwnerChange(`رفع تسجيل صوتي للسكشن ` + id);
-        await persistState();
+        await persistState(true);
         renderSectionsList();
         renderCurrentSectionDetail();
         showToast(`تم رفع التسجيل وحفظه للطلاب بنجاح.`, false);
@@ -3230,7 +3235,7 @@
         appState.ownerOverrides[id].audioName = uploaded.name;
         if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; delete localAudioNames[id]; }
         logOwnerChange(`رفع تسجيل صوتي للمحاضرة ` + id);
-        await persistState();
+        await persistState(true);
         renderCurrentLectureDetail();
         showToast(`تم رفع تسجيل المحاضرة وحفظه للطلاب بنجاح.`, false);
       } catch (error) {
