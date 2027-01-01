@@ -1271,6 +1271,12 @@
     .student-hub h3{margin-top:24px}
     .student-favorite-item{border:1px solid var(--outline-variant);background:var(--surface-container-low);border-radius:13px}
     .toast-banner{z-index:1000}
+    .toast-progress{height:7px;width:100%;margin-top:9px;border-radius:99px;background:var(--outline-variant);overflow:hidden}
+    .toast-progress[hidden]{display:none!important}
+    .toast-progress-fill{height:100%;width:0;border-radius:inherit;background:var(--primary);transition:width .18s linear}
+    .toast-progress.is-indeterminate .toast-progress-fill{width:34%;animation:toast-progress-move 1.15s ease-in-out infinite alternate}
+    @keyframes toast-progress-move{from{transform:translateX(-10%)}to{transform:translateX(205%)}}
+
     @media(max-width:760px){
       .page-shell{width:min(calc(100% - 24px),620px);gap:15px}
       .headline-stack{padding:19px;border-radius:18px}
@@ -1366,6 +1372,7 @@
     <!-- Toast Notification Banner -->
     <div id="toast-banner" class="toast-banner" role="status" aria-live="polite">
       <span id="toast-message"></span>
+      <div id="toast-progress" class="toast-progress" hidden><div id="toast-progress-fill" class="toast-progress-fill"></div></div>
       <button type="button" class="btn-secondary btn-sm" onclick="hideToast()">إغلاق</button>
     </div>
 
@@ -2839,7 +2846,15 @@
       banner.classList.add(`is-visible`);
     }
 
+    function updateToastProgress(message,percent,indeterminate){
+      var banner=document.getElementById("toast-banner"),msg=document.getElementById("toast-message"),track=document.getElementById("toast-progress"),fill=document.getElementById("toast-progress-fill");
+      if(msg)msg.textContent=message;if(banner){banner.classList.remove("is-warning");banner.classList.add("is-visible");}
+      if(track){track.hidden=false;track.classList.toggle("is-indeterminate",!!indeterminate);}
+      if(fill&&!indeterminate)fill.style.width=Math.max(0,Math.min(100,percent||0))+"%";
+    }
+    function finishToastProgress(){var track=document.getElementById("toast-progress");if(track){track.hidden=true;track.classList.remove("is-indeterminate");}}
     function hideToast() {
+      finishToastProgress();
       var banner = document.getElementById(`toast-banner`);
       if (banner) banner.classList.remove(`is-visible`);
     }
@@ -3433,11 +3448,23 @@
     }
 
     function validateOwnerAudioFile(file) {
-      if (!file) throw new Error(`اختر ملفاً صوتياً أولاً.`);
-      if (!(file.type && file.type.indexOf(`audio/`) === 0) && !/\.(mp3|m4a|aac|wav|ogg|opus|webm|flac)$/i.test(file.name)) {
-        throw new Error(`الملف المحدد ليس صيغة صوت معروفة.`);
-      }
-      if (file.size > 200 * 1024 * 1024) throw new Error(`حجم الملف أكبر من 200 MB.`);
+      if(!file)throw new Error("اختر ملفاً صوتياً أولاً.");
+      if(!(file.type&&file.type.indexOf("audio/")===0)&&!/\.(mp3|m4a|aac|wav|ogg|opus|webm|flac)$/i.test(file.name))throw new Error("الملف المحدد ليس صيغة صوت معروفة.");
+      if(file.size>200*1024*1024)throw new Error("حجم الملف أكبر من 200 MB.");
+    }
+    async function preflightAudioUpload(file){
+      validateOwnerAudioFile(file);var limit=48*1024*1024;
+      if(file.size<=limit)return {accepted:true,needsCompression:false,message:"مقبول مباشرة: الحجم أقل من 48 MB."};
+      if(!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext))return {accepted:false,message:"غير مقبول: المتصفح لا يدعم الضغط التلقائي لهذا الحجم."};
+      var mime="audio/webm;codecs=opus";if(!MediaRecorder.isTypeSupported(mime))mime=MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"";
+      if(!mime&&!MediaRecorder.isTypeSupported("audio/webm"))return {accepted:false,message:"غير مقبول: لا توجد صيغة ضغط مدعومة في المتصفح."};
+      var url=URL.createObjectURL(file),audio=document.createElement("audio");
+      try{audio.preload="metadata";audio.src=url;await new Promise(function(ok,bad){audio.onloadedmetadata=ok;audio.onerror=function(){bad(new Error("تعذر قراءة مدة التسجيل؛ لم يبدأ الضغط."));};audio.load();});
+        var duration=audio.duration;if(!isFinite(duration)||duration<=0)return {accepted:false,message:"غير مقبول: تعذر تحديد مدة التسجيل."};
+        var required=Math.floor(limit*8*0.88/duration);if(required<24000)return {accepted:false,message:"غير مقبول: مدة التسجيل طويلة جدًا للوصول إلى أقل من 48 MB."};
+        var rate=Math.max(24000,Math.min(56000,required));
+        return {accepted:true,needsCompression:true,duration:duration,mime:mime,rate:rate,message:"متوقع قبوله بعد الضغط؛ معدل الصوت المستهدف "+Math.round(rate/1000)+" kbps."};
+      }finally{URL.revokeObjectURL(url);}
     }
 
         async function handleSingleAudioSelect(input) {
@@ -3448,9 +3475,11 @@
       var previous = appState.ownerOverrides[id] ? Object.assign({}, appState.ownerOverrides[id]) : null;
       var oldLog = (appState.ownerChangeLog || []).slice();
       try {
-        validateOwnerAudioFile(file);
-        file = await prepareAudioForCloudUpload(file);
-        showToast(`جارٍ رفع تسجيل السكشن إلى التخزين السحابي...`, false);
+        var preflight=await preflightAudioUpload(file);
+        showToast(preflight.message, !preflight.accepted);
+        if(!preflight.accepted)throw new Error(preflight.message);
+        file = await prepareAudioForCloudUpload(file,preflight);
+        updateToastProgress("جارٍ رفع تسجيل السكشن إلى التخزين السحابي...",0,true);
         uploaded = await uploadOwnerStorageFile(file, `audio/sections`);
         if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
         Object.assign(appState.ownerOverrides[id], {audioUrl:uploaded.url,audioStoragePath:uploaded.path,audioName:uploaded.name});
@@ -3478,7 +3507,7 @@
       try {
         validateOwnerAudioFile(file);
         file = await prepareAudioForCloudUpload(file);
-        showToast(`جارٍ رفع تسجيل المحاضرة إلى التخزين السحابي...`, false);
+        updateToastProgress("جارٍ رفع تسجيل المحاضرة إلى التخزين السحابي...",0,true);
         uploaded = await uploadOwnerStorageFile(file, `audio/lectures`);
         if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
         Object.assign(appState.ownerOverrides[id], {audioUrl:uploaded.url,audioStoragePath:uploaded.path,audioName:uploaded.name});
@@ -3496,47 +3525,29 @@
         showToast(`فشل رفع التسجيل: ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
       } finally { if (input) input.value = ``; }
     }
-    async function prepareAudioForCloudUpload(file) {
-      var limit = 48 * 1024 * 1024;
-      if (file.size <= limit) return file;
-      if (!window.MediaRecorder || !(window.AudioContext || window.webkitAudioContext)) throw new Error("الملف أكبر من 48 MB والمتصفح لا يدعم الضغط التلقائي. استخدم Chrome أو Firefox حديثاً.");
-      showToast("حجم التسجيل " + (file.size/1048576).toFixed(1) + " MB. جارٍ ضغطه تلقائياً قبل الرفع...", false);
-      var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
-      var audio = document.createElement("audio"), url = URL.createObjectURL(file), chunks = [], recorder = null;
-      try {
-        audio.preload = "auto"; audio.src = url;
-        await new Promise(function(ok,bad){ audio.onloadedmetadata=ok; audio.onerror=function(){bad(new Error("تعذر قراءة التسجيل الصوتي."));}; audio.load(); });
-        var duration=audio.duration;
-        if(!isFinite(duration)||duration<=0) throw new Error("تعذر تحديد مدة التسجيل.");
-        var dest=ctx.createMediaStreamDestination(); dest.channelCount=1;
-        var node=ctx.createMediaElementSource(audio); node.connect(dest);
-        var mime="audio/webm;codecs=opus";
-        if(!MediaRecorder.isTypeSupported(mime)) mime=MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"";
-        if(!mime&&!MediaRecorder.isTypeSupported("audio/webm")) throw new Error("المتصفح لا يدعم صيغة ضغط صوت مناسبة.");
-        var required=Math.floor(limit*8*0.88/duration);
-        if(required<24000) throw new Error("مدة التسجيل طويلة جداً على حد التخزين حتى بعد الضغط.");
-        var rate=Math.max(24000,Math.min(56000,required));
+    async function prepareAudioForCloudUpload(file,preflight) {
+      var limit=48*1024*1024;if(file.size<=limit)return file;
+      preflight=preflight||await preflightAudioUpload(file);if(!preflight.accepted)throw new Error(preflight.message);
+      showToast("الفحص المسبق: "+preflight.message+" جارٍ بدء الضغط...",false);
+      updateToastProgress("جارٍ ضغط التسجيل تلقائياً... 0%",0,false);
+      var Ctx=window.AudioContext||window.webkitAudioContext,ctx=new Ctx(),audio=document.createElement("audio"),url=URL.createObjectURL(file),chunks=[],recorder=null;
+      try{
+        audio.preload="auto";audio.src=url;
+        await new Promise(function(ok,bad){audio.onloadedmetadata=ok;audio.onerror=function(){bad(new Error("تعذر قراءة التسجيل الصوتي."));};audio.load();});
+        var duration=audio.duration;if(!isFinite(duration)||duration<=0)throw new Error("تعذر تحديد مدة التسجيل.");
+        var dest=ctx.createMediaStreamDestination();dest.channelCount=1;var node=ctx.createMediaElementSource(audio);node.connect(dest);
+        var mime=preflight.mime||"audio/webm;codecs=opus",rate=preflight.rate;
         recorder=new MediaRecorder(dest.stream,mime?{mimeType:mime,audioBitsPerSecond:rate}:{audioBitsPerSecond:rate});
         var stopped=new Promise(function(ok,bad){recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};recorder.onerror=function(){bad(new Error("حدث خطأ أثناء ضغط التسجيل."));};recorder.onstop=ok;});
-        await ctx.resume(); recorder.start(1000); await audio.play();
-        var last=0;
-        await new Promise(function(ok,bad){
-          audio.ontimeupdate=function(){var pct=Math.min(99,Math.floor(audio.currentTime/duration*100));if(pct>=last+10){last=Math.floor(pct/10)*10;showToast("جارٍ ضغط التسجيل تلقائياً... "+pct+"%",false);}};
-          audio.onended=ok; audio.onerror=function(){bad(new Error("توقف التسجيل أثناء الضغط."));};
-        });
-        if(recorder.state!=="inactive")recorder.stop(); await stopped;
-        var type=recorder.mimeType||mime||"audio/webm", blob=new Blob(chunks,{type:type});
+        await ctx.resume();recorder.start(1000);await audio.play();
+        await new Promise(function(ok,bad){var lastUi=0;audio.ontimeupdate=function(){var pct=Math.min(99,Math.floor(audio.currentTime/duration*100)),now=Date.now();if(now-lastUi>200||pct===99){lastUi=now;updateToastProgress("جارٍ ضغط التسجيل تلقائياً... "+pct+"%",pct,false);}};audio.onended=ok;audio.onerror=function(){bad(new Error("توقف التسجيل أثناء الضغط."));};});
+        if(recorder.state!=="inactive")recorder.stop();await stopped;
+        var type=recorder.mimeType||mime||"audio/webm",blob=new Blob(chunks,{type:type});
         if(!blob.size||blob.size>limit)throw new Error("الحجم بعد الضغط ما زال أكبر من 48 MB. قسّم التسجيل إلى ملفين.");
-        var ext=type.indexOf("mp4")>=0?"m4a":"webm";
-        var base=file.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"_")||"audio-recording";
+        var ext=type.indexOf("mp4")>=0?"m4a":"webm",base=file.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"_")||"audio-recording";
         var result=new File([blob],base+"-compressed."+ext,{type:type,lastModified:Date.now()});
-        showToast("اكتمل الضغط: "+(file.size/1048576).toFixed(1)+" → "+(result.size/1048576).toFixed(1)+" MB. جارٍ الرفع...",false);
-        return result;
-      } finally {
-        try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}
-        try{audio.pause();audio.removeAttribute("src");audio.load();}catch(e){}
-        URL.revokeObjectURL(url); try{await ctx.close();}catch(e){}
-      }
+        updateToastProgress("اكتمل الضغط: "+(file.size/1048576).toFixed(1)+" → "+(result.size/1048576).toFixed(1)+" MB. جارٍ الرفع...",0,true);return result;
+      }finally{try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}try{audio.pause();audio.removeAttribute("src");audio.load();}catch(e){}URL.revokeObjectURL(url);try{await ctx.close();}catch(e){}}
     }
 
     function normalizeArabicFilename(name) {
@@ -3557,14 +3568,16 @@
       try {
         for (var f = 0; f < files.length; f++) {
           var file = files[f];
-          validateOwnerAudioFile(file);
+          var preflight=await preflightAudioUpload(file);
+          showToast(preflight.message,!preflight.accepted);
+          if(!preflight.accepted)throw new Error(preflight.message);
           var normUpload = normalizeArabicFilename(file.name), target = null;
           for (var i = 0; i < targets.length; i++) {
             if (targets[i].audioFile && (file.name === targets[i].audioFile || normalizeArabicFilename(targets[i].audioFile) === normUpload)) { target = targets[i]; break; }
           }
           if (!target) { skipped.push(file.name); continue; }
-          file = await prepareAudioForCloudUpload(file);
-          showToast(`جارٍ رفع ` + file.name + ` (` + (f + 1) + `/` + files.length + `)...`, false);
+          file = await prepareAudioForCloudUpload(file,preflight);
+          updateToastProgress("جارٍ رفع "+file.name+" ("+(f+1)+"/"+files.length+")...",0,true);
           var folder = target.id.indexOf(`lec-`) === 0 || target.id.indexOf(`custom-lec-`) === 0 ? `audio/lectures` : `audio/sections`;
           var uploaded = await uploadOwnerStorageFile(file, folder);
           uploadedPaths.push(uploaded.path);
