@@ -3780,7 +3780,7 @@
 
       renderCurrentTranscript();
       renderCurrentSectionFiles(sec);
-      renderStudentAttachments("global-attachments-list","global","");
+      renderStudentAttachmentLists();
       renderStudentAttachments("exam-attachments-list","exam","");
       updateKPIs();
       refreshIcons();
@@ -5516,6 +5516,7 @@
       renderSiteNotifications();
       startDhikrLoop();
       renderStudentHub();
+      renderStudentAttachmentLists();
       installClientErrorLogging();
 
       renderSectionsList();
