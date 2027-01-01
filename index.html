@@ -3506,8 +3506,10 @@
       var previous = appState.ownerOverrides[id] ? Object.assign({}, appState.ownerOverrides[id]) : null;
       var oldLog = (appState.ownerChangeLog || []).slice();
       try {
-        validateOwnerAudioFile(file);
-        file = await prepareAudioForCloudUpload(file);
+        var preflight=await preflightAudioUpload(file);
+        showToast(preflight.message,!preflight.accepted);
+        if(!preflight.accepted)throw new Error(preflight.message);
+        file = await prepareAudioForCloudUpload(file,preflight);
         updateToastProgress("جارٍ رفع تسجيل المحاضرة إلى التخزين السحابي...",0,true);
         uploaded = await uploadOwnerStorageFile(file, `audio/lectures`);
         if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
