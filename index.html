@@ -1634,6 +1634,10 @@
           <i data-lucide="file-text" aria-hidden="true"></i>
           <span>الامتحانات السابقة والجداول</span>
         </button>
+        <button type="button" id="tab-btn-videos" class="nav-tab" onclick="switchMainView('videos')">
+          <i data-lucide="video" aria-hidden="true"></i>
+          <span>الفيديوهات</span>
+        </button>
         <button type="button" id="tab-btn-quiz" class="nav-tab" style="display:none !important;" onclick="switchMainView('quiz')">
           <i data-lucide="check-circle-2" aria-hidden="true"></i>
           <span>اختبر نفسك</span>
@@ -1738,10 +1742,6 @@
               <i data-lucide="paperclip" aria-hidden="true"></i>
               <span>الملفات والمراجع المرتبطة</span>
             </button>
-            <button type="button" id="subtab-videos" class="sub-tab-btn" onclick="switchSectionSubTab('videos')">
-              <i data-lucide="video" aria-hidden="true"></i>
-              <span>فيديوهات السكشن</span>
-            </button>
           </div>
 
           <!-- Sub-pane 1: Audio Player + Summary -->
@@ -1814,13 +1814,6 @@
             </div>
           </div>
 
-          <div id="subpane-videos" class="sub-pane">
-            <div class="inner-card">
-              <div class="audio-meta-row"><div><h3 style="margin:0;">فيديوهات السكشن</h3><p class="audio-hint">شاهد الفيديوهات التعليمية المرتبطة بهذا السكشن.</p></div></div>
-              <div id="sec-videos-list" class="cards-grid"></div>
-            </div>
-          </div>
-
           <!-- Sub-pane 3: Real Linked Files (PDFs, References, Slides) -->
           <div id="subpane-files" class="sub-pane">
             <div class="inner-card">
@@ -1849,6 +1842,14 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ALL SECTION VIDEOS -->
+    <section id="view-videos" class="view-section" aria-label="قائمة الفيديوهات">
+      <div class="tile" style="display:grid;gap:var(--space-md);">
+        <div><span class="eyebrow">مكتبة الفيديوهات</span><h2 style="margin:0;">الفيديوهات التعليمية</h2><p class="audio-hint">كل الفيديوهات المضافة للسكاشن، مرتبة حسب السكشن.</p></div>
+        <div id="all-section-videos-list" class="cards-grid"></div>
       </div>
     </section>
 
@@ -3298,7 +3299,7 @@
     function switchMainView(viewName) {
       appState.activeView = viewName;
       if (viewName === `quiz`) viewName = `sections`;
-      var views = [`sections`, `lectures`, `exams`, `quiz`];
+      var views = [`sections`, `lectures`, `exams`, `videos`, `quiz`];
       for (var i = 0; i < views.length; i++) {
         var v = views[i];
         var secEl = document.getElementById(`view-` + v);
@@ -3309,6 +3310,7 @@
       if (viewName === `exams`) {
         setTimeout(initSaturationChart, 50);
       }
+      if (viewName === `videos`) renderAllSectionVideos();
       recordPlatformVisit(viewName);
       persistState();
     }
@@ -3392,7 +3394,7 @@
 
     function switchSectionSubTab(subTab) {
       appState.currentSubTab = subTab;
-      var tabs = [`audio`, `transcript`, `files`, `videos`];
+      var tabs = [`audio`, `transcript`, `files`];
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
         var btn = document.getElementById(`subtab-` + t);
@@ -3480,7 +3482,6 @@
 
       renderCurrentTranscript();
       renderCurrentSectionFiles(sec);
-      renderCurrentSectionVideos(sec);
       renderStudentAttachments("global-attachments-list","global","");
       renderStudentAttachments("exam-attachments-list","exam","");
       updateKPIs();
@@ -4550,24 +4551,31 @@
       } catch (e) { return null; }
     }
 
-    function renderCurrentSectionVideos(sec) {
-      var box = document.getElementById("sec-videos-list");
+    function renderAllSectionVideos() {
+      var box = document.getElementById("all-section-videos-list");
       if (!box) return;
-      var videos = Array.isArray(sec.videos) ? sec.videos : [];
-      if (!videos.length) { box.innerHTML = '<p class="audio-hint">لا توجد فيديوهات مضافة لهذا السكشن حتى الآن.</p>'; return; }
-      box.innerHTML = videos.map(function(v, index) {
-        var title = escapeOwnerHtml(v.title || ("فيديو " + (index + 1)));
-        var url = String(v.url || "");
-        var details = getVideoEmbedDetails(url);
-        if (!details) return "";
-        var safeUrl = escapeOwnerHtml(details.src);
-        var media = details.type === "youtube" || details.type === "vimeo"
-          ? '<div style="position:relative;width:100%;aspect-ratio:16/9;"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe></div>'
-          : details.type === "file"
-            ? '<video controls preload="metadata" playsinline style="width:100%;border-radius:12px;background:#000;" src="' + safeUrl + '"></video>'
-            : '<a class="btn-primary btn-sm" href="' + safeUrl + '" target="_blank" rel="noopener noreferrer">فتح الفيديو</a>';
-        return '<article class="inner-card" style="display:grid;gap:10px;"><h4 style="margin:0;">' + title + '</h4>' + media + '</article>';
-      }).join("");
+      var allSections = SECTIONS_DATA.concat(appState.customSections || []);
+      var cards = [];
+      allSections.forEach(function(base) {
+        if ((appState.hiddenSections && appState.hiddenSections[base.id]) ||
+            ((appState.hiddenContent && appState.hiddenContent.sections) || []).includes(base.id) ||
+            ((appState.deletedContent && appState.deletedContent.sections) || []).includes(base.id)) return;
+        var sec = getSectionMerged(base);
+        (Array.isArray(sec.videos) ? sec.videos : []).forEach(function(v, index) {
+          var details = getVideoEmbedDetails(String(v.url || ""));
+          if (!details) return;
+          var title = escapeOwnerHtml(v.title || ("فيديو " + (index + 1)));
+          var safeUrl = escapeOwnerHtml(details.src);
+          var media = details.type === "youtube" || details.type === "vimeo"
+            ? '<div style="position:relative;width:100%;aspect-ratio:16/9;"><iframe src="' + safeUrl + '" title="' + title + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe></div>'
+            : details.type === "file"
+              ? '<video controls preload="metadata" playsinline style="width:100%;border-radius:12px;background:#000;" src="' + safeUrl + '"></video>'
+              : '<a class="btn-primary btn-sm" href="' + safeUrl + '" target="_blank" rel="noopener noreferrer">فتح الفيديو</a>';
+          cards.push('<article class="inner-card" style="display:grid;gap:10px;"><span class="eyebrow">' + escapeOwnerHtml(sec.num || "") + ' — ' + escapeOwnerHtml(sec.title || "سكشن") + '</span><h4 style="margin:0;">' + title + '</h4>' + media + '</article>');
+        });
+      });
+      box.innerHTML = cards.length ? cards.join("") : '<p class="audio-hint">لا توجد فيديوهات مضافة حتى الآن. ستظهر هنا تلقائيًا عند إضافة فيديو من لوحة المالك.</p>';
+      refreshIcons();
     }
 
     function renderOwnerSectionVideosManage(videos) {
