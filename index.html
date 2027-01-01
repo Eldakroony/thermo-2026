@@ -1114,7 +1114,7 @@
         <div class="caption">سكشن صوتي وتفريغ كامل</div>
       </div>
       <div class="tile figure">
-        <div class="label">ملفات الصوت المربوطة محلياً</div>
+        <div class="label">التسجيلات الصوتية المرتبطة</div>
         <div id="kpi-linked-audio" class="value">0</div>
         <div class="caption">مسارات حقيقية في audio/</div>
       </div>
@@ -1286,7 +1286,7 @@
       <div class="utility-actions">
         <button type="button" class="btn-soft btn-sm" id="owner-batch-audio-btn" hidden onclick="triggerBatchAudioPicker()">
           <i data-lucide="folder-up" aria-hidden="true"></i>
-          <span>ربط ملفات الصوت محلياً (دفعة واحدة)</span>
+          <span>رفع تسجيلات صوتية دفعة واحدة</span>
         </button>
         <button type="button" class="btn-secondary btn-sm" onclick="exportStudyProgress()">
           <i data-lucide="download" aria-hidden="true"></i>
@@ -1356,7 +1356,7 @@
                 </div>
                 <button type="button" class="btn-soft btn-sm" id="owner-section-audio-btn" hidden onclick="triggerSingleAudioPicker()">
                   <i data-lucide="upload" aria-hidden="true"></i>
-                  <span>ربط ملف صوتي محلي من جهازك</span>
+                  <span>رفع تسجيل صوتي للسكشن</span>
                 </button>
               </div>
 
@@ -1477,7 +1477,7 @@
               </div>
               <button type="button" class="btn-soft btn-sm" id="owner-lecture-audio-btn" hidden onclick="triggerLectureAudioPicker()">
                 <i data-lucide="upload" aria-hidden="true"></i>
-                <span>ربط صوت المحاضرة من جهازك</span>
+                <span>رفع تسجيل صوتي للمحاضرة</span>
               </button>
             </div>
 
@@ -2747,6 +2747,7 @@
         title: ov.title || sec.title,
         topic: sec.topic,
         audioFile: ov.audioFile !== undefined ? ov.audioFile : sec.audioFile,
+        audioUrl: ov.audioUrl !== undefined ? ov.audioUrl : (sec.audioUrl || ``),
         summary: ov.summary || sec.summary,
         keyPoints: sec.keyPoints,
         formulas: sec.formulas,
@@ -2879,6 +2880,7 @@
       var sec = getCurrentSection();
       var isDone = !!appState.completedSections[sec.id];
       var isLinked = !!localAudioUrls[sec.id];
+      var cloudAudioUrl = sec.audioUrl || ``;
 
       var eyebrow = document.getElementById(`sec-eyebrow`);
       var titleEl = document.getElementById(`sec-title`);
@@ -2905,27 +2907,27 @@
       var hintEl = document.getElementById(`sec-audio-hint`);
 
       var defaultPath = sec.audioFile ? `audio/` + sec.audioFile : ``;
-      var activeSrc = isLinked ? localAudioUrls[sec.id] : defaultPath;
+      var activeSrc = cloudAudioUrl || (isLinked ? localAudioUrls[sec.id] : defaultPath);
 
       if (player) {
         player.src = activeSrc;
       }
       if (pathEl) {
-        pathEl.textContent = isLinked
-          ? `ملف محلي مربوط: ` + (localAudioNames[sec.id] || `ملف جهازك`)
-          : (defaultPath || `لا يوجد مسار افتراضي`);
+        pathEl.textContent = cloudAudioUrl
+          ? `تسجيل مرفوع على المنصة ✓`
+          : (isLinked ? `ملف محلي مربوط: ` + (localAudioNames[sec.id] || `ملف جهازك`) : (defaultPath || `لا يوجد مسار افتراضي`));
       }
       if (statusEl) {
-        statusEl.textContent = isLinked ? `مربوط محلياً ✓` : `مسار المجلد audio/`;
-        statusEl.className = isLinked ? `status-pill done` : `status-pill`;
+        statusEl.textContent = cloudAudioUrl ? `متاح لكل الطلاب ✓` : (isLinked ? `مربوط محلياً ✓` : `مسار المجلد audio/`);
+        statusEl.className = (cloudAudioUrl || isLinked) ? `status-pill done` : `status-pill`;
       }
       if (unlinkBtn) {
-        unlinkBtn.style.display = isLinked ? `inline-flex` : `none`;
+        unlinkBtn.style.display = (isLinked || cloudAudioUrl) && ownerAuthVerified ? `inline-flex` : `none`;
       }
       if (hintEl) {
-        hintEl.textContent = isLinked
-          ? `يتم الآن تشغيل الملف المحلي المربوط من جهازك مباشرة.`
-          : `يستخدم المشغل المسار المحدد للتسجيل الصوتي (` + defaultPath + `).`;
+        hintEl.textContent = cloudAudioUrl
+          ? `التسجيل محفوظ سحابياً ويمكن لجميع الطلاب تشغيله من أي جهاز.`
+          : (isLinked ? `يتم الآن تشغيل الملف المحلي من جهازك فقط.` : `يستخدم المشغل المسار المحدد للتسجيل الصوتي (` + defaultPath + `).`);
       }
 
       // Summary + Key Points + Formulas
@@ -3014,133 +3016,136 @@
     function triggerSingleAudioPicker() {
       if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var inp = document.getElementById(`single-audio-input`);
-      if (inp) {
-        inp.value = ``;
-        inp.click();
-      }
+      if (inp) { inp.value = ``; inp.click(); }
     }
 
     function triggerBatchAudioPicker() {
       if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var inp = document.getElementById(`batch-audio-input`);
-      if (inp) {
-        inp.value = ``;
-        inp.click();
-      }
+      if (inp) { inp.value = ``; inp.click(); }
     }
 
     function triggerLectureAudioPicker() {
       if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var inp = document.getElementById(`lecture-audio-input`);
-      if (inp) {
-        inp.value = ``;
-        inp.click();
-      }
+      if (inp) { inp.value = ``; inp.click(); }
     }
 
-    function handleSingleAudioSelect(input) {
-      if (!ownerAuthVerified) return;
-      if (!input || !input.files || !input.files[0]) return;
-      var file = input.files[0];
-      var id = appState.currentSectionId;
-      if (localAudioUrls[id]) {
-        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
+    function validateOwnerAudioFile(file) {
+      if (!file) throw new Error(`اختر ملفاً صوتياً أولاً.`);
+      if (!(file.type && file.type.indexOf(`audio/`) === 0) && !/\.(mp3|m4a|aac|wav|ogg|opus|webm|flac)$/i.test(file.name)) {
+        throw new Error(`الملف المحدد ليس صيغة صوت معروفة.`);
       }
-      localAudioUrls[id] = URL.createObjectURL(file);
-      localAudioNames[id] = file.name;
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      showToast(`تم ربط وتشغيل الملف المحلي: ` + file.name, false);
-      var player = document.getElementById(`section-audio-player`);
-      if (player && typeof player.play === `function`) {
-        player.play().catch(function() {});
-      }
+      if (file.size > 200 * 1024 * 1024) throw new Error(`حجم الملف أكبر من 200 MB.`);
     }
 
-    function handleLectureAudioSelect(input) {
+    async function handleSingleAudioSelect(input) {
       if (!ownerAuthVerified) return;
-      if (!input || !input.files || !input.files[0]) return;
-      var file = input.files[0];
-      var id = appState.currentLectureId;
-      if (localAudioUrls[id]) {
-        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
-      }
-      localAudioUrls[id] = URL.createObjectURL(file);
-      localAudioNames[id] = file.name;
-      renderCurrentLectureDetail();
-      showToast(`تم ربط صوت المحاضرة محلياً: ` + file.name, false);
-      var player = document.getElementById(`lecture-audio-player`);
-      if (player && typeof player.play === `function`) {
-        player.play().catch(function() {});
-      }
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        validateOwnerAudioFile(file);
+        var id = appState.currentSectionId;
+        showToast(`جارٍ رفع تسجيل السكشن إلى التخزين السحابي...`, false);
+        var uploaded = await uploadOwnerStorageFile(file, `audio/sections`);
+        if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
+        appState.ownerOverrides[id].audioUrl = uploaded.url;
+        appState.ownerOverrides[id].audioStoragePath = uploaded.path;
+        appState.ownerOverrides[id].audioName = uploaded.name;
+        if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; delete localAudioNames[id]; }
+        logOwnerChange(`رفع تسجيل صوتي للسكشن ` + id);
+        await persistState();
+        renderSectionsList();
+        renderCurrentSectionDetail();
+        showToast(`تم رفع التسجيل وحفظه للطلاب بنجاح.`, false);
+      } catch (error) {
+        console.error(`Section audio upload failed:`, error);
+        showToast(`فشل رفع التسجيل: ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
+      } finally { if (input) input.value = ``; }
+    }
+
+    async function handleLectureAudioSelect(input) {
+      if (!ownerAuthVerified) return;
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        validateOwnerAudioFile(file);
+        var id = appState.currentLectureId;
+        showToast(`جارٍ رفع تسجيل المحاضرة إلى التخزين السحابي...`, false);
+        var uploaded = await uploadOwnerStorageFile(file, `audio/lectures`);
+        if (!appState.ownerOverrides[id]) appState.ownerOverrides[id] = {};
+        appState.ownerOverrides[id].audioUrl = uploaded.url;
+        appState.ownerOverrides[id].audioStoragePath = uploaded.path;
+        appState.ownerOverrides[id].audioName = uploaded.name;
+        if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; delete localAudioNames[id]; }
+        logOwnerChange(`رفع تسجيل صوتي للمحاضرة ` + id);
+        await persistState();
+        renderCurrentLectureDetail();
+        showToast(`تم رفع تسجيل المحاضرة وحفظه للطلاب بنجاح.`, false);
+      } catch (error) {
+        console.error(`Lecture audio upload failed:`, error);
+        showToast(`فشل رفع التسجيل: ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
+      } finally { if (input) input.value = ``; }
     }
 
     function normalizeArabicFilename(name) {
-      return (name || ``).toLowerCase().replace(/[\s_\-\[\]١٢٣٤٥٦٧٨٩٠]/g, function(ch) {
+      return (name || ``).toLowerCase().replace(/[\\s_\\-\\[\\]١٢٣٤٥٦٧٨٩٠]/g, function(ch) {
         var map = { '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٠': '0' };
         return map[ch] || ``;
       });
     }
 
-    function handleBatchAudioSelect(input) {
+    async function handleBatchAudioSelect(input) {
       if (!ownerAuthVerified) return;
       if (!input || !input.files || !input.files.length) return;
       var files = Array.prototype.slice.call(input.files);
-      var matchedCount = 0;
-
-      for (var f = 0; f < files.length; f++) {
-        var file = files[f];
-        var normUpload = normalizeArabicFilename(file.name);
-        var linked = false;
-
-        for (var i = 0; i < SECTIONS_DATA.length; i++) {
-          var sec = SECTIONS_DATA[i];
-          if (sec.audioFile && (file.name === sec.audioFile || normalizeArabicFilename(sec.audioFile) === normUpload)) {
-            if (localAudioUrls[sec.id]) { try { URL.revokeObjectURL(localAudioUrls[sec.id]); } catch (e) {} }
-            localAudioUrls[sec.id] = URL.createObjectURL(file);
-            localAudioNames[sec.id] = file.name;
-            matchedCount++;
-            linked = true;
-            break;
+      var targets = SECTIONS_DATA.concat(appState.customSections || []).concat(LECTURES_DATA).concat(appState.customLectures || []);
+      var uploadedCount = 0, skipped = [];
+      try {
+        for (var f = 0; f < files.length; f++) {
+          var file = files[f];
+          validateOwnerAudioFile(file);
+          var normUpload = normalizeArabicFilename(file.name);
+          var target = null;
+          for (var i = 0; i < targets.length; i++) {
+            if (targets[i].audioFile && (file.name === targets[i].audioFile || normalizeArabicFilename(targets[i].audioFile) === normUpload)) { target = targets[i]; break; }
           }
+          if (!target) { skipped.push(file.name); continue; }
+          showToast(`جارٍ رفع ` + file.name + ` (` + (f + 1) + `/` + files.length + `)...`, false);
+          var folder = target.id.indexOf(`lec-`) === 0 || target.id.indexOf(`custom-lec-`) === 0 ? `audio/lectures` : `audio/sections`;
+          var uploaded = await uploadOwnerStorageFile(file, folder);
+          if (!appState.ownerOverrides[target.id]) appState.ownerOverrides[target.id] = {};
+          appState.ownerOverrides[target.id].audioUrl = uploaded.url;
+          appState.ownerOverrides[target.id].audioStoragePath = uploaded.path;
+          appState.ownerOverrides[target.id].audioName = uploaded.name;
+          uploadedCount++;
         }
-
-        if (!linked) {
-          for (var j = 0; j < LECTURES_DATA.length; j++) {
-            var lec = LECTURES_DATA[j];
-            if (lec.audioFile && (file.name === lec.audioFile || normalizeArabicFilename(lec.audioFile) === normUpload)) {
-              if (localAudioUrls[lec.id]) { try { URL.revokeObjectURL(localAudioUrls[lec.id]); } catch (e) {} }
-              localAudioUrls[lec.id] = URL.createObjectURL(file);
-              localAudioNames[lec.id] = file.name;
-              matchedCount++;
-              break;
-            }
-          }
+        if (uploadedCount) {
+          logOwnerChange(`رفع ` + uploadedCount + ` تسجيل صوتي إلى التخزين السحابي`);
+          await persistState();
+          renderSectionsList(); renderCurrentSectionDetail(); renderCurrentLectureDetail(); updateKPIs();
         }
-      }
-
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      renderCurrentLectureDetail();
-      updateKPIs();
-
-      if (matchedCount > 0) {
-        showToast(`تمت مطابقة وربط ` + matchedCount + ` ملف صوتي تلقائياً بنجاح!`, false);
-      } else {
-        showToast(`لم تتطابق أسماء الملفات مع التسجيلات المسجلة في المنصة.`, true);
-      }
+        showToast(`تم رفع وحفظ ` + uploadedCount + ` تسجيل صوتي.` + (skipped.length ? ` لم تتطابق أسماء ` + skipped.length + ` ملفات.` : ``), skipped.length > 0);
+      } catch (error) {
+        console.error(`Batch audio upload failed:`, error);
+        if (uploadedCount) await persistState();
+        renderCurrentSectionDetail(); renderCurrentLectureDetail();
+        showToast(`تم رفع ` + uploadedCount + ` ملف قبل حدوث خطأ. ` + (error && error.message ? error.message : `خطأ غير معروف`), true);
+      } finally { input.value = ``; }
     }
 
-    function unlinkCurrentSectionAudio() {
+    async function unlinkCurrentSectionAudio() {
+      if (!ownerAuthVerified) return showToast(`هذه الخاصية متاحة للمالك فقط.`, true);
       var id = appState.currentSectionId;
-      if (localAudioUrls[id]) {
-        try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {}
-        delete localAudioUrls[id];
-        delete localAudioNames[id];
+      if (localAudioUrls[id]) { try { URL.revokeObjectURL(localAudioUrls[id]); } catch (e) {} delete localAudioUrls[id]; delete localAudioNames[id]; }
+      if (appState.ownerOverrides[id]) {
+        delete appState.ownerOverrides[id].audioUrl;
+        delete appState.ownerOverrides[id].audioStoragePath;
+        delete appState.ownerOverrides[id].audioName;
       }
-      renderSectionsList();
-      renderCurrentSectionDetail();
-      showToast(`تمت استعادة المسار الافتراضي لمجلد audio/.`, false);
+      await persistState();
+      renderSectionsList(); renderCurrentSectionDetail();
+      showToast(`تم إلغاء ربط التسجيل والعودة للمسار الافتراضي.`, false);
     }
 
     function setAudioRate(target, rate, btn) {
@@ -3264,7 +3269,12 @@
        ============================================================ */
     function getCurrentLecture() {
       var all = LECTURES_DATA.concat(appState.customLectures || []);
-      for (var i = 0; i < all.length; i++) if (all[i].id === appState.currentLectureId) return all[i];
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === appState.currentLectureId) {
+          var ov = (appState.ownerOverrides && appState.ownerOverrides[all[i].id]) || {};
+          return Object.assign({}, all[i], { audioUrl: ov.audioUrl !== undefined ? ov.audioUrl : (all[i].audioUrl || ``), audioStoragePath: ov.audioStoragePath || all[i].audioStoragePath || `` });
+        }
+      }
       return LECTURES_DATA[0];
     }
 
@@ -3321,14 +3331,15 @@
       }
 
       var isLinked = !!localAudioUrls[lec.id];
+      var cloudAudioUrl = lec.audioUrl || ``;
       var defaultPath = lec.audioFile ? `audio/` + lec.audioFile : ``;
-      if (player) player.src = isLinked ? localAudioUrls[lec.id] : defaultPath;
-      if (pathEl) pathEl.textContent = isLinked ? `ملف محلي مربوط: ` + localAudioNames[lec.id] : (defaultPath || `هذه المحاضرة تعتمد على ملفات السلايدات pdfs/`);
+      if (player) player.src = cloudAudioUrl || (isLinked ? localAudioUrls[lec.id] : defaultPath);
+      if (pathEl) pathEl.textContent = cloudAudioUrl ? `تسجيل مرفوع على المنصة ✓` : (isLinked ? `ملف محلي مربوط: ` + localAudioNames[lec.id] : (defaultPath || `هذه المحاضرة تعتمد على ملفات السلايدات pdfs/`));
       if (statusEl) {
-        statusEl.textContent = isLinked ? `مربوط محلياً ✓` : (defaultPath ? `مسار المجلد audio/` : `سلايدات فقط`);
-        statusEl.className = isLinked ? `status-pill done` : `status-pill`;
+        statusEl.textContent = cloudAudioUrl ? `متاح لكل الطلاب ✓` : (isLinked ? `مربوط محلياً ✓` : (defaultPath ? `مسار المجلد audio/` : `سلايدات فقط`));
+        statusEl.className = (cloudAudioUrl || isLinked) ? `status-pill done` : `status-pill`;
       }
-      if (hintEl) hintEl.textContent = isLinked ? `يعمل من جهازك مباشرة` : `جاهز للتشغيل أو الربط المحلي`;
+      if (hintEl) hintEl.textContent = cloudAudioUrl ? `التسجيل محفوظ سحابياً ويمكن لجميع الطلاب تشغيله من أي جهاز.` : (isLinked ? `يعمل من جهازك مباشرة` : `جاهز لرفع التسجيل من لوحة المالك`);
 
       if (filesEl) {
         filesEl.innerHTML = lec.files.map(function(f) {
