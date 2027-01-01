@@ -465,7 +465,8 @@
       }
     }
 
-    .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.owner-admin-tabs button{border:1px solid var(--outline);border-radius:10px;padding:9px 13px;background:var(--surface-container-low);color:var(--on-surface);cursor:pointer}.owner-admin-tabs button.is-active{background:var(--primary-container);border-color:var(--primary);color:var(--on-primary-container)}.owner-admin-pane{display:none}.owner-admin-pane.is-active{display:block}.owner-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.owner-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.owner-log{max-height:180px;overflow:auto;padding:10px;border:1px solid var(--outline-variant);border-radius:10px;font-size:13px}.owner-log p{margin:5px 0}.owner-status{padding:10px;border-radius:10px;background:var(--surface-container-low);font-size:13px}
+    .owner-edit-panel{display:none!important}.owner-edit-panel.is-visible{display:block!important}.owner-admin-tabs{display:none!important}
+    .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}    .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.owner-admin-tabs button{border:1px solid var(--outline);border-radius:10px;padding:9px 13px;background:var(--surface-container-low);color:var(--on-surface);cursor:pointer}.owner-admin-tabs button.is-active{background:var(--primary-container);border-color:var(--primary);color:var(--on-primary-container)}.owner-admin-pane{display:none}.owner-admin-pane.is-active{display:block}.owner-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.owner-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.owner-log{max-height:180px;overflow:auto;padding:10px;border:1px solid var(--outline-variant);border-radius:10px;font-size:13px}.owner-log p{margin:5px 0}.owner-status{padding:10px;border-radius:10px;background:var(--surface-container-low);font-size:13px}
     .owner-auth-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(12,18,30,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
     .owner-auth-overlay.is-open{display:flex}
     .owner-auth-card{width:min(100%,430px);background:var(--background);color:var(--on-surface);border:1px solid var(--outline);border-radius:20px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.28);display:grid;gap:14px}
@@ -1360,11 +1361,18 @@
         <h3 style="margin:0 0 10px;">ماذا تريد أن تعدل؟</h3>
         <label class="field-label" for="owner-edit-target">اختر نوع التعديل</label>
         <select id="owner-edit-target" class="select-input" onchange="switchOwnerEditTarget(this.value)">
-          <option value="">اختر السكشن أو المحاضرة</option>
+          <option value="">اختر العملية المطلوبة</option>
           <option value="section">تعديل سكشن</option>
           <option value="lecture">تعديل محاضرة</option>
+          <option value="dhikr">إضافة ذكر أو تنبيه</option>
+          <option value="content">إضافة أو إدارة محتوى (سكاشن ومحاضرات)</option>
+          <option value="files">إدارة الملفات</option>
+          <option value="exams">إدارة وتعديل الامتحانات</option>
+          <option value="questions">إدارة وتعديل الأسئلة</option>
+          <option value="settings">إعدادات الموقع</option>
+          <option value="backup">النسخ الاحتياطي وسجل التعديلات</option>
         </select>
-        <p class="owner-status">لن تظهر حقول التعديل إلا بعد اختيار النوع الذي تريد تعديله.</p>
+        <p class="owner-status">اختار العملية المطلوبة، وهيظهر الجزء الخاص بيها فقط.</p>
       </div>
       <div class="owner-grid">
         <div id="owner-section-edit-panel" class="inner-card owner-edit-panel">
@@ -1415,7 +1423,7 @@
           <p class="owner-status">التعديلات تُحفظ في قاعدة البيانات وتُنشر للطلاب بعد تأكيد نجاح الحفظ السحابي.</p>
         </div>
 
-        <div class="inner-card">
+        <div id="owner-dhikr-edit-panel" class="inner-card owner-edit-panel">
           <h3 style="margin:0;">إضافة ذكر أو تنبيه للشريط العلوي</h3>
           <div class="field-group">
             <label class="field-label" for="owner-dhikr-type">التصنيف</label>
@@ -1442,7 +1450,8 @@
         <button type="button" onclick="switchOwnerAdminPane('settings',this)">إعدادات الموقع</button>
         <button type="button" onclick="switchOwnerAdminPane('backup',this)">النسخ الاحتياطي والسجل</button>
       </div>
-      <div id="owner-pane-content" class="owner-admin-pane is-active inner-card">
+      <div id="owner-pane-content" class="owner-admin-pane inner-card">
+        <div id="owner-content-management-panel" class="owner-edit-panel">
         <h3>إدارة المحتوى</h3>
         <div class="owner-admin-grid">
           <div><label class="field-label" for="owner-new-section-title">إضافة سكشن جديد</label><input id="owner-new-section-title" class="text-input" placeholder="عنوان السكشن"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerSection()">إضافة السكشن</button></div></div>
@@ -1452,13 +1461,16 @@
         <hr><h4>التحكم في أي عنصر بالمنصة</h4><p class="owner-status">الإخفاء قابل للاستعادة. حذف العناصر الأصلية يؤرشفها مع إمكانية استعادتها، وحذف العناصر المضافة يزيلها من المحتوى.</p>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-manage-type">نوع المحتوى</label><select id="owner-manage-type" class="select-input" onchange="populateOwnerContentManager()"><option value="sections">السكاشن</option><option value="lectures">المحاضرات</option><option value="exams">الامتحانات</option><option value="quiz">الأسئلة</option></select></div><div><label class="field-label" for="owner-manage-item">العنصر</label><select id="owner-manage-item" class="select-input"></select></div></div><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="toggleManagedContent()">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="deleteManagedContent()">حذف</button><button type="button" class="btn-soft btn-sm" onclick="restoreManagedContent()">استعادة</button></div>
       </div>
-      <div id="owner-pane-files" class="owner-admin-pane inner-card">
+        </div>
+      </div>
+      <div id="owner-pane-files" class="owner-admin-pane inner-card owner-edit-panel">
         <h3>إدارة ملفات الصوت وPDF</h3>
         <p class="owner-status">هذه الخانة لمعاينة الملفات محليًا فقط؛ رفع تسجيلات الصوت والامتحانات يتم من أزرار الرفع المخصصة داخل لوحة المالك.</p>
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-audio-upload">اختبار ملف صوت</label><input id="owner-audio-upload" class="text-input" type="file" accept="audio/*" onchange="previewOwnerFile(this,'audio')"></div><div><label class="field-label" for="owner-pdf-upload">اختبار ملف PDF</label><input id="owner-pdf-upload" class="text-input" type="file" accept="application/pdf,.pdf" onchange="previewOwnerFile(this,'pdf')"></div></div>
         <div id="owner-file-status" class="owner-status" aria-live="polite">لم يتم اختيار ملف بعد.</div>
       </div>
       <div id="owner-pane-exams" class="owner-admin-pane inner-card">
+        <div id="owner-exam-management-panel" class="owner-edit-panel">
         <h3>إدارة الامتحانات والأسئلة</h3>
         <p class="owner-status">يمكن تعديل بيانات الامتحانات والأسئلة الحالية واستبدال ملفات PDF من هنا، بالإضافة إلى إضافة عناصر جديدة وإخفائها أو حذفها واستعادتها.</p>
         <div class="inner-card" style="margin:12px 0;padding:14px;border:1px solid var(--outline-variant);border-radius:12px;"><h4>إخفاء أو حذف امتحان موجود</h4><label class="field-label" for="owner-exam-manage-item">اختر الامتحان</label><select id="owner-exam-manage-item" class="select-input"></select><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="runOwnerExamControl('hide')">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="runOwnerExamControl('delete')">حذف الامتحان</button><button type="button" class="btn-soft btn-sm" onclick="runOwnerExamControl('restore')">استعادة</button></div></div>
@@ -1472,7 +1484,9 @@
         <div class="owner-admin-grid"><div><label class="field-label" for="owner-exam-title">عنوان الامتحان</label><input id="owner-exam-title" class="text-input" placeholder="امتحان فاينال 2026"></div><div><label class="field-label" for="owner-exam-pdf-file">ملف الامتحان PDF</label><input id="owner-exam-pdf-file" class="text-input" type="file" accept="application/pdf,.pdf"></div><div><label class="field-label" for="owner-exam-category">التصنيف</label><select id="owner-exam-category" class="select-input"><option value="mid">ميدتيرم</option><option value="final">فاينال</option><option value="review">مراجعة</option></select></div></div>
         <label class="field-label" for="owner-exam-desc">وصف الملف</label><textarea id="owner-exam-desc" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerExam()">إضافة الامتحان</button>
         <label class="field-label" for="owner-exam-note">ملاحظات إدارية</label><textarea id="owner-exam-note" class="textarea-input" placeholder="ملاحظات أو بيانات تنظيمية..."></textarea><button class="btn-secondary btn-sm" onclick="saveOwnerExamNote()">حفظ الملاحظات</button>
-        <hr><h4>تعديل سؤال موجود</h4>
+        </div>
+        <div id="owner-question-management-panel" class="owner-edit-panel">
+        <hr><h4>تعديل سؤال موجود</h4>        <hr><h4>تعديل سؤال موجود</h4>
         <label class="field-label" for="owner-quiz-edit-item">اختر السؤال</label><select id="owner-quiz-edit-item" class="select-input" onchange="loadOwnerQuizFields()"></select>
         <label class="field-label" for="owner-quiz-edit-question">نص السؤال</label><textarea id="owner-quiz-edit-question" class="textarea-input"></textarea>
         <div class="owner-admin-grid"><input id="owner-quiz-edit-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-edit-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-edit-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-edit-opt4" class="text-input" placeholder="الاختيار الرابع"></div>
@@ -1481,13 +1495,15 @@
         <button class="btn-primary btn-sm" type="button" onclick="saveOwnerQuizEdit()">حفظ تعديلات السؤال</button>
         <hr><h4>إضافة سؤال لاختبر نفسك</h4><label class="field-label" for="owner-quiz-question">نص السؤال</label><textarea id="owner-quiz-question" class="textarea-input"></textarea><div class="owner-admin-grid"><input id="owner-quiz-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-opt4" class="text-input" placeholder="الاختيار الرابع"></div><label class="field-label" for="owner-quiz-answer">رقم الإجابة الصحيحة</label><select id="owner-quiz-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select><label class="field-label" for="owner-quiz-explanation">تفسير الإجابة</label><textarea id="owner-quiz-explanation" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerQuizQuestion()">إضافة السؤال</button>
       </div>
-      <div id="owner-pane-settings" class="owner-admin-pane inner-card">
+        </div>
+      </div>
+      <div id="owner-pane-settings" class="owner-admin-pane inner-card owner-edit-panel">
         <h3>إعدادات الموقع</h3>
         <div class="field-group"><label class="field-label" for="owner-site-title">عنوان المنصة</label><input id="owner-site-title" class="text-input" value="منصة الديناميكا الحرارية (ثيرمودايناميك)"></div>
         <div class="field-group"><label class="field-label" for="owner-site-notice">تنبيه يظهر أعلى لوحة الإدارة</label><textarea id="owner-site-notice" class="textarea-input" placeholder="اكتب تنبيهًا إداريًا"></textarea></div>
         <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="saveOwnerSiteSettings()">حفظ الإعدادات</button><button class="btn-secondary btn-sm" onclick="removeOwnerDhikr()">حذف آخر ذكر مضاف</button></div>
       </div>
-      <div id="owner-pane-backup" class="owner-admin-pane inner-card">
+      <div id="owner-pane-backup" class="owner-admin-pane inner-card owner-edit-panel">
         <h3>النسخ الاحتياطي وسجل التعديلات</h3>
         <p class="owner-status">النسخة الاحتياطية تشمل تعديلات المالك والتقدم والأسئلة المضافة والإعدادات المحفوظة في المتصفح.</p>
         <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="downloadOwnerBackup()">تنزيل نسخة احتياطية JSON</button><label class="btn-secondary btn-sm" for="owner-backup-import">استعادة نسخة JSON</label><input id="owner-backup-import" type="file" accept="application/json,.json" hidden onchange="restoreOwnerBackup(this)"></div>
@@ -4195,12 +4211,18 @@
     async function logoutOwner() { await closeOwnerMode(); }
 
     function switchOwnerEditTarget(target) {
-      var sectionPanel=document.getElementById('owner-section-edit-panel');
-      var lecturePanel=document.getElementById('owner-lecture-edit-panel');
-      if(sectionPanel)sectionPanel.style.display=target==='section'?'block':'none';
-      if(lecturePanel)lecturePanel.style.display=target==='lecture'?'block':'none';
+      document.querySelectorAll('.owner-edit-panel').forEach(function(panel){panel.classList.remove('is-visible');});
+      var paneIds=['owner-pane-content','owner-pane-files','owner-pane-exams','owner-pane-settings','owner-pane-backup'];
+      if(!target){paneIds.forEach(function(id){var p=document.getElementById(id);if(p)p.classList.remove('is-active');});return;}
+      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'}};
+      var route=routes[target];if(!route)return;
+      if(route.pane)switchOwnerAdminPane(route.pane,null);
+      var panel=document.getElementById(route.panel);if(panel)panel.classList.add('is-visible');
       if(target==='section')loadOwnerSectionFields();
       if(target==='lecture')loadOwnerLectureFields();
+      if(target==='content')populateOwnerContentManager();
+      if(target==='exams')populateOwnerExamEditor();
+      if(target==='questions')populateOwnerQuizEditor();
     }
 
     function populateOwnerSectionSelect() {
