@@ -2837,6 +2837,7 @@
     }
 
     function showToast(msg, isWarning) {
+      finishToastProgress();
       var banner = document.getElementById(`toast-banner`);
       var msgEl = document.getElementById(`toast-message`);
       if (!banner || !msgEl) return;
