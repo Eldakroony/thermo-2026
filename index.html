@@ -467,6 +467,7 @@
 
     .student-hub[hidden]{display:none!important}.student-profile-row{display:grid;gap:6px;max-width:420px;margin:18px 0}.student-favorites-list{display:grid;gap:8px}.student-favorite-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--surface-container-low);border-radius:12px}.favorite-star{border:0;background:transparent;color:#d18a00;font-size:21px;cursor:pointer;padding:2px 7px}.student-kpis{margin-block:14px}
     @media(max-width:640px){.page-shell{padding:12px;gap:14px}.nav-bar-wrap{display:grid;grid-template-columns:1fr}.segmented-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.nav-tab{justify-content:center;padding:9px 7px;font-size:13px;white-space:normal}.utility-actions{display:grid;grid-template-columns:1fr 1fr}.utility-actions button{white-space:normal;min-width:0}.tile,.sidebar-panel{padding:14px}.student-favorite-item{align-items:flex-start}.feedback-controls{grid-template-columns:1fr}.detail-header .utility-actions{width:100%;grid-template-columns:1fr}.global-search-results{grid-template-columns:1fr}.student-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.student-favorite-item{flex-wrap:wrap}input,select,textarea,button{max-width:100%;box-sizing:border-box}}
+    .feedback-controls{display:grid;grid-template-columns:minmax(130px,220px) 1fr auto;gap:8px;align-items:start}.content-feedback{margin-block:12px}
     .owner-edit-panel{display:none!important}.owner-edit-panel.is-visible{display:block!important}.owner-admin-tabs{display:none!important}
     .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}    .owner-admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.owner-admin-tabs button{border:1px solid var(--outline);border-radius:10px;padding:9px 13px;background:var(--surface-container-low);color:var(--on-surface);cursor:pointer}.owner-admin-tabs button.is-active{background:var(--primary-container);border-color:var(--primary);color:var(--on-primary-container)}.owner-admin-pane{display:none}.owner-admin-pane.is-active{display:block}.owner-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.owner-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.owner-log{max-height:180px;overflow:auto;padding:10px;border:1px solid var(--outline-variant);border-radius:10px;font-size:13px}.owner-log p{margin:5px 0}.owner-status{padding:10px;border-radius:10px;background:var(--surface-container-low);font-size:13px}
     .global-search-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}.global-search-result{padding:11px;border:1px solid var(--outline);border-radius:10px;background:var(--surface-container-low);color:var(--on-surface);text-align:right;cursor:pointer}.study-help-list{line-height:1.9;padding-inline-start:24px}.feedback-controls{display:grid;grid-template-columns:minmax(130px,220px) 1fr auto;gap:8px;align-items:start}.content-feedback{margin-block:12px}.owner-auth-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(12,18,30,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
@@ -1719,6 +1720,10 @@
             </div>
           </div>
 
+          <div class="inner-card content-feedback">
+            <h3>قيّم محتوى السكشن</h3><p class="audio-hint">تقييمك اختياري ولا يحتاج اسمك.</p>
+            <div class="feedback-controls"><select id="section-feedback-rating" class="select-input"><option value="5">ممتاز — 5</option><option value="4">جيد جدًا — 4</option><option value="3">جيد — 3</option><option value="2">يحتاج تحسين — 2</option><option value="1">ضعيف — 1</option></select><textarea id="section-feedback-comment" class="textarea-input" rows="2" maxlength="500" placeholder="ملاحظة اختيارية (500 حرف كحد أقصى)"></textarea><button class="btn-primary btn-sm" onclick="submitContentFeedback('section','section-feedback-rating','section-feedback-comment')">إرسال التقييم</button></div>
+          </div>
           <!-- Sub-menu required by user: Audio & Summary | Full Transcript | Real Linked Files -->
           <div class="sub-tabs" role="tablist" aria-label="القائمة الفرعية للسكشن">
             <button type="button" id="subtab-audio" class="sub-tab-btn is-active" onclick="switchSectionSubTab('audio')">
@@ -1864,6 +1869,10 @@
             </div>
           </div>
 
+          <div class="inner-card content-feedback">
+            <h3>قيّم محتوى المحاضرة</h3><p class="audio-hint">تقييمك اختياري ولا يحتاج اسمك.</p>
+            <div class="feedback-controls"><select id="lecture-feedback-rating" class="select-input"><option value="5">ممتاز — 5</option><option value="4">جيد جدًا — 4</option><option value="3">جيد — 3</option><option value="2">يحتاج تحسين — 2</option><option value="1">ضعيف — 1</option></select><textarea id="lecture-feedback-comment" class="textarea-input" rows="2" maxlength="500" placeholder="ملاحظة اختيارية (500 حرف كحد أقصى)"></textarea><button class="btn-primary btn-sm" onclick="submitContentFeedback('lecture','lecture-feedback-rating','lecture-feedback-comment')">إرسال التقييم</button></div>
+          </div>
           <div class="inner-card">
             <div class="audio-meta-row">
               <div>
