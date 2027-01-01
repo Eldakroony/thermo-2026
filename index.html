@@ -1415,6 +1415,25 @@
       #owner-panel .owner-security-strip{font-size:12px}
     }
 
+    .forum-shell{display:grid;gap:var(--space-md)}
+    .forum-heading,.forum-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .forum-account-strip{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid var(--outline-variant);border-radius:15px;background:var(--surface-container-low)}
+    .forum-compose{display:grid;gap:12px}
+    .forum-compose-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .forum-filters{display:flex;gap:8px;flex-wrap:wrap;min-width:min(100%,360px)}
+    .forum-filters>*{flex:1;min-width:150px}
+    .forum-posts-list{display:grid;gap:12px}
+    .forum-post,.forum-reply{padding:16px;border:1px solid var(--outline-variant);border-radius:16px;background:var(--background);display:grid;gap:10px;min-width:0}
+    .forum-post h3{margin:0;font-size:1.08rem}
+    .forum-post-body,.forum-reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.9}
+    .forum-post-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--on-surface-variant);font-size:.82rem}
+    .forum-category{padding:3px 9px;border-radius:20px;background:var(--primary-container);color:var(--on-primary-container);font-weight:700}
+    .forum-replies{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--outline-variant)}
+    .forum-reply{background:var(--surface-container-low);padding:12px}
+    .forum-reply-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    .forum-post.is-hidden,.forum-reply.is-hidden{opacity:.65;border-style:dashed}
+    .forum-hidden-label{color:var(--warning);font-weight:700;font-size:.85rem}
+    @media(max-width:640px){.forum-compose-grid,.forum-reply-compose{grid-template-columns:1fr}.forum-account-strip{align-items:flex-start}.forum-filters{width:100%}}
   </style>
 </head>
 <body>
@@ -1572,7 +1591,7 @@
           <option value="settings">إعدادات الموقع</option>
           <option value="backup">النسخ الاحتياطي وسجل التعديلات</option>
           <option value="visits">سجل زوار المنصة</option>
-          <option value="analytics">إحصائيات الاستخدام</option><option value="feedback">ملاحظات ورسائل الطلاب</option><option value="errors">سجل أخطاء المنصة</option><option value="security">مراجعة الصلاحيات</option>
+          <option value="analytics">إحصائيات الاستخدام</option><option value="feedback">ملاحظات ورسائل الطلاب</option><option value="errors">سجل أخطاء المنصة</option><option value="security">مراجعة الصلاحيات</option><option value="forum">إدارة منتدى الطلاب</option>
         </select>
         <p class="owner-status">اختار العملية المطلوبة، وهيظهر الجزء الخاص بيها فقط.</p>
       </div>
@@ -1716,6 +1735,7 @@
       </div>
       <div id="owner-pane-analytics" class="owner-admin-pane inner-card owner-edit-panel"><h3>إحصائيات الاستخدام</h3><p class="owner-status">ملخص آخر 500 زيارة، وليس عدد الأشخاص الحقيقيين.</p><button class="btn-primary btn-sm" onclick="loadOwnerAnalytics()">تحديث الإحصائيات</button><div id="owner-analytics-summary" class="owner-log">اضغط تحديث.</div></div>
       <div id="owner-pane-feedback" class="owner-admin-pane inner-card owner-edit-panel"><h3>ملاحظات ورسائل الطلاب</h3><p class="owner-status">الرسائل لا يراها إلا المالك.</p><button class="btn-primary btn-sm" onclick="loadOwnerStudentNotes()">تحديث الملاحظات</button><div id="owner-feedback-summary" class="owner-log">اضغط تحديث.</div><div id="owner-feedback-list" class="owner-log"></div></div>
+      <div id="owner-pane-forum" class="owner-admin-pane inner-card owner-edit-panel"><h3>إدارة منتدى الطلاب</h3><p class="owner-status">مراجعة الموضوعات وإخفاء أو حذف المحتوى المخالف.</p><button class="btn-primary btn-sm" onclick="loadOwnerForumModeration()">تحديث القائمة</button><div id="owner-forum-moderation-list" class="owner-log">اضغط تحديث.</div></div>
       <div id="owner-pane-errors" class="owner-admin-pane inner-card owner-edit-panel"><h3>سجل أخطاء المنصة</h3><p class="owner-status">رسائل مختصرة دون stack trace أو بيانات شخصية.</p><button class="btn-primary btn-sm" onclick="loadOwnerErrors()">تحديث السجل</button><button class="btn-danger btn-sm" onclick="clearOwnerErrors()">مسح السجل</button><div id="owner-errors-list" class="owner-log">اضغط تحديث.</div></div>
       <div id="owner-pane-security" class="owner-admin-pane inner-card owner-edit-panel"><h3>مراجعة الصلاحيات</h3><p class="owner-status">دخول المالك عبر Supabase Auth والتحقق من وجود الحساب في thermo_admins. بيانات الإدارة محمية بسياسات RLS.</p><button class="btn-primary btn-sm" onclick="verifyOwnerPermissions()">فحص الصلاحية الآن</button><div id="owner-security-status" class="owner-log">لم يتم الفحص بعد.</div></div>
       <div id="owner-pane-backup" class="owner-admin-pane inner-card owner-edit-panel">
@@ -1745,6 +1765,7 @@
           <i data-lucide="video" aria-hidden="true"></i>
           <span>الفيديوهات</span>
         </button>
+        <button type="button" id="tab-btn-forum" class="nav-tab" onclick="switchMainView('forum')"><i data-lucide="messages-square" aria-hidden="true"></i><span>منتدى الطلاب</span></button>
         <button type="button" id="tab-btn-quiz" class="nav-tab" style="display:none !important;" onclick="switchMainView('quiz')">
           <i data-lucide="check-circle-2" aria-hidden="true"></i>
           <span>اختبر نفسك</span>
@@ -1951,6 +1972,18 @@
       <div class="tile" style="display:grid;gap:var(--space-md);">
         <div><span class="eyebrow">مكتبة الفيديوهات</span><h2 style="margin:0;">الفيديوهات التعليمية</h2><p class="audio-hint">كل الفيديوهات المضافة للسكاشن، مرتبة حسب السكشن.</p></div>
         <div id="all-section-videos-list" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <section id="view-forum" class="view-section" aria-label="منتدى الطلاب">
+      <div class="tile forum-shell">
+        <div class="forum-heading"><div><span class="eyebrow">مجتمع طلاب الديناميكا الحرارية</span><h2 style="margin:0">منتدى الطلاب</h2><p class="audio-hint">اسأل وناقش المسائل مع زملائك. النشر متاح بدون حساب.</p></div><button type="button" class="btn-secondary btn-sm" onclick="loadForumPosts()">تحديث المنتدى</button></div>
+        <div class="forum-account-strip"><div><strong id="forum-account-status">تقدر تشارك فورًا من غير تسجيل.</strong><p class="audio-hint" id="forum-account-hint">التسجيل اختياري ويوفر لك اسمًا ثابتًا.</p></div><div class="utility-actions"><button class="btn-soft btn-sm" onclick="showForumAuth('signup')">إنشاء حساب اختياري</button><button class="btn-secondary btn-sm" onclick="showForumAuth('signin')">تسجيل الدخول</button><button id="forum-signout-btn" class="btn-secondary btn-sm" hidden onclick="forumSignOut()">خروج</button></div></div>
+        <div id="forum-auth-panel" class="inner-card" hidden><div class="forum-heading"><h3 id="forum-auth-title">إنشاء حساب اختياري</h3><button class="btn-secondary btn-sm" onclick="hideForumAuth()">إغلاق</button></div><div class="field-group" id="forum-auth-name-wrap"><label class="field-label" for="forum-auth-name">الاسم الظاهر</label><input id="forum-auth-name" class="text-input" maxlength="60" placeholder="اسمك أو اسم مستعار"></div><div class="field-group"><label class="field-label" for="forum-auth-email">البريد الإلكتروني</label><input id="forum-auth-email" class="text-input" type="email" autocomplete="email"></div><div class="field-group"><label class="field-label" for="forum-auth-password">كلمة المرور</label><input id="forum-auth-password" class="text-input" type="password" minlength="8" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div><p id="forum-auth-message" class="owner-status" aria-live="polite"></p><div class="utility-actions"><button id="forum-auth-submit" class="btn-primary btn-sm" onclick="submitForumAuth()">إنشاء الحساب</button><button class="btn-soft btn-sm" onclick="showForumAuth('signin')">لدي حساب بالفعل</button></div></div>
+        <div class="forum-compose inner-card"><h3 style="margin-top:0">ابدأ موضوعًا جديدًا</h3><div class="forum-compose-grid"><div class="field-group"><label class="field-label" for="forum-author-name">اسمك أو اسم مستعار</label><input id="forum-author-name" class="text-input" maxlength="60" placeholder="مثال: أحمد"></div><div class="field-group"><label class="field-label" for="forum-category">التصنيف</label><select id="forum-category" class="select-input"><option>عام</option><option>أسئلة المحاضرات</option><option>حل المسائل</option><option>الامتحانات</option></select></div></div><div class="field-group"><label class="field-label" for="forum-post-title">عنوان الموضوع</label><input id="forum-post-title" class="text-input" maxlength="140" placeholder="اكتب عنوانًا واضحًا"></div><div class="field-group"><label class="field-label" for="forum-post-body">التفاصيل</label><textarea id="forum-post-body" class="textarea-input" rows="4" maxlength="4000" placeholder="اكتب سؤالك أو فكرتك..."></textarea></div><input id="forum-honeypot" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px"><button id="forum-post-submit" class="btn-primary" onclick="submitForumPost()">نشر الموضوع</button><p class="audio-hint">ممنوع نشر الإساءة أو البيانات الشخصية. يقدر المالك إخفاء أو حذف المشاركات المخالفة.</p></div>
+        <div class="forum-list-heading"><h3 style="margin:0">مناقشات الطلاب</h3><div class="forum-filters"><select id="forum-filter-category" class="select-input" onchange="loadForumPosts()"><option value="">كل التصنيفات</option><option>عام</option><option>أسئلة المحاضرات</option><option>حل المسائل</option><option>الامتحانات</option></select><input id="forum-search" class="text-input" type="search" placeholder="ابحث في الموضوعات..." oninput="filterForumPosts()"></div></div>
+        <div id="forum-posts-list" class="forum-posts-list" aria-live="polite">جارٍ تحميل المنتدى...</div>
+        <div id="forum-owner-moderation" class="inner-card" hidden><div class="forum-heading"><h3>إدارة المنتدى — المالك</h3><button class="btn-secondary btn-sm" onclick="loadOwnerForumModeration()">تحديث</button></div><p class="audio-hint">إخفاء الموضوع يجعله غير ظاهر للطلاب، والحذف نهائي.</p><div id="forum-owner-list"></div></div>
       </div>
     </section>
 
@@ -3062,6 +3095,9 @@
           { auth: { autoRefreshToken: true, persistSession: false, detectSessionInUrl: false } }
         )
       : null;
+    var thermoForumAuthClient = window.supabase && window.supabase.createClient ? window.supabase.createClient(`https://ldqjimndchrhuofnyhrb.supabase.co`,`sb_publishable_aKe6SKVvIAmvrL8-cWtnDg_5PXr8jWo`,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false,storageKey:"thermo-forum-auth-v1"}}) : null;
+    var forumPostsCache = [];
+    var forumAuthMode = "signup";
     var saturationChartInstance = null;
 
     // A sign-out or revoked session always closes the owner interface immediately.
@@ -3440,7 +3476,7 @@
     function switchMainView(viewName) {
       appState.activeView = viewName;
       if (viewName === `quiz`) viewName = `sections`;
-      var views = [`sections`, `lectures`, `exams`, `videos`, `quiz`];
+      var views = [`sections`, `lectures`, `exams`, `videos`, `forum`, `quiz`];
       for (var i = 0; i < views.length; i++) {
         var v = views[i];
         var secEl = document.getElementById(`view-` + v);
@@ -3452,6 +3488,7 @@
         setTimeout(initSaturationChart, 50);
       }
       if (viewName === `videos`) renderAllSectionVideos();
+      if (viewName === `forum`) { refreshForumAccountUI(); loadForumPosts(); }
       recordPlatformVisit(viewName);
       persistState();
     }
@@ -4655,7 +4692,7 @@
       document.querySelectorAll('.owner-admin-pane').forEach(function(pane){pane.classList.remove('is-active');});
       if(!target)return;
       if(target==="files"){populateAttachmentTargets();renderOwnerAttachmentsManage();}
-      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'},analytics:{pane:'analytics',panel:'owner-pane-analytics'},feedback:{pane:'feedback',panel:'owner-pane-feedback'},errors:{pane:'errors',panel:'owner-pane-errors'},security:{pane:'security',panel:'owner-pane-security'}};
+      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'},analytics:{pane:'analytics',panel:'owner-pane-analytics'},feedback:{pane:'feedback',panel:'owner-pane-feedback'},errors:{pane:'errors',panel:'owner-pane-errors'},security:{pane:'security',panel:'owner-pane-security'},forum:{pane:'forum',panel:'owner-pane-forum'}};
       var route=routes[target];if(!route)return;
       if(route.pane)switchOwnerAdminPane(route.pane,null);
       var panel=document.getElementById(route.panel);if(panel)panel.classList.add('is-visible');
@@ -4665,7 +4702,7 @@
       if(target==='exams')populateOwnerExamEditor();
 
       if(target==='questions')populateOwnerQuizEditor();
-      if(target==='visits')loadOwnerVisits();if(target==='analytics')loadOwnerAnalytics();if(target==='feedback')loadOwnerStudentNotes();if(target==='errors')loadOwnerErrors();if(target==='security')verifyOwnerPermissions();
+      if(target==='visits')loadOwnerVisits();if(target==='analytics')loadOwnerAnalytics();if(target==='feedback')loadOwnerStudentNotes();if(target==='errors')loadOwnerErrors();if(target==='security')verifyOwnerPermissions();if(target==='forum')loadOwnerForumModeration();
     }
 
     var thermoVisitorId = null;
