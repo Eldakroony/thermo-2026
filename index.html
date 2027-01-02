@@ -2732,20 +2732,17 @@
       sectionFilter: `all`,
       currentLectureId: `lec-1`,
       examFilter: `all`,
-      quizCategory: `all`,
-      completedSections: {},
-      quizAnswers: {},
-      ownerOverrides: {},
+            completedSections: {},
+            ownerOverrides: {},
       customAttachments: [],
       customAttachmentLists: [],
       customDhikrs: [],
       customSections: [],
       customLectures: [],
       customExams: [],
-      customQuiz: [],
-      hiddenSections: {},
-      hiddenContent: { sections: [], lectures: [], exams: [], quiz: [] },
-      deletedContent: { sections: [], lectures: [], exams: [], quiz: [] },
+            hiddenSections: {},
+      hiddenContent: { sections: [], lectures: [], exams: [],  },
+      deletedContent: { sections: [], lectures: [], exams: [],  },
       ownerSettings: {},
       ownerExamNote: ``,
       ownerChangeLog: []
@@ -2756,7 +2753,7 @@
     function saveStudentLocalState(){try{localStorage.setItem("thermo-student-space-v1",JSON.stringify(studentLocalState));}catch(e){}}
     function loadStudentLocalState(){try{var x=JSON.parse(localStorage.getItem("thermo-student-space-v1")||"null");if(x){studentLocalState.name=x.name||"";studentLocalState.favorites=Array.isArray(x.favorites)?x.favorites:[];studentLocalState.lastViewed=x.lastViewed||null;}}catch(e){}}
     function isStudentFavorite(type,id){return studentLocalState.favorites.some(function(x){return x.type===type&&x.id===id;});}
-    function toggleStudentFavorite(type,id,title){var i=studentLocalState.favorites.findIndex(function(x){return x.type===type&&x.id===id;});if(i>=0)studentLocalState.favorites.splice(i,1);else studentLocalState.favorites.push({type:type,id:id,title:title||id});saveStudentLocalState();renderStudentHub();renderSectionsList();renderLecturesList();renderQuiz();}
+    function toggleStudentFavorite(type,id,title){var i=studentLocalState.favorites.findIndex(function(x){return x.type===type&&x.id===id;});if(i>=0)studentLocalState.favorites.splice(i,1);else studentLocalState.favorites.push({type:type,id:id,title:title||id});saveStudentLocalState();renderStudentHub();renderSectionsList();renderLecturesList();}
     function favoriteButton(type,id,title){var safeId=String(id).replace(/'/g,"");var safeTitle=String(title||"").replace(/'/g,"");return '<span role="button" tabindex="0" class="favorite-star" aria-label="إضافة أو إزالة من المفضلة" aria-pressed="'+isStudentFavorite(type,id)+'" onclick="event.stopPropagation();toggleStudentFavorite(\''+type+'\',\''+safeId+'\',\''+safeTitle+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();toggleStudentFavorite(\''+type+'\',\''+safeId+'\',\''+safeTitle+'\')}">'+(isStudentFavorite(type,id)?"★":"☆")+'</span>';}
     function openStudentHub(){document.querySelectorAll(".view-section").forEach(function(x){x.hidden=true;});document.querySelector(".nav-bar-wrap").hidden=true;document.getElementById("student-hub").hidden=false;renderStudentHub();window.scrollTo({top:0,behavior:"smooth"});}
     function closeStudentHub(){document.getElementById("student-hub").hidden=true;document.querySelectorAll(".view-section").forEach(function(x){x.hidden=false;});document.querySelector(".nav-bar-wrap").hidden=false;switchMainView(appState.activeView||"sections");}
@@ -2997,8 +2994,8 @@
         customExams: appState.customExams || [],
         customQuiz: appState.customQuiz || [],
         hiddenSections: appState.hiddenSections || {},
-        hiddenContent: appState.hiddenContent || { sections: [], lectures: [], exams: [], quiz: [] },
-        deletedContent: appState.deletedContent || { sections: [], lectures: [], exams: [], quiz: [] },
+        hiddenContent: appState.hiddenContent || { sections: [], lectures: [], exams: [],  },
+        deletedContent: appState.deletedContent || { sections: [], lectures: [], exams: [],  },
         ownerSettings: {
           title: appState.ownerSettings && appState.ownerSettings.title || ``,
           notice: appState.ownerSettings && appState.ownerSettings.notice || ``
@@ -4203,7 +4200,7 @@
       if(target==='content')populateOwnerContentManager();
       if(target==='exams')populateOwnerExamEditor();
 
-      if(target==='questions')populateOwnerQuizEditor();
+      if(target==='questions')
       if(target==='visits')loadOwnerVisits();if(target==='analytics')loadOwnerAnalytics();if(target==='feedback')loadOwnerStudentNotes();if(target==='errors')loadOwnerErrors();if(target==='security')verifyOwnerPermissions();if(target==='forum')loadOwnerForumModeration();
     }
 
@@ -4586,7 +4583,7 @@
         thermoSkipSnapshotCapture=true;
         await persistState(true);
         try{localStorage.setItem("thermo-owner-last-published-v1",JSON.stringify(target));localStorage.setItem("thermo-owner-pre-rollback-v1",JSON.stringify(before));}catch(e){}
-        populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderCurrentLectureDetail();renderExamsGrid();renderQuiz();renderOwnerChangeLog();
+        populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderCurrentLectureDetail();renderExamsGrid();renderOwnerChangeLog();
         showToast("تم التراجع إلى آخر نسخة منشورة محفوظة.",false);
       }catch(e){
         Object.keys(before).forEach(function(k){if(k in appState)appState[k]=before[k];});
@@ -4594,13 +4591,13 @@
       }finally{thermoSkipSnapshotCapture=false;}
     }
 
-    function ownerContentCollections(){return {sections:SECTIONS_DATA.concat(appState.customSections||[]),lectures:LECTURES_DATA.concat(appState.customLectures||[]),exams:EXAMS_DATA.concat(appState.customExams||[]),quiz:QUIZ_DATA.concat(appState.customQuiz||[])};}
+    function ownerContentCollections(){return {sections:SECTIONS_DATA.concat(appState.customSections||[]),lectures:LECTURES_DATA.concat(appState.customLectures||[]),exams:EXAMS_DATA.concat(appState.customExams||[])}};
     function populateOwnerContentManager(){var typeEl=document.getElementById('owner-manage-type'),itemEl=document.getElementById('owner-manage-item');var type=typeEl?typeEl.value:'sections',items=ownerContentCollections()[type]||[],deleted=(appState.deletedContent&&appState.deletedContent[type])||[],hidden=(appState.hiddenContent&&appState.hiddenContent[type])||[];function optionsFor(list){return list.map(function(item){var id=item.id||(type==='exams'?'exam-file-'+(item.name||item.title||'unknown'):('legacy-'+(item.name||item.title||item.q||'item')));if(!item.id)item.id=id;var state=deleted.includes(id)?' — محذوف':(hidden.includes(id)?' — مخفي':'');return '<option value="'+escapeOwnerHtml(id)+'">'+escapeOwnerHtml((item.num||'')+' '+(item.title||item.q||item.name||id)+state)+'</option>';}).join('');}if(itemEl)itemEl.innerHTML=optionsFor(items)||'<option value="">لا توجد عناصر</option>';var examEl=document.getElementById('owner-exam-manage-item');if(examEl){var exams=ownerContentCollections().exams||[];examEl.innerHTML=exams.map(function(item){var id=item.id||(item.id='exam-file-'+(item.name||item.title||'unknown'));var state=(appState.deletedContent&&appState.deletedContent.exams||[]).includes(id)?' — محذوف':((appState.hiddenContent&&appState.hiddenContent.exams||[]).includes(id)?' — مخفي':'');return '<option value="'+escapeOwnerHtml(id)+'">'+escapeOwnerHtml((item.title||item.name||id)+state)+'</option>';}).join('')||'<option value="">لا توجد امتحانات</option>';}}
         async function saveOwnerContentControl(message) {
       logOwnerChange(message);
       try {
         await persistState(true);
-        renderSectionsList();renderLecturesList();renderExamsGrid();renderQuiz();populateOwnerContentManager();populateOwnerLectureEditor();populateOwnerExamEditor();populateOwnerQuizEditor();
+        renderSectionsList();renderLecturesList();renderExamsGrid();populateOwnerContentManager();populateOwnerLectureEditor();populateOwnerExamEditor();
         showToast(`تم حفظ التغيير سحابياً ونشره للطلاب.`,false);
         return true;
       } catch(error) {
@@ -4736,12 +4733,12 @@
           Object.keys(saved).forEach(function(k){if(k in appState)appState[k]=saved[k];});
           logOwnerChange(`استعادة نسخة احتياطية`);
           await persistState(true);
-          populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderExamsGrid();renderQuiz();
+          populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderExamsGrid();
           showToast(`تمت استعادة النسخة الاحتياطية وحفظها سحابياً.`,false);
         }catch(e){
           Object.keys(appState).forEach(function(k){if(k in before)appState[k]=before[k];});
           appState.ownerChangeLog=oldLog;
-          populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderExamsGrid();renderQuiz();
+          populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();renderDhikr();renderLecturesList();renderExamsGrid();
           showToast(`فشلت استعادة النسخة الاحتياطية: `+(e&&e.message?e.message:`الملف غير صالح أو تعذر الحفظ السحابي.`),true);
         }
       };
