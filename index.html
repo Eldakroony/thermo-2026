@@ -3169,7 +3169,7 @@
       renderSectionsList();
       renderCurrentSectionDetail();
       persistState();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Keep the current scroll position when opening a section.
     }
 
     function backToSectionsHome() {
