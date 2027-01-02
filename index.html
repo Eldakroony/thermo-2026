@@ -1117,8 +1117,6 @@
       .file-card-head { align-items: flex-start; flex-wrap: wrap; }
       .file-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .file-actions > * { min-width: 0; white-space: normal; }
-      .quiz-question-card { padding: 14px; gap: 12px; }
-      .quiz-opt-btn { padding: 11px 12px; gap: 8px; }
       .transcript-box { padding: 12px; max-height: 380px; }
       .pdf-preview-box { padding: 10px; }
       .pdf-frame { height: 65vh; min-height: 360px; }
@@ -2634,7 +2632,6 @@
     };
     var studentLocalState={name:"",favorites:[],lastViewed:null};
     var thermoSkipSnapshotCapture=false;
-    var quizExamMode=false,quizExamSubmitted=false;
     function saveStudentLocalState(){try{localStorage.setItem("thermo-student-space-v1",JSON.stringify(studentLocalState));}catch(e){}}
     function loadStudentLocalState(){try{var x=JSON.parse(localStorage.getItem("thermo-student-space-v1")||"null");if(x){studentLocalState.name=x.name||"";studentLocalState.favorites=Array.isArray(x.favorites)?x.favorites:[];studentLocalState.lastViewed=x.lastViewed||null;}}catch(e){}}
     function isStudentFavorite(type,id){return studentLocalState.favorites.some(function(x){return x.type===type&&x.id===id;});}
@@ -2644,7 +2641,7 @@
     function closeStudentHub(){document.getElementById("student-hub").hidden=true;document.querySelectorAll(".view-section").forEach(function(x){x.hidden=false;});document.querySelector(".nav-bar-wrap").hidden=false;switchMainView(appState.activeView||"sections");}
     function saveStudentProfile(){var e=document.getElementById("student-display-name");studentLocalState.name=e?e.value.trim():"";saveStudentLocalState();}
     function renderStudentHub(){var n=document.getElementById("student-display-name");if(n&&n.value!==studentLocalState.name)n.value=studentLocalState.name;var done=Object.keys(appState.completedSections||{}).filter(function(k){return appState.completedSections[k];}).length;var total=SECTIONS_DATA.length+(appState.customSections||[]).length;var a=document.getElementById("student-progress-sections"),c=document.getElementById("student-favorite-count");if(a)a.textContent=done+" / "+total;if(c)c.textContent=studentLocalState.favorites.length;var recent=document.getElementById("student-last-viewed");if(recent){var last=studentLocalState.lastViewed;recent.innerHTML=last?'<div class="student-favorite-item"><span>'+escapeOwnerHtml(last.title||last.id)+'</span><button class="btn-secondary btn-sm" onclick="openStudentFavorite(\''+last.type+'\',\''+last.id+'\')">متابعة</button></div>':'<p class="audio-hint">لم تفتح محتوى بعد.</p>';}var list=document.getElementById("student-favorites-list");if(list)list.innerHTML=studentLocalState.favorites.length?studentLocalState.favorites.map(function(f){return '<div class="student-favorite-item"><span>'+escapeOwnerHtml(f.title||f.id)+'</span><button class="btn-secondary btn-sm" onclick="openStudentFavorite(\''+f.type+'\',\''+f.id+'\')">فتح</button><button class="favorite-star" onclick="toggleStudentFavorite(\''+f.type+'\',\''+f.id+'\')">★</button></div>';}).join(""):'<p class="audio-hint">لا توجد عناصر محفوظة بعد. اضغط ☆ بجوار المحتوى لإضافته.</p>';}
-    function openStudentFavorite(type,id){closeStudentHub();if(type==="section"){switchMainView("sections");selectSection(id);}else if(type==="lecture"){switchMainView("lectures");selectLecture(id);}else if(type==="quiz"){switchMainView("quiz");var e=document.querySelector("[data-question-id=\""+id+"\"]");if(e)e.scrollIntoView({behavior:"smooth"});}}
+    function openStudentFavorite(type,id){closeStudentHub();if(type==="section"){switchMainView("sections");selectSection(id);}else if(type==="lecture"){switchMainView("lectures");selectLecture(id);}}
     loadStudentLocalState();
     function toggleStudyHelp(force){var p=document.getElementById("study-help-panel");if(!p)return;p.hidden=force===undefined?!p.hidden:!force;if(!p.hidden)p.scrollIntoView({behavior:"smooth",block:"start"});}
     var globalStudySearchTimer=null;
@@ -2873,7 +2870,6 @@
         customSections: appState.customSections || [],
         customLectures: appState.customLectures || [],
         customExams: appState.customExams || [],
-        customQuiz: appState.customQuiz || [],
         hiddenSections: appState.hiddenSections || {},
         hiddenContent: appState.hiddenContent || { sections: [], lectures: [], exams: [] },
         deletedContent: appState.deletedContent || { sections: [], lectures: [], exams: [] },
@@ -4065,7 +4061,7 @@
       document.querySelectorAll('.owner-admin-pane').forEach(function(pane){pane.classList.remove('is-active');});
       if(!target)return;
       if(target==="files"){populateAttachmentTargets();renderOwnerAttachmentsManage();renderOwnerAttachmentListsManage();renderStudentAttachmentLists();}
-      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'},analytics:{pane:'analytics',panel:'owner-pane-analytics'},feedback:{pane:'feedback',panel:'owner-pane-feedback'},errors:{pane:'errors',panel:'owner-pane-errors'},security:{pane:'security',panel:'owner-pane-security'},forum:{pane:'forum',panel:'owner-pane-forum'}};
+      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'},analytics:{pane:'analytics',panel:'owner-pane-analytics'},feedback:{pane:'feedback',panel:'owner-pane-feedback'},errors:{pane:'errors',panel:'owner-pane-errors'},security:{pane:'security',panel:'owner-pane-security'}};
       var route=routes[target];if(!route)return;
       if(route.pane)switchOwnerAdminPane(route.pane,null);
       var panel=document.getElementById(route.panel);if(panel)panel.classList.add('is-visible');
@@ -4075,7 +4071,7 @@
       if(target==='exams')populateOwnerExamEditor();
 
       if(target==='questions')
-      if(target==='visits')loadOwnerVisits();if(target==='analytics')loadOwnerAnalytics();if(target==='feedback')loadOwnerStudentNotes();if(target==='errors')loadOwnerErrors();if(target==='security')verifyOwnerPermissions();if(target==='forum')loadOwnerForumModeration();
+      if(target==='visits')loadOwnerVisits();if(target==='analytics')loadOwnerAnalytics();if(target==='feedback')loadOwnerStudentNotes();if(target==='errors')loadOwnerErrors();if(target==='security')verifyOwnerPermissions();
     }
 
     var thermoVisitorId = null;
@@ -4435,7 +4431,7 @@
         exportedAt: `2026`,
         ownerOverrides: appState.ownerOverrides, customDhikrs: appState.customDhikrs,
         customSections: appState.customSections, customLectures: appState.customLectures,
-        customExams: appState.customExams, customQuiz: appState.customQuiz,
+        customExams: appState.customExams,
         hiddenSections: appState.hiddenSections, ownerSettings: appState.ownerSettings,
         completedSections: appState.completedSections
       }, null, 2);
@@ -4446,7 +4442,7 @@
     function logOwnerChange(message) { appState.ownerChangeLog = appState.ownerChangeLog || []; appState.ownerChangeLog.unshift({at:new Date().toLocaleString(`ar-EG`),message:message}); appState.ownerChangeLog = appState.ownerChangeLog.slice(0,40); renderOwnerChangeLog(); }
     function renderOwnerChangeLog(){var el=document.getElementById(`owner-change-log`);if(el)el.innerHTML=(appState.ownerChangeLog||[]).map(function(x){return `<p><b>`+escapeOwnerHtml(x.at)+`</b> — `+escapeOwnerHtml(x.message)+`</p>`;}).join(``)||`لا توجد تعديلات مسجلة.`;}
     async function restoreLastPublishedSnapshot(){
-      if(!ownerAuthVerified||!ownerUnlocked||!thermoSupabaseClient)return showToast("التراجع متاح للمالك بعد تسجيل الدخول فقط.",true);
+      if(!ownerAuthVerified||!ownerUnlocked||!thermoSupabaseClient)return showToast("التراجع غير متاح حاليًا.",true);
       var raw=null,target=null;
       try{raw=localStorage.getItem("thermo-owner-last-published-v1");target=raw?JSON.parse(raw):null;}catch(e){}
       if(!target||typeof target!=="object"||Array.isArray(target))return showToast("لا توجد نسخة سابقة محفوظة على هذا الجهاز. نزّل نسخة احتياطية قبل التعديلات القادمة.",true);
@@ -4485,7 +4481,7 @@
       var type=typeEl&&typeEl.value,id=itemEl&&itemEl.value;
       if(!id)return showToast(`اختر عنصرًا أولاً.`,true);
       if(!confirm(`تأكيد حذف هذا العنصر؟`))return;
-      var key={sections:`customSections`,lectures:`customLectures`,exams:`customExams`,quiz:`customQuiz`}[type];
+      var key={sections:`customSections`,lectures:`customLectures`,exams:`customExams`}[type];
       var arr=key?(appState[key]||[]):[],baseItem=arr.find(function(x){return x.id===id;}),item=baseItem?Object.assign({},baseItem,(appState.ownerOverrides&&appState.ownerOverrides[id])||{}):null,storagePath=item&&(item.storagePath||item.audioStoragePath)||null;
       var oldArray=arr.slice(),oldDeleted=((appState.deletedContent||{})[type]||[]).slice(),oldHidden=((appState.hiddenContent||{})[type]||[]).slice();
       var oldOverride=appState.ownerOverrides[id],oldLog=(appState.ownerChangeLog||[]).slice();
