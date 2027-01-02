@@ -621,7 +621,7 @@
       <div class="tile figure">
         <div class="label">المحاضرات والمراجع</div>
         <div id="kpi-resources" class="value">6 + 19</div>
-        <div class="caption">محاضرات وملفات pdfs/</div>
+        <div class="caption">محاضرات وملفات PDF</div>
       </div>
     </section>
 
@@ -823,9 +823,9 @@
             <div class="inner-card">
               <div class="audio-meta-row">
                 <div>
-                  <h3 style="margin:0;">الملفات الحقيقية المرتبطة بالسكشن (<bdi dir="ltr">pdfs/</bdi>)</h3>
+                  <h3 style="margin:0;">الملفات المرتبطة بالسكشن</h3>
                   <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant); font-size:var(--label-size);">
-                    ملفات المراجع، الكتب، الجداول، والسلايدات الحقيقية المطابقة لأسماء المجلد <bdi dir="ltr">pdfs/</bdi>، مع إمكانية المعاينة المحلية وتنزيل بطاقات المذاكرة.
+                    ملفات المراجع والكتب والجداول والسلايدات المرتبطة بالسكشن، مع إمكانية المعاينة المحلية وتنزيل بطاقات المذاكرة.
                   </p>
                 </div>
                 <button type="button" class="btn-soft btn-sm" onclick="triggerLocalPdfPicker()">
@@ -927,7 +927,7 @@
           </div>
 
           <div class="inner-card">
-            <h3 style="margin:0;">السلايدات والمراجع الحقيقية المرتبطة (<bdi dir="ltr">pdfs/</bdi>)</h3>
+            <h3 style="margin:0;">السلايدات والمراجع المرتبطة</h3>
             <div id="lec-files-grid" class="cards-grid"></div>
           </div>
         </div>
@@ -940,7 +940,7 @@
         <div class="audio-meta-row">
           <div>
             <span class="eyebrow">أرشيف الامتحانات والمراجعات</span>
-            <h2 style="margin:0;">ملفات الامتحانات السابقة ونماذج الحل الحقيقية (<bdi dir="ltr">pdfs/</bdi>)</h2>
+            <h2 style="margin:0;">ملفات الامتحانات السابقة ونماذج الحل</h2>
           </div>
           <div class="utility-actions">
             <button type="button" class="btn-primary btn-sm" onclick="downloadWorkedProblemsSheet()">تنزيل كراسة المسائل المحلولة (.txt)</button>
@@ -2947,7 +2947,7 @@
       var cloudAudioUrl = lec.audioUrl || ``;
       var defaultPath = lec.audioFile ? `audio/` + lec.audioFile : ``;
       if (player) player.src = cloudAudioUrl || (isLinked ? localAudioUrls[lec.id] : defaultPath);
-      if (pathEl) pathEl.textContent = cloudAudioUrl ? `تسجيل مرفوع على المنصة ✓` : (isLinked ? `ملف محلي مربوط: ` + localAudioNames[lec.id] : (defaultPath || `هذه المحاضرة تعتمد على ملفات السلايدات pdfs/`));
+      if (pathEl) pathEl.textContent = cloudAudioUrl ? `تسجيل مرفوع على المنصة ✓` : (isLinked ? `ملف محلي مربوط: ` + localAudioNames[lec.id] : (defaultPath || `هذه المحاضرة تعتمد على ملفات السلايدات`));
       if (statusEl) {
         statusEl.textContent = cloudAudioUrl ? `متاح لكل الطلاب ✓` : (isLinked ? `مربوط محلياً ✓` : (defaultPath ? `مسار المجلد audio/` : `سلايدات فقط`));
         statusEl.className = (cloudAudioUrl || isLinked) ? `status-pill done` : `status-pill`;
