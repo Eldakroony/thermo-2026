@@ -3113,7 +3113,8 @@
           .upsert({ id: 1, state: getPersistableAppState(), updated_at: new Date().toISOString() }, { onConflict: `id` });
         if (seed.error) throw seed.error;
       }
-      // The student-facing projection is published when the owner saves changes; do not write it again on login.
+      // Republish the allowlisted student-facing projection from the authoritative owner state.
+      await publishPublicCourseState();
     }
 
     async function loadInitialState() {
