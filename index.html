@@ -3257,7 +3257,7 @@
       var banner = document.getElementById(`toast-banner`);
       var msgEl = document.getElementById(`toast-message`);
       if (!banner || !msgEl) return;
-      msgEl.textContent = msg;
+      msgEl.textContent = friendlySupabaseMessage(msg);
       banner.classList.remove(`is-warning`);
       if (isWarning) banner.classList.add(`is-warning`);
       banner.classList.add(`is-visible`);
@@ -4701,10 +4701,26 @@
       }
     }
 
+    function friendlySupabaseMessage(value) {
+      var raw = String(value || "");
+      var lower = raw.toLowerCase();
+      var rules = [
+        [/invalid login credentials|invalid email or password/, "بيانات البريد الإلكتروني أو كلمة المرور غير صحيحة."],
+        [/auth session missing|session missing/, "لا توجد جلسة تسجيل دخول صالحة. سجّل الدخول مرة أخرى."],
+        [/jwt expired|token is expired/, "انتهت صلاحية جلسة الدخول. سجّل الدخول مرة أخرى."],
+        [/failed to fetch|networkerror|load failed/, "تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى."],
+        [/new row violates row-level security policy|row-level security policy/, "العملية غير مسموح بها وفق صلاحيات الحساب."],
+        [/permission denied/, "ليست لديك صلاحية لتنفيذ هذه العملية."],
+        [/duplicate key value violates unique constraint/, "هذا السجل موجود بالفعل."]
+      ];
+      for (var i = 0; i < rules.length; i++) if (rules[i][0].test(lower)) return rules[i][1];
+      return raw;
+    }
+
     function showOwnerLogin(message) {
       var modal = document.getElementById(`owner-auth-modal`);
       var msg = document.getElementById(`owner-auth-message`);
-      if (msg) { msg.textContent = message || ``; msg.classList.toggle(`is-visible`, !!message); }
+      if (msg) { msg.textContent = friendlySupabaseMessage(message || ``); msg.classList.toggle(`is-visible`, !!message); }
       if (modal) modal.classList.add(`is-open`);
       setTimeout(function(){ var email=document.getElementById(`owner-auth-email`); if(email) email.focus(); }, 30);
     }
