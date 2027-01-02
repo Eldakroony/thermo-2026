@@ -1267,6 +1267,12 @@
     }
 
   
+    /* Keep owner access hidden until explicitly unlocked. */
+    #owner-panel{display:none!important}
+    #owner-panel.is-open{display:flex!important}
+    #owner-auth-modal{display:none}
+    #owner-auth-modal.is-open{display:flex}
+
     /* Owner dashboard visual refresh */
     #owner-panel{
       gap:16px;padding:clamp(14px,2.2vw,26px);
