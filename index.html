@@ -1363,6 +1363,21 @@
 /* Keep owner login as a true viewport modal, never inline in the page */
 #owner-auth-modal{display:none!important;position:fixed!important;inset:0!important;z-index:10050!important;align-items:center!important;justify-content:center!important;}
 #owner-auth-modal.is-open{display:flex!important;}
+
+/* Final owner-state and navigation safeguards */
+#owner-panel[hidden] { display: none !important; }
+.nav-bar-wrap > .segmented-nav {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100%;
+  flex: 1 1 100%;
+}
+.nav-bar-wrap > .segmented-nav > .nav-tab {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: right;
+  white-space: normal;
+}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#173b57">
@@ -2924,6 +2939,8 @@
     var ownerClickTimer = null;
     var ownerUnlocked = false;
     var ownerAuthVerified = false;
+    // Invalidates any unfinished owner-auth flow when the user cancels or closes the panel.
+    var ownerAuthAttempt = 0;
     var thermoSupabaseClient = window.supabase && window.supabase.createClient
       ? window.supabase.createClient(
           `https://ldqjimndchrhuofnyhrb.supabase.co`,
@@ -4858,6 +4875,7 @@
 
     async function authenticateOwner(event) {
       if (event) event.preventDefault();
+      var attempt = ++ownerAuthAttempt;
       var email = document.getElementById(`owner-auth-email`);
       var password = document.getElementById(`owner-auth-password`);
       var submit = document.getElementById(`owner-auth-submit`);
@@ -4866,10 +4884,17 @@
       try {
         var login = await thermoSupabaseClient.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
         if (login.error) throw login.error;
-        await openOwnerPanelAfterAuth();
-        if (ownerUnlocked && password) password.value=``;
+        if (attempt !== ownerAuthAttempt) {
+          // Cancel may have happened while sign-in was in flight. Do not leave its session active.
+          if (ownerAuthAttempt === attempt + 1) {
+            try { await thermoSupabaseClient.auth.signOut(); } catch (ignored) {}
+          }
+          return;
+        }
+        await openOwnerPanelAfterAuth(attempt);
+        if (attempt === ownerAuthAttempt && ownerUnlocked && password) password.value=``;
       } catch (err) {
-        showOwnerLogin(err && err.message ? err.message : `فشل تسجيل الدخول. راجع البيانات وحاول مرة أخرى.`);
+        if (attempt === ownerAuthAttempt) showOwnerLogin(err && err.message ? err.message : `فشل تسجيل الدخول. راجع البيانات وحاول مرة أخرى.`);
       } finally {
         if (submit) { submit.disabled=false; submit.textContent=`تسجيل الدخول`; }
       }
@@ -4883,11 +4908,13 @@
       }
     }
 
-    async function openOwnerPanelAfterAuth() {
+    async function openOwnerPanelAfterAuth(attempt) {
       // Use one authoritative identity/role check for both existing sessions and fresh logins.
+      if (typeof attempt !== "number") attempt = ++ownerAuthAttempt;
       try {
         if (!thermoSupabaseClient) throw new Error(`خدمة تسجيل الدخول غير متاحة حاليًا.`);
         var live = await thermoSupabaseClient.auth.getUser();
+        if (attempt !== ownerAuthAttempt) return false;
         if (live.error) throw live.error;
         if (!live.data || !live.data.user) {
           ownerAuthVerified = false;
@@ -4895,14 +4922,16 @@
           setOwnerAudioControlsVisibility(false);
           var emptyPanel = document.getElementById(`owner-panel`);
           if (emptyPanel) { emptyPanel.classList.remove(`is-open`); emptyPanel.hidden = true; }
-          showOwnerLogin();
+          if (attempt === ownerAuthAttempt) showOwnerLogin();
           return false;
         }
         var allowed = await verifyOwnerRole(live.data.user);
+        if (attempt !== ownerAuthAttempt) return false;
         if (!allowed) throw new Error(`هذا الحساب غير مصرح له بإدارة المنصة.`);
 
         ownerAuthVerified = true;
         await loadOwnerCloudState();
+        if (attempt !== ownerAuthAttempt) return false;
 
         ownerAuthVerified = true;
         ownerUnlocked = true;
@@ -4920,22 +4949,26 @@
         showToast(`تم التحقق من حساب المالك وفتح لوحة الإدارة.`, false);
         return true;
       } catch (authError) {
+        if (attempt !== ownerAuthAttempt) return false;
         ownerAuthVerified = false;
         ownerUnlocked = false;
         setOwnerAudioControlsVisibility(false);
         var failedPanel = document.getElementById(`owner-panel`);
         if (failedPanel) { failedPanel.classList.remove(`is-open`); failedPanel.hidden = true; }
         if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut(); } catch (ignored) {} }
-        showOwnerLogin(authError && authError.message ? authError.message : `تعذر التحقق من حساب المالك.`);
+        if (attempt === ownerAuthAttempt) showOwnerLogin(authError && authError.message ? authError.message : `تعذر التحقق من حساب المالك.`);
         return false;
       }
     }
 
     async function openOwnerMode() {
-      return openOwnerPanelAfterAuth();
+      var attempt = ++ownerAuthAttempt;
+      return openOwnerPanelAfterAuth(attempt);
     }
 
     async function cancelOwnerLogin() {
+      // Invalidate any pending getUser/role-check/cloud-load response before signing out.
+      ownerAuthAttempt++;
       ownerClicks = 0;
       if (ownerClickTimer) { clearTimeout(ownerClickTimer); ownerClickTimer = null; }
       ownerAuthVerified = false;
@@ -4951,6 +4984,7 @@
     }
 
     async function closeOwnerMode() {
+      ownerAuthAttempt++;
       ownerUnlocked = false;
       ownerAuthVerified = false;
       setOwnerAudioControlsVisibility(false);
