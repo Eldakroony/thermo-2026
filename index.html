@@ -5442,31 +5442,6 @@
         renderExamsGrid();populateOwnerExamEditor();showToast(`فشل حفظ الامتحان: `+(e.message||''),true);
       }
     }
-    function {
-      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel)return;
-      var all=QUIZ_DATA.concat(appState.customQuiz||[]);
-      sel.innerHTML=all.map(function(x){var ov=(appState.ownerOverrides&&appState.ownerOverrides[x.id])||{};return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml((ov.q||x.q||x.id).slice(0,100))+'</option>';}).join('');
-      loadOwnerQuizFields();
-    }
-    function loadOwnerQuizFields(){
-      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel)return;
-      var all=QUIZ_DATA.concat(appState.customQuiz||[]),base=all.find(function(x){return x.id===sel.value;});if(!base)return;
-      var item=Object.assign({},base,(appState.ownerOverrides&&appState.ownerOverrides[base.id])||{});
-      var q=document.getElementById(`owner-quiz-edit-question`),ans=document.getElementById(`owner-quiz-edit-answer`),ex=document.getElementById(`owner-quiz-edit-explanation`);
-      if(q)q.value=item.q||'';if(ans)ans.value=String(item.ans||0);if(ex)ex.value=item.exp||'';
-      for(var i=1;i<=4;i++){var o=document.getElementById(`owner-quiz-edit-opt`+i);if(o)o.value=(item.opts||[])[i-1]||'';}
-    }
-    async function saveOwnerQuizEdit(){
-      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel||!sel.value)return showToast(`اختر سؤالاً أولاً.`,true);
-      var id=sel.value,q=document.getElementById(`owner-quiz-edit-question`),ans=document.getElementById(`owner-quiz-edit-answer`),ex=document.getElementById(`owner-quiz-edit-explanation`),opts=[1,2,3,4].map(function(i){var el=document.getElementById(`owner-quiz-edit-opt`+i);return el?el.value.trim():'';});
-      if(!q||!q.value.trim()||opts.some(function(x){return !x;}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);
-      var had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),old=Object.assign({},appState.ownerOverrides[id]||{}),log=(appState.ownerChangeLog||[]).slice();
-      appState.ownerOverrides[id]=Object.assign({},old,{q:q.value.trim(),opts:opts,ans:Number(ans?ans.value:0),exp:ex?ex.value.trim():''});
-      logOwnerChange(`تعديل سؤال `+id);
-      try{await persistState(true);showToast(`تم حفظ تعديل السؤال ونشره للطلاب.`,false);}
-      catch(e){if(had)appState.ownerOverrides[id]=old;else delete appState.ownerOverrides[id];appState.ownerChangeLog=log;showToast(`فشل حفظ السؤال: `+(e.message||''),true);}
-    }
-
     function switchOwnerAdminPane(name,btn){document.querySelectorAll(`.owner-admin-pane`).forEach(function(p){p.classList.remove(`is-active`)});document.querySelectorAll(`.owner-admin-tabs button`).forEach(function(b){b.classList.remove(`is-active`)});var pane=document.getElementById(`owner-pane-`+name);if(pane)pane.classList.add(`is-active`);if(btn)btn.classList.add(`is-active`);}
     async function addOwnerSection(){var el=document.getElementById(`owner-new-section-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان السكشن أولاً.`,true);var id=`custom-sec-`+Date.now();appState.customSections.push({id:id,num:`سكشن إضافي`,title:title,topic:`محتوى مضاف`,audioFile:``,summary:``,keyPoints:[],formulas:[],transcript:[],files:[]});appState.ownerOverrides[id]={};appState.currentSectionId=id;try{await persistState(true);populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();logOwnerChange(`إضافة سكشن: `+title);if(el)el.value=``;showToast(`تمت إضافة السكشن ونشره للطلاب.`,false);}catch(e){appState.customSections=appState.customSections.filter(function(x){return x.id!==id;});delete appState.ownerOverrides[id];showToast(`فشل حفظ السكشن سحابياً: `+(e.message||``),true);}}
     async function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);var item={id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]};appState.customLectures.push(item);try{await persistState(true);if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);renderLecturesList();populateOwnerLectureEditor();showToast(`تم حفظ المحاضرة ونشرها للطلاب.`,false);}catch(e){appState.customLectures=appState.customLectures.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ المحاضرة سحابياً: `+(e.message||``),true);}}
