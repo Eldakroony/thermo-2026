@@ -30,20 +30,18 @@ self.addEventListener("fetch", event => {
   const cacheableExternal = url.origin !== self.location.origin &&
     ["https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://unpkg.com", "https://cdn.jsdelivr.net"].includes(url.origin);
   if (cacheableExternal) {
-    event.respondWith(caches.open(CACHE_NAME).then(async cache => {
-      const cached = await cache.match(request);
-      const update = fetch(request).then(response => {
-        if (response && (response.ok || response.type === "opaque")) {
-          cache.put(request, response.clone()).catch(() => {});
-        }
-        return response;
-      });
-      if (cached) {
-        event.waitUntil(update.then(() => undefined).catch(() => undefined));
-        return cached;
+    const cachePromise = caches.open(CACHE_NAME);
+    const cachedPromise = cachePromise.then(cache => cache.match(request));
+    const update = cachePromise.then(cache => fetch(request).then(response => {
+      if (response && (response.ok || response.type === "opaque")) {
+        return cache.put(request, response.clone()).then(() => response);
       }
-      return update;
-    }).catch(() => caches.open(CACHE_NAME).then(cache => cache.match(request)).then(hit => hit || Response.error())));
+      return response;
+    }));
+    event.waitUntil(update.then(() => undefined).catch(() => undefined));
+    event.respondWith(cachedPromise.then(cached => cached || update).catch(() =>
+      cachedPromise.then(hit => hit || Response.error())
+    ));
     return;
   }
 
