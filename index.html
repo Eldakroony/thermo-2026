@@ -1350,6 +1350,15 @@
     }
 
 
+
+
+    /* Restore the original owner sign-in appearance */
+.owner-auth-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(12,18,30,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
+    .owner-auth-overlay.is-open{display:flex}
+    .owner-auth-card{width:min(100%,430px);background:var(--background);color:var(--on-surface);border:1px solid var(--outline);border-radius:20px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.28);display:grid;gap:14px}
+    .owner-auth-card h2{margin:0;font-size:22px}.owner-auth-card p{margin:0;color:var(--on-surface-variant);line-height:1.7}
+    .owner-auth-card label{font-size:13px;font-weight:700}.owner-auth-card input{width:100%;box-sizing:border-box;border:1px solid var(--outline);border-radius:10px;padding:12px;background:var(--surface-container-low);color:var(--on-surface);font:inherit;direction:ltr;text-align:left}
+    .owner-auth-message{display:none;padding:10px 12px;border-radius:10px;background:var(--secondary-container);color:var(--secondary);font-size:13px;line-height:1.6}.owner-auth-message.is-visible{display:block}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#173b57">
