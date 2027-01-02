@@ -5317,7 +5317,7 @@
       if (password) password.value = ``;
       hideOwnerLogin();
       if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut({ scope: "local" }); } catch (error) { console.warn(`Owner sign-out failed:`, error); } }
-      showToast(`تم إلغاء الدخول وإغلاق وضع المالك.`, false);
+      showToast(`تم إلغاء تسجيل الدخول.`, false);
     }
 
     async function logoutOwner() {
