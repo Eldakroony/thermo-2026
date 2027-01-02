@@ -5208,7 +5208,10 @@
           }
           return;
         }
-        await openOwnerPanelAfterAuth(attempt);
+        if (!login.data || !login.data.user || !login.data.session) {
+          throw new Error(`تم قبول تسجيل الدخول لكن لم تُنشأ جلسة صالحة. أعد المحاولة، وإذا تكرر الخطأ أرسل تقرير التشخيص.`);
+        }
+        await openOwnerPanelAfterAuth(attempt, login.data.user);
         if (attempt === ownerAuthAttempt && ownerUnlocked && password) password.value=``;
       } catch (err) {
         if (attempt === ownerAuthAttempt) showOwnerDiagnostic(stage, err);
@@ -5225,17 +5228,22 @@
       }
     }
 
-    async function openOwnerPanelAfterAuth(attempt) {
-      // Use one authoritative identity/role check for both existing sessions and fresh logins.
+    async function openOwnerPanelAfterAuth(attempt, authenticatedUser) {
+      // A fresh password login already returns the verified user; avoid a redundant getUser() call here.
       if (typeof attempt !== "number") attempt = ++ownerAuthAttempt;
       var stage = `تهيئة التحقق من حساب المالك`;
       try {
         if (!thermoSupabaseClient) throw new Error(`خدمة تسجيل الدخول غير متاحة حاليًا.`);
-        stage = `قراءة جلسة تسجيل الدخول — auth.getUser()`;
-        var live = await thermoSupabaseClient.auth.getUser();
+        var currentUser = authenticatedUser || null;
+        if (!currentUser) {
+          stage = `قراءة جلسة تسجيل الدخول — auth.getUser()`;
+          var live = await thermoSupabaseClient.auth.getUser();
+          if (attempt !== ownerAuthAttempt) return false;
+          if (live.error) throw live.error;
+          currentUser = live.data && live.data.user ? live.data.user : null;
+        }
         if (attempt !== ownerAuthAttempt) return false;
-        if (live.error) throw live.error;
-        if (!live.data || !live.data.user) {
+        if (!currentUser) {
           ownerAuthVerified = false;
           ownerUnlocked = false;
           setOwnerAudioControlsVisibility(false);
@@ -5245,7 +5253,7 @@
           return false;
         }
         stage = `التحقق من صلاحية المالك — جدول thermo_admins`;
-        var allowed = await verifyOwnerRole(live.data.user);
+        var allowed = await verifyOwnerRole(currentUser);
         if (attempt !== ownerAuthAttempt) return false;
         if (!allowed) throw new Error(`الحساب مسجل الدخول لكنه غير موجود ضمن قائمة المالكين.`);
 
