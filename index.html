@@ -1358,7 +1358,7 @@
     .owner-auth-card{width:min(100%,430px);background:var(--background);color:var(--on-surface);border:1px solid var(--outline);border-radius:20px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.28);display:grid;gap:14px}
     .owner-auth-card h2{margin:0;font-size:22px}.owner-auth-card p{margin:0;color:var(--on-surface-variant);line-height:1.7}
     .owner-auth-card label{font-size:13px;font-weight:700}.owner-auth-card input{width:100%;box-sizing:border-box;border:1px solid var(--outline);border-radius:10px;padding:12px;background:var(--surface-container-low);color:var(--on-surface);font:inherit;direction:ltr;text-align:left}
-    .owner-auth-message{display:none;padding:10px 12px;border-radius:10px;background:var(--secondary-container);color:var(--secondary);font-size:13px;line-height:1.6}.owner-auth-message.is-visible{display:block}
+    .owner-auth-message{display:none;padding:10px 12px;border-radius:10px;background:var(--secondary-container);color:var(--secondary);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;user-select:text}.owner-auth-message.is-visible{display:block}#owner-auth-copy-diagnostic{width:100%;white-space:normal}
 
 /* Keep owner login as a true viewport modal, never inline in the page */
 #owner-auth-modal{display:none!important;position:fixed!important;inset:0!important;z-index:10050!important;align-items:center!important;justify-content:center!important;}
@@ -2969,22 +2969,13 @@
       } catch (e) {}
     }
 
-    function friendlySupabaseMessage(message) {
-      var raw = String(message == null ? `` : (message && message.message ? message.message : message)).trim();
-      if (!raw) return `حدث خطأ غير متوقع.`;
-      if (/invalid login credentials/i.test(raw)) return `بيانات تسجيل الدخول غير صحيحة.`;
-      if (/permission denied for schema private/i.test(raw)) return `تعذر الوصول إلى خدمة قاعدة البيانات بسبب صلاحية داخلية.`;
-      if (/permission denied/i.test(raw)) return `ليست لديك صلاحية لتنفيذ هذه العملية.`;
-      if (/failed to fetch|networkerror|load failed/i.test(raw)) return `تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.`;
-      return raw;
-    }
-
     function showToast(msg, isWarning) {
       finishToastProgress();
       var banner = document.getElementById(`toast-banner`);
       var msgEl = document.getElementById(`toast-message`);
       if (!banner || !msgEl) return;
-      msgEl.textContent = friendlySupabaseMessage(msg);
+      // Keep toast rendering self-contained: it must never depend on an optional formatter.
+      msgEl.textContent = String(msg == null ? `` : (msg && msg.message ? msg.message : msg));
       banner.classList.remove(`is-warning`);
       if (isWarning) banner.classList.add(`is-warning`);
       banner.classList.add(`is-visible`);
@@ -3121,8 +3112,9 @@
       return true;
     }
 
-    async function loadOwnerCloudState() {
+    async function loadOwnerCloudState(onStage) {
       if (!ownerAuthVerified || !thermoSupabaseClient) return;
+      if (typeof onStage === `function`) onStage(`قراءة بيانات المالك — جدول thermo_app_state`);
       var cloudRead = await thermoSupabaseClient
         .from(`thermo_app_state`)
         .select(`state`)
@@ -3134,12 +3126,14 @@
         applyPersistedAppState(cloudRead.data.state);
         try { localStorage.setItem(`thermo-2026-app-state-v2`, JSON.stringify(getPersistableAppState())); } catch (ignored) {}
       } else {
+        if (typeof onStage === `function`) onStage(`إنشاء سجل بيانات المالك لأول مرة — upsert thermo_app_state`);
         // First authorized owner login seeds the private owner state from this browser's current content.
         var seed = await thermoSupabaseClient
           .from(`thermo_app_state`)
           .upsert({ id: 1, state: getPersistableAppState(), updated_at: new Date().toISOString() }, { onConflict: `id` });
         if (seed.error) throw seed.error;
       }
+      if (typeof onStage === `function`) onStage(`نشر نسخة محتوى الطلاب — جدول thermo_public_course_state`);
       // Republish the allowlisted student-facing projection from the authoritative owner state.
       await publishPublicCourseState();
     }
@@ -4861,12 +4855,62 @@
       }
     }
 
+    var OWNER_DIAGNOSTIC_BUILD = `OWNER-DIAG-20270102-01`;
+
     function showOwnerLogin(message) {
       var modal = document.getElementById(`owner-auth-modal`);
       var msg = document.getElementById(`owner-auth-message`);
+      var copy = document.getElementById(`owner-auth-copy-diagnostic`);
       if (msg) { msg.textContent = message || ``; msg.classList.toggle(`is-visible`, !!message); }
+      if (copy) copy.hidden = true;
       if (modal) modal.classList.add(`is-open`);
       setTimeout(function(){ var email=document.getElementById(`owner-auth-email`); if(email) email.focus(); }, 30);
+    }
+
+    function showOwnerDiagnostic(stage, error, extra) {
+      var modal = document.getElementById(`owner-auth-modal`);
+      var msg = document.getElementById(`owner-auth-message`);
+      var copy = document.getElementById(`owner-auth-copy-diagnostic`);
+      var raw = error && error.message ? error.message : String(error == null ? `خطأ غير معروف` : error);
+      var lines = [
+        `تشخيص وضع المالك — ${OWNER_DIAGNOSTIC_BUILD}`,
+        `المرحلة: ${stage || `غير محددة`}`,
+        `الخطأ: ${raw}`
+      ];
+      if (error && error.name) lines.push(`النوع: ${error.name}`);
+      if (error && error.code) lines.push(`Code: ${error.code}`);
+      if (error && error.status != null) lines.push(`HTTP Status: ${error.status}`);
+      if (error && error.details) lines.push(`Details: ${error.details}`);
+      if (error && error.hint) lines.push(`Hint: ${error.hint}`);
+      if (extra) lines.push(`تفاصيل إضافية: ${extra}`);
+      if (error && error.stack) lines.push(`Stack: ${String(error.stack).split(`\\n`).slice(0,4).join(`\\n`).slice(0,900)}`);
+      var report = lines.join(`\\n`);
+      console.error(`Thermo Academy owner diagnostic:\\n` + report, error || ``);
+      if (msg) { msg.textContent = report; msg.classList.add(`is-visible`); }
+      if (copy) copy.hidden = false;
+      if (modal) modal.classList.add(`is-open`);
+    }
+
+    function copyOwnerDiagnostic() {
+      var msg = document.getElementById(`owner-auth-message`);
+      var button = document.getElementById(`owner-auth-copy-diagnostic`);
+      var report = msg ? msg.textContent : ``;
+      if (!report) return;
+      function done(ok) {
+        if (button) button.textContent = ok ? `تم نسخ تفاصيل الخطأ` : `انسخ النص يدويًا من الرسالة`;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(report).then(function(){done(true);},function(){done(false);});
+        return;
+      }
+      try {
+        var field = document.createElement(`textarea`);
+        field.value = report; field.setAttribute(`readonly`, ``);
+        field.style.position = `fixed`; field.style.opacity = `0`;
+        document.body.appendChild(field); field.select();
+        var copied = document.execCommand(`copy`);
+        document.body.removeChild(field); done(!!copied);
+      } catch (copyError) { done(false); }
     }
 
     function hideOwnerLogin() {
@@ -4886,12 +4930,17 @@
     async function authenticateOwner(event) {
       if (event) event.preventDefault();
       var attempt = ++ownerAuthAttempt;
+      var stage = `تهيئة نموذج تسجيل الدخول`;
       var email = document.getElementById(`owner-auth-email`);
       var password = document.getElementById(`owner-auth-password`);
       var submit = document.getElementById(`owner-auth-submit`);
-      if (!thermoSupabaseClient) return showOwnerLogin(`تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وتأكد من اتصال الإنترنت.`);
+      if (!thermoSupabaseClient) {
+        showOwnerDiagnostic(`تهيئة اتصال Supabase Auth`, new Error(`لم يتم إنشاء عميل Supabase في الصفحة.`));
+        return;
+      }
       if (submit) { submit.disabled=true; submit.textContent=`جارٍ التحقق...`; }
       try {
+        stage = `تسجيل الدخول بالبريد وكلمة المرور — Supabase Auth`;
         var login = await thermoSupabaseClient.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
         if (login.error) throw login.error;
         if (attempt !== ownerAuthAttempt) {
@@ -4904,7 +4953,7 @@
         await openOwnerPanelAfterAuth(attempt);
         if (attempt === ownerAuthAttempt && ownerUnlocked && password) password.value=``;
       } catch (err) {
-        if (attempt === ownerAuthAttempt) showOwnerLogin(err && err.message ? err.message : `فشل تسجيل الدخول. راجع البيانات وحاول مرة أخرى.`);
+        if (attempt === ownerAuthAttempt) showOwnerDiagnostic(stage, err);
       } finally {
         if (submit) { submit.disabled=false; submit.textContent=`تسجيل الدخول`; }
       }
@@ -4921,8 +4970,10 @@
     async function openOwnerPanelAfterAuth(attempt) {
       // Use one authoritative identity/role check for both existing sessions and fresh logins.
       if (typeof attempt !== "number") attempt = ++ownerAuthAttempt;
+      var stage = `تهيئة التحقق من حساب المالك`;
       try {
         if (!thermoSupabaseClient) throw new Error(`خدمة تسجيل الدخول غير متاحة حاليًا.`);
+        stage = `قراءة جلسة تسجيل الدخول — auth.getUser()`;
         var live = await thermoSupabaseClient.auth.getUser();
         if (attempt !== ownerAuthAttempt) return false;
         if (live.error) throw live.error;
@@ -4935,20 +4986,24 @@
           if (attempt === ownerAuthAttempt) showOwnerLogin();
           return false;
         }
+        stage = `التحقق من صلاحية المالك — جدول thermo_admins`;
         var allowed = await verifyOwnerRole(live.data.user);
         if (attempt !== ownerAuthAttempt) return false;
-        if (!allowed) throw new Error(`هذا الحساب غير مصرح له بإدارة المنصة.`);
+        if (!allowed) throw new Error(`الحساب مسجل الدخول لكنه غير موجود ضمن قائمة المالكين.`);
 
         ownerAuthVerified = true;
-        await loadOwnerCloudState();
+        await loadOwnerCloudState(function(nextStage){ stage = nextStage; });
         if (attempt !== ownerAuthAttempt) return false;
 
+        stage = `تفعيل صلاحيات واجهة المالك`;
         ownerAuthVerified = true;
         ownerUnlocked = true;
         setOwnerAudioControlsVisibility(true);
         var panel = document.getElementById(`owner-panel`);
         if (panel) { panel.hidden = false; panel.classList.add(`is-open`); }
         hideOwnerLogin();
+
+        stage = `تجهيز قوائم وأدوات لوحة المالك`;
         populateOwnerSectionSelect();
         populateOwnerContentManager();
         populateOwnerLectureEditor(); populateOwnerExamEditor();
@@ -4956,6 +5011,8 @@
         var st = document.getElementById(`owner-site-title`); if (st && appState.ownerSettings.title) st.value = appState.ownerSettings.title;
         var sn = document.getElementById(`owner-site-notice`); if (sn && appState.ownerSettings.notice) sn.value = appState.ownerSettings.notice;
         renderOwnerChangeLog();
+
+        stage = `عرض تأكيد نجاح تسجيل الدخول`;
         showToast(`تم التحقق من حساب المالك وفتح لوحة الإدارة.`, false);
         return true;
       } catch (authError) {
@@ -4965,8 +5022,12 @@
         setOwnerAudioControlsVisibility(false);
         var failedPanel = document.getElementById(`owner-panel`);
         if (failedPanel) { failedPanel.classList.remove(`is-open`); failedPanel.hidden = true; }
-        if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut(); } catch (ignored) {} }
-        if (attempt === ownerAuthAttempt) showOwnerLogin(authError && authError.message ? authError.message : `تعذر التحقق من حساب المالك.`);
+        var signOutFailure = ``;
+        if (thermoSupabaseClient) {
+          try { await thermoSupabaseClient.auth.signOut(); }
+          catch (signOutError) { signOutFailure = signOutError && signOutError.message ? signOutError.message : String(signOutError); }
+        }
+        if (attempt === ownerAuthAttempt) showOwnerDiagnostic(stage, authError, signOutFailure ? `تعذر إنهاء الجلسة بعد الفشل: `+signOutFailure : ``);
         return false;
       }
     }
@@ -5620,7 +5681,11 @@
       computeQuality();
 
       switchMainView(appState.activeView || `sections`);
-      if("serviceWorker" in navigator && location.protocol === "https:"){navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("Offline app setup unavailable:",e);});}
+      if("serviceWorker" in navigator && location.protocol === "https:"){
+        navigator.serviceWorker.register("./sw.js?v=4",{updateViaCache:"none"})
+          .then(function(registration){if(registration&&typeof registration.update===`function`)registration.update().catch(function(){});})
+          .catch(function(e){console.warn("Offline app setup unavailable:",e);});
+      }
       updateKPIs();
       refreshIcons();
 
@@ -5648,6 +5713,7 @@
         <div class="field-group"><label for="owner-auth-email">البريد الإلكتروني</label><input id="owner-auth-email" type="email" autocomplete="username" required></div>
         <div class="field-group"><label for="owner-auth-password">كلمة المرور</label><input id="owner-auth-password" type="password" autocomplete="current-password" required></div>
         <div id="owner-auth-message" class="owner-auth-message" role="alert"></div>
+        <button type="button" id="owner-auth-copy-diagnostic" class="btn-secondary btn-sm" onclick="copyOwnerDiagnostic()" hidden>نسخ تفاصيل الخطأ لإرسالها</button>
         <div class="utility-actions">
           <button class="btn-primary" id="owner-auth-submit" type="submit">تسجيل الدخول</button>
           <button class="btn-secondary" type="button" onclick="cancelOwnerLogin()">إلغاء</button>
