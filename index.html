@@ -2104,16 +2104,7 @@
         <label class="field-label" for="owner-exam-desc">وصف الملف</label><textarea id="owner-exam-desc" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerExam()">إضافة الامتحان</button>
         <label class="field-label" for="owner-exam-note">ملاحظات إدارية</label><textarea id="owner-exam-note" class="textarea-input" placeholder="ملاحظات أو بيانات تنظيمية..."></textarea><button class="btn-secondary btn-sm" onclick="saveOwnerExamNote()">حفظ الملاحظات</button>
         </div>
-        <div id="owner-question-management-panel" class="owner-edit-panel">
-        <hr><h4>تعديل سؤال موجود</h4>        <hr><h4>تعديل سؤال موجود</h4>
-        <label class="field-label" for="owner-quiz-edit-item">اختر السؤال</label><select id="owner-quiz-edit-item" class="select-input" onchange="loadOwnerQuizFields()"></select>
-        <label class="field-label" for="owner-quiz-edit-question">نص السؤال</label><textarea id="owner-quiz-edit-question" class="textarea-input"></textarea>
-        <div class="owner-admin-grid"><input id="owner-quiz-edit-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-edit-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-edit-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-edit-opt4" class="text-input" placeholder="الاختيار الرابع"></div>
-        <label class="field-label" for="owner-quiz-edit-answer">الإجابة الصحيحة</label><select id="owner-quiz-edit-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select>
-        <label class="field-label" for="owner-quiz-edit-explanation">تفسير الإجابة</label><textarea id="owner-quiz-edit-explanation" class="textarea-input"></textarea>
-        <button class="btn-primary btn-sm" type="button" onclick="saveOwnerQuizEdit()">حفظ تعديلات السؤال</button>
-        <hr><h4>إضافة سؤال لاختبر نفسك</h4><label class="field-label" for="owner-quiz-question">نص السؤال</label><textarea id="owner-quiz-question" class="textarea-input"></textarea><div class="owner-admin-grid"><input id="owner-quiz-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-opt4" class="text-input" placeholder="الاختيار الرابع"></div><label class="field-label" for="owner-quiz-answer">رقم الإجابة الصحيحة</label><select id="owner-quiz-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select><label class="field-label" for="owner-quiz-explanation">تفسير الإجابة</label><textarea id="owner-quiz-explanation" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerQuizQuestion()">إضافة السؤال</button>
-      </div>
+        
         </div>
       </div>
       <div id="owner-pane-settings" class="owner-admin-pane inner-card owner-edit-panel">
@@ -2144,7 +2135,7 @@
     <footer class="site-footer">
       <div>Thermo Academy — منصة تعليمية للديناميكا الحرارية</div>
       <div>
-        العام الدراسي <span>2026</span> · جميع الحقوق التعليمية محفوظة للطلبة والباحثين
+        العام الدراسي <span id="owner-year-trigger" class="year-trigger" onclick="handleYearTriggerClick()" title="اضغط خمس مرات لفتح وضع المالك">2026</span> · جميع الحقوق التعليمية محفوظة للطلبة والباحثين
       </div>
     </footer>
   </main>
