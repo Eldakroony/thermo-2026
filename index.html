@@ -2219,7 +2219,6 @@
           <button type="button" class="btn-primary btn-sm" onclick="openOwnerStudentNotesPanel()">ملاحظات ورسائل الطلاب</button>
           <button type="button" class="btn-primary btn-sm" onclick="exportOwnerConfig()">تصدير إعدادات المنصة (.txt)</button>
           <button type="button" class="btn-danger btn-sm" onclick="resetOwnerOverrides(this)">استعادة الإعدادات الأصلية</button>
-          <button type="button" class="btn-secondary btn-sm" onclick="closeOwnerMode()">إغلاق وضع المالك</button>
           <button type="button" class="btn-danger btn-sm" onclick="logoutOwner()">تسجيل الخروج</button>
         </div>
       </div>
@@ -3185,6 +3184,8 @@
           { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } }
         )
       : null;
+    // A page reload must never restore an already authenticated owner session.
+    var ownerPageSessionReset = Promise.resolve(true);
     var saturationChartInstance = null;
 
     if (thermoSupabaseClient) {
@@ -3196,6 +3197,16 @@
           if (ownerPanel) { ownerPanel.classList.remove("is-open"); ownerPanel.hidden = true; }
         }
       });
+      // Clear only this browser's persisted session; other devices remain unaffected.
+      ownerPageSessionReset = thermoSupabaseClient.auth.signOut({ scope: "local" })
+        .then(function(result) {
+          if (result && result.error) throw result.error;
+          return true;
+        })
+        .catch(function(error) {
+          console.warn("Could not clear the previous owner session on page load:", error);
+          return false;
+        });
     }
 
     function refreshIcons() {
@@ -5092,7 +5103,7 @@
       }
     }
 
-    var OWNER_DIAGNOSTIC_BUILD = `OWNER-DIAG-20270102-01`;
+    var OWNER_DIAGNOSTIC_BUILD = `OWNER-SESSION-RESET-20270102-01`;
 
     function showOwnerLogin(message) {
       var modal = document.getElementById(`owner-auth-modal`);
@@ -5179,13 +5190,21 @@
       }
       if (submit) { submit.disabled=true; submit.textContent=`جارٍ التحقق...`; }
       try {
+        stage = `إنهاء جلسة المالك السابقة على هذا الجهاز`;
+        var pageSessionCleared = await ownerPageSessionReset;
+        if (attempt !== ownerAuthAttempt) return;
+        if (!pageSessionCleared) {
+          var retryClear = await thermoSupabaseClient.auth.signOut({ scope: "local" });
+          if (retryClear && retryClear.error) throw retryClear.error;
+        }
+        if (attempt !== ownerAuthAttempt) return;
         stage = `تسجيل الدخول بالبريد وكلمة المرور — Supabase Auth`;
         var login = await thermoSupabaseClient.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
         if (login.error) throw login.error;
         if (attempt !== ownerAuthAttempt) {
           // Cancel may have happened while sign-in was in flight. Do not leave its session active.
           if (ownerAuthAttempt === attempt + 1) {
-            try { await thermoSupabaseClient.auth.signOut(); } catch (ignored) {}
+            try { await thermoSupabaseClient.auth.signOut({ scope: "local" }); } catch (ignored) {}
           }
           return;
         }
@@ -5263,7 +5282,7 @@
         if (failedPanel) { failedPanel.classList.remove(`is-open`); failedPanel.hidden = true; }
         var signOutFailure = ``;
         if (thermoSupabaseClient) {
-          try { await thermoSupabaseClient.auth.signOut(); }
+          try { await thermoSupabaseClient.auth.signOut({ scope: "local" }); }
           catch (signOutError) { signOutFailure = signOutError && signOutError.message ? signOutError.message : String(signOutError); }
         }
         if (attempt === ownerAuthAttempt) showOwnerDiagnostic(stage, authError, signOutFailure ? `تعذر إنهاء الجلسة بعد الفشل: `+signOutFailure : ``);
@@ -5273,7 +5292,15 @@
 
     async function openOwnerMode() {
       var attempt = ++ownerAuthAttempt;
-      return openOwnerPanelAfterAuth(attempt);
+      ownerAuthVerified = false;
+      ownerUnlocked = false;
+      setOwnerAudioControlsVisibility(false);
+      var panel = document.getElementById(`owner-panel`);
+      if (panel) { panel.classList.remove(`is-open`); panel.hidden = true; }
+      var resetSucceeded = await ownerPageSessionReset;
+      if (attempt !== ownerAuthAttempt) return false;
+      showOwnerLogin(resetSucceeded ? `` : `تعذر إنهاء الجلسة السابقة تلقائيًا. اضغط تسجيل الدخول لإعادة المحاولة.`);
+      return true;
     }
 
     async function cancelOwnerLogin() {
@@ -5289,23 +5316,34 @@
       var password = document.getElementById(`owner-auth-password`);
       if (password) password.value = ``;
       hideOwnerLogin();
-      if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut(); } catch (error) { console.warn(`Owner sign-out failed:`, error); } }
+      if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut({ scope: "local" }); } catch (error) { console.warn(`Owner sign-out failed:`, error); } }
       showToast(`تم إلغاء الدخول وإغلاق وضع المالك.`, false);
     }
 
-    async function closeOwnerMode() {
+    async function logoutOwner() {
       ownerAuthAttempt++;
+      ownerClicks = 0;
+      if (ownerClickTimer) { clearTimeout(ownerClickTimer); ownerClickTimer = null; }
       ownerUnlocked = false;
       ownerAuthVerified = false;
       setOwnerAudioControlsVisibility(false);
       var panel = document.getElementById(`owner-panel`);
       if (panel) { panel.classList.remove(`is-open`); panel.hidden = true; }
-      if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut(); } catch (error) { console.warn(`Owner sign-out failed:`, error); } }
       var password = document.getElementById(`owner-auth-password`);
       if (password) password.value = ``;
-      showToast(`تم إغلاق وضع المالك. يلزم تسجيل الدخول من جديد عند فتحه.`, false);
+      hideOwnerLogin();
+      if (thermoSupabaseClient) {
+        try {
+          var signOutResult = await thermoSupabaseClient.auth.signOut({ scope: "local" });
+          if (signOutResult && signOutResult.error) throw signOutResult.error;
+        } catch (error) {
+          console.warn(`Owner sign-out failed:`, error);
+          showToast(`تم إخفاء لوحة المالك لكن تعذر إنهاء الجلسة: `+(error.message || `خطأ غير معروف`), true);
+          return;
+        }
+      }
+      showToast(`تم تسجيل خروج المالك. يلزم تسجيل الدخول من جديد لفتح وضع المالك.`, false);
     }
-    async function logoutOwner() { await closeOwnerMode(); }
 
     function openOwnerStudentNotesPanel() {
       if (!ownerAuthVerified || !ownerUnlocked) return showToast("سجّل دخول المالك أولاً.", true);
@@ -5921,7 +5959,7 @@
 
       switchMainView(appState.activeView || `sections`);
       if("serviceWorker" in navigator && location.protocol === "https:"){
-        navigator.serviceWorker.register("./sw.js?v=4",{updateViaCache:"none"})
+        navigator.serviceWorker.register("./sw.js?v=5",{updateViaCache:"none"})
           .then(function(registration){if(registration&&typeof registration.update===`function`)registration.update().catch(function(){});})
           .catch(function(e){console.warn("Offline app setup unavailable:",e);});
       }
