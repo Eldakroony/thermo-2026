@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="artifact-type" content="dashboard">
-  <meta name="design-style" content="showroom">
   <title>Thermo Academy | منصة تعليمية</title>
+  <meta name="description" content="منصة Thermo Academy التعليمية لطلاب الديناميكا الحرارية بكلية الهندسة، جامعة سوهاج. تضم السكاشن والمحاضرات والامتحانات والجداول والمراجع وأدوات متابعة المذاكرة.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://thermo-academy.github.io/thermo-2026/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Thermo Academy | منصة الديناميكا الحرارية">
+  <meta property="og:description" content="منصة تعليمية لطلاب الديناميكا الحرارية بكلية الهندسة، جامعة سوهاج.">
+  <meta property="og:url" content="https://thermo-academy.github.io/thermo-2026/">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1805,24 +1810,24 @@
     <!-- Primary Navigation Bar + Batch Link / Export Controls -->
     <nav class="nav-bar-wrap" aria-label="التنقل الرئيسي">
       <div class="segmented-nav" role="tablist">
-        <button type="button" id="tab-btn-sections" class="nav-tab is-active" onclick="switchMainView('sections')">
+        <button type="button" id="tab-btn-sections" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="view-sections" onclick="switchMainView('sections')">
           <i data-lucide="headphones" aria-hidden="true"></i>
           <span>السكاشن</span>
         </button>
-        <button type="button" id="tab-btn-lectures" class="nav-tab" onclick="switchMainView('lectures')">
+        <button type="button" id="tab-btn-lectures" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-lectures" onclick="switchMainView('lectures')">
           <i data-lucide="book-open" aria-hidden="true"></i>
           <span>المحاضرات</span>
         </button>
-        <button type="button" id="tab-btn-exams" class="nav-tab" onclick="switchMainView('exams')">
+        <button type="button" id="tab-btn-exams" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-exams" onclick="switchMainView('exams')">
           <i data-lucide="file-text" aria-hidden="true"></i>
           <span>الامتحانات السابقة والجداول</span>
         </button>
-        <button type="button" id="tab-btn-videos" class="nav-tab" onclick="switchMainView('videos')">
+        <button type="button" id="tab-btn-videos" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-videos" onclick="switchMainView('videos')">
           <i data-lucide="video" aria-hidden="true"></i>
           <span>الفيديوهات</span>
         </button>
         <button type="button" id="tab-btn-forum" class="nav-tab forum-float-btn" aria-label="افتح منتدى الطلاب" title="منتدى الطلاب" onclick="openForumView()"><i data-lucide="message-circle" aria-hidden="true"></i><span class="forum-float-label">المنتدى</span></button>
-        <button type="button" id="tab-btn-quiz" class="nav-tab" style="display:none !important;" onclick="switchMainView('quiz')">
+        <button type="button" id="tab-btn-quiz" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-quiz" onclick="switchMainView('quiz')">
           <i data-lucide="check-circle-2" aria-hidden="true"></i>
           <span>اختبر نفسك</span>
         </button>
@@ -2037,7 +2042,7 @@
         <div class="forum-heading"><div><span class="eyebrow">مجتمع طلاب الديناميكا الحرارية</span><h2 style="margin:0">منتدى الطلاب</h2><p class="audio-hint">اسأل وناقش المسائل مع زملائك. النشر متاح بدون حساب.</p></div><button type="button" class="btn-secondary btn-sm" onclick="loadForumPosts()">تحديث المنتدى</button></div>
         <div class="forum-account-strip"><div><strong id="forum-account-status">تقدر تشارك فورًا من غير تسجيل.</strong><p class="audio-hint" id="forum-account-hint">التسجيل اختياري، وتقدر تدير حسابك من أعلى الصفحة.</p></div><div class="utility-actions"><button id="forum-signout-btn" class="btn-secondary btn-sm" hidden onclick="forumSignOut()">تسجيل الخروج</button></div></div>
         <div id="forum-auth-panel" class="inner-card" hidden><div class="forum-heading"><h3 id="forum-auth-title">إنشاء حساب اختياري</h3><button class="btn-secondary btn-sm" onclick="hideForumAuth()">إغلاق</button></div><div class="field-group" id="forum-auth-name-wrap"><label class="field-label" for="forum-auth-name">الاسم الظاهر</label><input id="forum-auth-name" class="text-input" maxlength="60" placeholder="اسمك أو اسم مستعار"></div><div class="field-group"><label class="field-label" for="forum-auth-email">البريد الإلكتروني</label><input id="forum-auth-email" class="text-input" type="email" autocomplete="email"></div><div class="field-group"><label class="field-label" for="forum-auth-password">كلمة المرور</label><input id="forum-auth-password" class="text-input" type="password" minlength="8" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div><p id="forum-auth-message" class="owner-status" aria-live="polite"></p><div class="utility-actions"><button id="forum-auth-submit" class="btn-primary btn-sm" onclick="submitForumAuth()">إنشاء الحساب</button><button class="btn-soft btn-sm" onclick="showForumAuth('signin')">لدي حساب بالفعل</button></div></div>
-        <div class="forum-compose inner-card"><h3 style="margin-top:0">ابدأ موضوعًا جديدًا</h3><div class="forum-compose-grid"><div class="field-group"><label class="field-label" for="forum-author-name">اسمك أو اسم مستعار</label><input id="forum-author-name" class="text-input" maxlength="60" placeholder="مثال: أحمد"></div><div class="field-group"><label class="field-label" for="forum-category">التصنيف</label><select id="forum-category" class="select-input"><option>عام</option><option>أسئلة المحاضرات</option><option>حل المسائل</option><option>الامتحانات</option></select></div></div><div class="field-group"><label class="field-label" for="forum-post-title">عنوان الموضوع</label><input id="forum-post-title" class="text-input" maxlength="140" placeholder="اكتب عنوانًا واضحًا"></div><div class="field-group"><label class="field-label" for="forum-post-body">التفاصيل</label><textarea id="forum-post-body" class="textarea-input" rows="4" maxlength="4000" placeholder="اكتب سؤالك أو فكرتك..."></textarea></div><input id="forum-honeypot" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px"><button id="forum-post-submit" class="btn-primary" onclick="submitForumPost()">نشر الموضوع</button><p class="audio-hint">ممنوع نشر الإساءة أو البيانات الشخصية. يقدر المالك إخفاء أو حذف المشاركات المخالفة.</p></div>
+        <div class="forum-compose inner-card"><h3 style="margin-top:0">ابدأ موضوعًا جديدًا</h3><div class="forum-compose-grid"><div class="field-group"><label class="field-label" for="forum-author-name">اسمك أو اسم مستعار</label><input id="forum-author-name" class="text-input" maxlength="60" placeholder="مثال: أحمد"></div><div class="field-group"><label class="field-label" for="forum-category">التصنيف</label><select id="forum-category" class="select-input"><option>عام</option><option>أسئلة المحاضرات</option><option>حل المسائل</option><option>الامتحانات</option></select></div></div><div class="field-group"><label class="field-label" for="forum-post-title">عنوان الموضوع</label><input id="forum-post-title" class="text-input" maxlength="140" placeholder="اكتب عنوانًا واضحًا"></div><div class="field-group"><label class="field-label" for="forum-post-body">التفاصيل</label><textarea id="forum-post-body" class="textarea-input" rows="4" maxlength="4000" placeholder="اكتب سؤالك أو فكرتك..."></textarea></div><input id="forum-honeypot" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><button id="forum-post-submit" class="btn-primary" onclick="submitForumPost()">نشر الموضوع</button><p class="audio-hint">ممنوع نشر الإساءة أو البيانات الشخصية. يقدر المالك إخفاء أو حذف المشاركات المخالفة.</p></div>
         <div class="forum-list-heading"><h3 style="margin:0">مناقشات الطلاب</h3><div class="forum-filters"><select id="forum-filter-category" class="select-input" onchange="loadForumPosts()"><option value="">كل التصنيفات</option><option>عام</option><option>أسئلة المحاضرات</option><option>حل المسائل</option><option>الامتحانات</option></select><input id="forum-search" class="text-input" type="search" placeholder="ابحث في الموضوعات..." oninput="filterForumPosts()"></div></div>
         <div id="forum-posts-list" class="forum-posts-list" aria-live="polite">جارٍ تحميل المنتدى...</div>
         <div id="forum-owner-moderation" class="inner-card" hidden><div class="forum-heading"><h3>إدارة المنتدى — المالك</h3><button class="btn-secondary btn-sm" onclick="loadOwnerForumModeration()">تحديث</button></div><p class="audio-hint">إخفاء الموضوع يجعله غير ظاهر للطلاب، والحذف نهائي.</p><div id="forum-owner-list"></div></div>
@@ -2284,7 +2289,7 @@
     </section>
 
     <!-- VIEW 4: TEST YOURSELF QUIZ -->
-    <section id="view-quiz" class="view-section" style="display:none !important;" aria-label="اختبر نفسك">
+    <section id="view-quiz" class="view-section" role="tabpanel" aria-label="اختبر نفسك">
       <div class="tile quiz-shell">
         <div class="audio-meta-row">
           <div>
@@ -3610,15 +3615,15 @@
 
     function switchMainView(viewName) {
       appState.activeView = viewName;
-      if (viewName === `quiz`) viewName = `sections`;
       var views = [`sections`, `lectures`, `exams`, `videos`, `forum`, `quiz`];
       for (var i = 0; i < views.length; i++) {
         var v = views[i];
         var secEl = document.getElementById(`view-` + v);
         var btnEl = document.getElementById(`tab-btn-` + v);
         if (secEl) secEl.classList.toggle(`is-active`, v === viewName);
-        if (btnEl) btnEl.classList.toggle(`is-active`, v === viewName);
+        if (btnEl) { btnEl.classList.toggle(`is-active`, v === viewName); btnEl.setAttribute("aria-selected", v === viewName ? "true" : "false"); }
       }
+      if (viewName === `quiz`) renderQuiz();
       if (viewName === `exams`) {
         setTimeout(initSaturationChart, 50);
       }
