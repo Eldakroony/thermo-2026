@@ -4883,8 +4883,8 @@
       if (error && error.details) lines.push(`Details: ${error.details}`);
       if (error && error.hint) lines.push(`Hint: ${error.hint}`);
       if (extra) lines.push(`تفاصيل إضافية: ${extra}`);
-      if (error && error.stack) lines.push(`Stack: ${String(error.stack).split(`\\n`).slice(0,4).join(`\\n`).slice(0,900)}`);
-      var report = lines.join(`\\n`);
+      if (error && error.stack) lines.push(`Stack: ${String(error.stack).split(`\n`).slice(0,4).join(`\n`).slice(0,900)}`);
+      var report = lines.join(`\n`);
       console.error(`Thermo Academy owner diagnostic:\\n` + report, error || ``);
       if (msg) { msg.textContent = report; msg.classList.add(`is-visible`); }
       if (copy) copy.hidden = false;
@@ -4917,7 +4917,9 @@
       var modal = document.getElementById(`owner-auth-modal`);
       if (modal) modal.classList.remove(`is-open`);
       var msg = document.getElementById(`owner-auth-message`);
+      var copy = document.getElementById(`owner-auth-copy-diagnostic`);
       if (msg) { msg.textContent=``; msg.classList.remove(`is-visible`); }
+      if (copy) copy.hidden = true;
     }
 
     async function verifyOwnerRole(user) {
