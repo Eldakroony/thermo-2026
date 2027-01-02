@@ -468,7 +468,7 @@
       }
     }
 
-    .site-notifications-panel{max-width:1240px;margin:12px auto;padding:16px;border:1px solid var(--outline-variant);box-shadow:0 8px 24px rgba(0,0,0,.08)}.site-notifications-panel[hidden]{display:none!important}.notification-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d94841;vertical-align:top}.notification-item{padding:12px;border-radius:12px;background:var(--surface-container);white-space:pre-wrap;line-height:1.7}.student-hub[hidden]{display:none!important}.student-profile-row{display:grid;gap:6px;max-width:420px;margin:18px 0}.student-favorites-list{display:grid;gap:8px}.student-favorite-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--surface-container-low);border-radius:12px}.favorite-star{border:0;background:transparent;color:#d18a00;font-size:21px;cursor:pointer;padding:2px 7px}.student-kpis{margin-block:14px}
+    .student-hub[hidden]{display:none!important}.student-profile-row{display:grid;gap:6px;max-width:420px;margin:18px 0}.student-favorites-list{display:grid;gap:8px}.student-favorite-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--surface-container-low);border-radius:12px}.favorite-star{border:0;background:transparent;color:#d18a00;font-size:21px;cursor:pointer;padding:2px 7px}.student-kpis{margin-block:14px}
     @media(max-width:640px){.page-shell{padding:12px;gap:14px}.nav-bar-wrap{display:grid;grid-template-columns:1fr}.segmented-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.nav-tab{justify-content:center;padding:9px 7px;font-size:13px;white-space:normal}.utility-actions{display:grid;grid-template-columns:1fr 1fr}.utility-actions button{white-space:normal;min-width:0}.tile,.sidebar-panel{padding:14px}.student-favorite-item{align-items:flex-start}.feedback-controls{grid-template-columns:1fr}.detail-header .utility-actions{width:100%;grid-template-columns:1fr}.global-search-results{grid-template-columns:1fr}.student-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.student-favorite-item{flex-wrap:wrap}input,select,textarea,button{max-width:100%;box-sizing:border-box}}
     .feedback-controls{display:grid;grid-template-columns:minmax(130px,220px) 1fr auto;gap:8px;align-items:start}.content-feedback{margin-block:12px}
     .owner-edit-panel{display:none!important}.owner-edit-panel.is-visible{display:block!important}.owner-admin-tabs{display:none!important}
@@ -502,16 +502,11 @@
         <p id="dhikr-text" class="dhikr-text">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾ — سورة طه: ١١٤</p>
       </div>
       <div class="dhikr-controls">
-        <button type="button" id="site-notifications-btn" class="icon-pill-btn" onclick="toggleSiteNotifications()" aria-expanded="false" aria-controls="site-notifications-panel" title="مركز الإشعارات">🔔 <span>الإشعارات</span><span id="site-notifications-dot" class="notification-dot" hidden></span></button>
         <button type="button" id="theme-toggle-btn" class="icon-pill-btn" onclick="toggleTheme()" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span id="theme-toggle-icon" aria-hidden="true">🌙</span><span class="theme-toggle-label" id="theme-toggle-label">الوضع الليلي</span></button>
         
       </div>
     </div>
   </div>
-  <section id="site-notifications-panel" class="site-notifications-panel tile" hidden aria-label="مركز الإشعارات">
-    <div class="audio-meta-row"><div><span class="eyebrow">مركز التنبيهات</span><h2 style="margin:0;font-size:1.15rem">آخر تحديثات المنصة</h2></div><button type="button" class="btn-secondary btn-sm" onclick="toggleSiteNotifications(false)">إغلاق</button></div>
-    <div id="site-notifications-content" aria-live="polite">جارٍ تحميل التنبيهات...</div>
-  </section>
 
   <!-- Hidden file inputs for local audio/PDF linking -->
   <input type="file" id="single-audio-input" hidden class="sr-only-input" accept="audio/*" onchange="handleSingleAudioSelect(this)">
@@ -3753,18 +3748,6 @@
       };
       reader.readAsText(f);
     }
-    function renderSiteNotifications(){
-      var content=document.getElementById("site-notifications-content"),dot=document.getElementById("site-notifications-dot"),notice=String((appState.ownerSettings&&appState.ownerSettings.notice)||"").trim();
-      if(content){content.replaceChildren();if(notice){var item=document.createElement("div");item.className="notification-item";item.textContent=notice;content.appendChild(item);}else{var empty=document.createElement("p");empty.className="audio-hint";empty.textContent="لا توجد تنبيهات جديدة من إدارة المنصة.";content.appendChild(empty);}}
-      var seen="";try{seen=localStorage.getItem("thermo-seen-site-notice-v1")||"";}catch(e){}
-      if(dot)dot.hidden=!notice||seen===notice;
-    }
-    function toggleSiteNotifications(force){
-      var panel=document.getElementById("site-notifications-panel"),btn=document.getElementById("site-notifications-btn");if(!panel)return;
-      var open=force===undefined?panel.hidden:!!force;panel.hidden=!open;if(btn)btn.setAttribute("aria-expanded",String(open));
-      if(open){renderSiteNotifications();var notice=String((appState.ownerSettings&&appState.ownerSettings.notice)||"").trim();if(notice){try{localStorage.setItem("thermo-seen-site-notice-v1",notice);}catch(e){}var dot=document.getElementById("site-notifications-dot");if(dot)dot.hidden=true;}panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
-    }
-
     function applyTheme(theme) {
       var selected = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", selected);
@@ -3816,7 +3799,6 @@
 
       optimizePlatformMedia();
       renderDhikr();
-      renderSiteNotifications();
       startDhikrLoop();
       renderStudentHub();
       renderStudentAttachmentLists();
