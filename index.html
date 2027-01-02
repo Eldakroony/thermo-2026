@@ -3715,7 +3715,7 @@
         var t = tabs[i];
         var btn = document.getElementById(`subtab-` + t);
         var pane = document.getElementById(`subpane-` + t);
-        if (btn) btn.classList.toggle(`is-active`, t === subTab);
+        if (btn) { btn.classList.toggle(`is-active`, t === subTab); btn.setAttribute("aria-selected", t === subTab ? "true" : "false"); }
         if (pane) pane.classList.toggle(`is-active`, t === subTab);
       }
       persistState();
