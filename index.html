@@ -1015,71 +1015,6 @@
       width: 100%;
     }
 
-    /* Quiz Module */
-    .quiz-shell {
-      display: grid;
-      gap: var(--space-lg);
-    }
-
-    .quiz-question-card {
-      background: var(--background);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-xl);
-      display: grid;
-      gap: var(--space-md);
-    }
-
-    .quiz-options {
-      display: grid;
-      gap: var(--space-sm);
-    }
-
-    .quiz-opt-btn {
-      width: 100%;
-      text-align: right;
-      min-height: 48px;
-      padding: var(--space-md) var(--space-lg);
-      border-radius: var(--rounded-md);
-      border: 1px solid var(--outline);
-      background: var(--background);
-      color: var(--on-surface);
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-md);
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-
-    .quiz-opt-btn:hover {
-      background: var(--surface-container-low);
-    }
-
-    .quiz-opt-btn.is-correct {
-      background: var(--positive-container);
-      border-color: var(--positive);
-      color: var(--positive);
-    }
-
-    .quiz-opt-btn.is-wrong {
-      background: var(--error-container);
-      border-color: var(--error);
-      color: var(--error);
-    }
-
-    .quiz-feedback {
-      display: none;
-      padding: var(--space-md);
-      border-radius: var(--rounded-md);
-      background: var(--surface-container-low);
-    }
-
-    .quiz-feedback.is-visible {
-      display: grid;
-      gap: var(--space-xs);
-    }
-
     /* Footer */
     .site-footer {
       text-align: center;
@@ -1418,50 +1353,6 @@
       #owner-panel .owner-security-strip{font-size:12px}
     }
 
-    .forum-shell{display:grid;gap:var(--space-md)}
-    .forum-heading,.forum-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .forum-account-strip{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid var(--outline-variant);border-radius:15px;background:var(--surface-container-low)}
-    .forum-compose{display:grid;gap:12px}
-    .forum-compose-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .forum-filters{display:flex;gap:8px;flex-wrap:wrap;min-width:min(100%,360px)}
-    .forum-filters>*{flex:1;min-width:150px}
-    .forum-posts-list{display:grid;gap:12px}
-    .forum-post,.forum-reply{padding:16px;border:1px solid var(--outline-variant);border-radius:16px;background:var(--background);display:grid;gap:10px;min-width:0}
-    .forum-post h3{margin:0;font-size:1.08rem}
-    .forum-post-body,.forum-reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.9}
-    .forum-post-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--on-surface-variant);font-size:.82rem}
-    .forum-category{padding:3px 9px;border-radius:20px;background:var(--primary-container);color:var(--on-primary-container);font-weight:700}
-    .forum-replies{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--outline-variant)}
-    .forum-reply{background:var(--surface-container-low);padding:12px}
-    .forum-reply-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-    .forum-post.is-hidden,.forum-reply.is-hidden{opacity:.65;border-style:dashed}
-    .forum-hidden-label{color:var(--warning);font-weight:700;font-size:.85rem}
-    @media(max-width:640px){.forum-compose-grid,.forum-reply-compose{grid-template-columns:1fr}.forum-account-strip{align-items:flex-start}.forum-filters{width:100%}}
-  
-    /* Floating entry point for the student forum */
-    #tab-btn-forum.forum-float-btn{
-      position:fixed;right:22px;bottom:22px;z-index:1200;
-      width:58px;height:58px;min-height:58px;padding:0;
-      display:flex;align-items:center;justify-content:center;gap:0;
-      border-radius:50%;background:var(--primary);color:var(--on-primary);
-      box-shadow:0 8px 24px rgba(0,0,0,.22);
-      border:2px solid var(--background);
-      transition:transform .18s ease,box-shadow .18s ease;
-    }
-    #tab-btn-forum.forum-float-btn i{width:25px;height:25px}
-    #tab-btn-forum.forum-float-btn .forum-float-label{display:none}
-    #tab-btn-forum.forum-float-btn:hover{transform:translateY(-3px);box-shadow:0 11px 28px rgba(0,0,0,.28)}
-    #tab-btn-forum.forum-float-btn.is-active{background:var(--primary);color:var(--on-primary);outline:3px solid var(--primary-container)}
-    @media(max-width:640px){
-      #tab-btn-forum.forum-float-btn{right:16px;bottom:16px;width:54px;height:54px;min-height:54px}
-    }
-    @media(prefers-reduced-motion:reduce){#tab-btn-forum.forum-float-btn{transition:none}}
-
-
-    /* Temporarily hide the student forum and public account entry until authentication is configured. */
-    #tab-btn-forum,
-    #view-forum,
-    .global-account-menu-wrap { display:none !important; }
 .attachment-lists-grid{display:grid;gap:14px}.attachment-list-card{padding:14px;border:1px solid var(--outline-variant);border-radius:14px;background:var(--surface-container-low)}.attachment-list-card h3{margin:0 0 12px}.owner-attachment-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--outline-variant)}.owner-attachment-list-row:last-child{border-bottom:0}.owner-attachment-list-row span{flex:1;min-width:180px}
 
 
@@ -1576,11 +1467,6 @@
         <div id="kpi-resources" class="value">6 + 19</div>
         <div class="caption">محاضرات وملفات pdfs/</div>
       </div>
-      <div class="tile figure" style="display:none !important;">
-        <div class="label">نتيجة اختبر نفسك</div>
-        <div id="kpi-quiz" class="value">0 / 12</div>
-        <div class="caption">أسئلة محلولة بالخطوات</div>
-      </div>
     </section>
 
     <!-- Toast Notification Banner -->
@@ -1639,7 +1525,6 @@
         <label class="field-label" for="student-display-name">اسمك (اختياري ومحفوظ على جهازك</label><input id="student-display-name" class="text-input" maxlength="40" placeholder="اكتب اسمك" onchange="saveStudentProfile()">
         <div class="kpi-grid student-kpis">
           <div class="tile figure"><div class="label">السكاشن المكتملة</div><div class="value" id="student-progress-sections">0</div></div>
-          <div class="tile figure"><div class="label">إجابات صحيحة</div><div class="value" id="student-progress-correct">0</div></div>
           <div class="tile figure"><div class="label">المفضلة</div><div class="value" id="student-favorite-count">0</div></div>
         </div>
         <h3>آخر ما شاهدت</h3><div id="student-last-viewed" class="student-favorites-list"></div>
@@ -2896,7 +2781,6 @@
         currentSectionId: appState.currentSectionId,
         currentSubTab: appState.currentSubTab,
         completedSections: appState.completedSections,
-        quizAnswers: appState.quizAnswers,
         ownerOverrides: appState.ownerOverrides,
         customAttachments: appState.customAttachments || [],
         customAttachmentLists: appState.customAttachmentLists || [],
@@ -2904,7 +2788,6 @@
         customSections: appState.customSections,
         customLectures: appState.customLectures,
         customExams: appState.customExams,
-        customQuiz: appState.customQuiz,
         hiddenSections: appState.hiddenSections,
         hiddenContent: appState.hiddenContent,
         deletedContent: appState.deletedContent,
@@ -2920,7 +2803,6 @@
       if (saved.currentSectionId) appState.currentSectionId = saved.currentSectionId;
       if (saved.currentSubTab) appState.currentSubTab = saved.currentSubTab;
       if (saved.completedSections) appState.completedSections = saved.completedSections;
-      if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
       if (saved.ownerOverrides) appState.ownerOverrides = saved.ownerOverrides;
       if (Array.isArray(saved.customAttachments)) appState.customAttachments = saved.customAttachments;
       if (Array.isArray(saved.customAttachmentLists)) appState.customAttachmentLists = saved.customAttachmentLists;
@@ -2928,7 +2810,6 @@
       if (Array.isArray(saved.customSections)) appState.customSections = saved.customSections;
       if (Array.isArray(saved.customLectures)) appState.customLectures = saved.customLectures;
       if (Array.isArray(saved.customExams)) appState.customExams = saved.customExams;
-      if (Array.isArray(saved.customQuiz)) appState.customQuiz = saved.customQuiz;
       if (saved.hiddenSections) appState.hiddenSections = saved.hiddenSections;
       if (saved.hiddenContent) appState.hiddenContent = saved.hiddenContent;
       if (saved.deletedContent) appState.deletedContent = saved.deletedContent;
@@ -2994,8 +2875,8 @@
         customExams: appState.customExams || [],
         customQuiz: appState.customQuiz || [],
         hiddenSections: appState.hiddenSections || {},
-        hiddenContent: appState.hiddenContent || { sections: [], lectures: [], exams: [],  },
-        deletedContent: appState.deletedContent || { sections: [], lectures: [], exams: [],  },
+        hiddenContent: appState.hiddenContent || { sections: [], lectures: [], exams: [] },
+        deletedContent: appState.deletedContent || { sections: [], lectures: [], exams: [] },
         ownerSettings: {
           title: appState.ownerSettings && appState.ownerSettings.title || ``,
           notice: appState.ownerSettings && appState.ownerSettings.notice || ``
@@ -3216,13 +3097,6 @@
       var kpiAud = document.getElementById(`kpi-linked-audio`);
       if (kpiAud) kpiAud.textContent = String(linkedCount);
 
-      var correctCount = 0;
-      for (var j = 0; j < QUIZ_DATA.length; j++) {
-        var q = QUIZ_DATA[j];
-        if (appState.quizAnswers[q.id] === q.ans) correctCount++;
-      }
-      var kpiQuiz = document.getElementById(`kpi-quiz`);
-      if (kpiQuiz) kpiQuiz.textContent = correctCount + ` / ` + QUIZ_DATA.length;
     }
 
     function switchMainView(viewName) {
