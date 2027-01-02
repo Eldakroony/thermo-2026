@@ -3162,6 +3162,7 @@
     }
 
     function selectSection(secId) {
+      var preservedScrollY = window.scrollY || window.pageYOffset || 0;
       appState.currentSectionId = secId;
       var lastSec=getSectionMerged(SECTIONS_DATA.concat(appState.customSections||[]).find(function(x){return x.id===secId;})||SECTIONS_DATA[0]);studentLocalState.lastViewed={type:"section",id:secId,title:lastSec.title||secId,at:new Date().toISOString()};saveStudentLocalState();
       var workspace = document.querySelector('#view-sections .workspace-grid');
@@ -3169,7 +3170,8 @@
       renderSectionsList();
       renderCurrentSectionDetail();
       persistState();
-      // Keep the current scroll position when opening a section.
+      // Restore the exact page position after the section layout has been applied.
+      requestAnimationFrame(function(){ window.scrollTo(0, preservedScrollY); });
     }
 
     function backToSectionsHome() {
