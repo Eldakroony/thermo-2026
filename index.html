@@ -11,6 +11,13 @@
   <meta property="og:title" content="Thermo Academy | منصة الديناميكا الحرارية">
   <meta property="og:description" content="منصة تعليمية لطلاب الديناميكا الحرارية بكلية الهندسة، جامعة سوهاج.">
   <meta property="og:url" content="https://thermo-academy.github.io/thermo-2026/">
+  <meta property="og:image" content="https://thermo-academy.github.io/thermo-2026/icon.svg">
+  <meta property="og:image:alt" content="Thermo Academy — منصة الديناميكا الحرارية">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Thermo Academy | منصة الديناميكا الحرارية">
+  <meta name="twitter:description" content="منصة تعليمية لطلاب الديناميكا الحرارية بكلية الهندسة، جامعة سوهاج.">
+  <meta name="twitter:image" content="https://thermo-academy.github.io/thermo-2026/icon.svg">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3089,7 +3096,7 @@
     var globalStudySearchTimer=null;
     function runGlobalStudySearch(query){var value=String(query||"");if(globalStudySearchTimer)clearTimeout(globalStudySearchTimer);globalStudySearchTimer=setTimeout(function(){runGlobalStudySearchNow(value);},140);}
     function runGlobalStudySearchNow(query){var box=document.getElementById("global-study-results");if(!box)return;var q=String(query||"").trim().toLowerCase();box.replaceChildren();if(q.length<2)return;var items=[];SECTIONS_DATA.concat(appState.customSections||[]).forEach(function(x){var v=getSectionMerged(x),t=[v.num,v.title,v.topic,v.summary,(v.transcript||[]).join(" ")].join(" ").toLowerCase();if(t.indexOf(q)>=0)items.push({type:"section",id:v.id,title:(v.num||"")+" — "+v.title,sub:"سكشن"});});LECTURES_DATA.concat(appState.customLectures||[]).forEach(function(x){var v=Object.assign({},x,(appState.ownerOverrides&&appState.ownerOverrides[x.id])||{}),t=[v.num,v.title,v.summary,(v.transcript||[]).join(" ")].join(" ").toLowerCase();if(t.indexOf(q)>=0)items.push({type:"lecture",id:v.id,title:(v.num||"")+" — "+v.title,sub:"محاضرة"});});EXAMS_DATA.concat(appState.customExams||[]).forEach(function(x){var t=[x.title,x.name,x.desc,x.type].join(" ").toLowerCase();if(t.indexOf(q)>=0)items.push({type:"exam",id:x.id||x.name,title:x.title||x.name||"ملف امتحان",sub:"امتحان أو مرجع"});});items.slice(0,15).forEach(function(x){var b=document.createElement("button");b.type="button";b.className="global-search-result";b.textContent=x.sub+" · "+x.title;b.onclick=function(){if(x.type==="section"){switchMainView("sections");selectSection(x.id);}else if(x.type==="lecture"){switchMainView("lectures");selectLecture(x.id);}else{switchMainView("exams");}};box.appendChild(b);});if(!items.length)box.textContent="لا توجد نتائج مطابقة.";}
-    async function submitStudentNote(){var name=document.getElementById("student-note-name"),context=document.getElementById("student-note-context"),message=document.getElementById("student-note-message"),body=String(message&&message.value||"").trim();if(body.length<2)return showToast("اكتب ملاحظة واضحة قبل الإرسال.",true);if(!thermoSupabaseClient)return showToast("إرسال الملاحظات غير متاح حاليًا.",true);try{var x=await thermoSupabaseClient.from("thermo_student_notes").insert({visitor_id:getThermoVisitorId(),student_name:String(name&&name.value||"").trim().slice(0,80)||null,context:String(context&&context.value||"عام").trim().slice(0,160)||"عام",message:body.slice(0,2000)});if(x.error)throw x.error;if(message)message.value="";showToast("وصلت ملاحظتك للمالك بنجاح.",false);}catch(e){showToast("تعذر إرسال الملاحظة: "+e.message,true);}}
+    async function submitStudentNote(){var name=document.getElementById("student-note-name"),context=document.getElementById("student-note-context"),message=document.getElementById("student-note-message"),body=String(message&&message.value||"").trim();if(body.length<2)return showToast("اكتب ملاحظة واضحة قبل الإرسال.",true);if(!thermoSupabaseClient)return showToast("إرسال الملاحظات غير متاح حاليًا.",true);try{var x=await thermoSupabaseClient.from("thermo_student_notes").insert({visitor_id:getThermoVisitorId(),student_name:String(name&&name.value||"").trim().slice(0,80)||null,context:String(context&&context.value||"عام").trim().slice(0,160)||"عام",message:body.slice(0,2000)});if(x.error)throw x.error;if(message)message.value="";showToast("وصلت ملاحظتك للمالك بنجاح.",false);}catch(e){showToast("تعذر إرسال الملاحظة: "+friendlySupabaseMessage(e),true);}}
     function populateAttachmentTargets(){var type=document.getElementById("owner-attachment-target-type"),wrap=document.getElementById("owner-attachment-target-wrap"),sel=document.getElementById("owner-attachment-target");if(!type||!sel)return;var t=type.value,items=t==="list"?(appState.customAttachmentLists||[]):(t==="section"?SECTIONS_DATA.concat(appState.customSections||[]):(t==="lecture"?LECTURES_DATA.concat(appState.customLectures||[]):EXAMS_DATA.concat(appState.customExams||[])));if(wrap)wrap.hidden=t==="global";sel.innerHTML=items.map(function(x){return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml((x.num||"")+" — "+(x.title||x.topic||x.name||x.id))+'</option>';}).join("");if(t==="list"&&!items.length)sel.innerHTML='<option value="">أنشئ قائمة أولاً</option>';}
     function renderStudentAttachmentLists(){
       var section=document.getElementById("student-attachment-lists"),container=document.getElementById("student-attachment-lists-content");
@@ -3160,12 +3167,12 @@
     async function uploadStudentAttachment(input){var file=input&&input.files&&input.files[0],status=document.getElementById("owner-attachment-status"),type=document.getElementById("owner-attachment-target-type"),target=document.getElementById("owner-attachment-target"),title=document.getElementById("owner-attachment-title");if(!file)return;if(!ownerAuthVerified)return showToast("رفع الملفات متاح للمالك فقط.",true);var t=type?type.value:"global",id=t==="global"?"":(target?target.value:"");if(t!=="global"&&!id)return showToast(t==="list"?"أنشئ قائمة واخترها أولاً.":"اختار السكشن أو المحاضرة أولًا.",true);if(t==="list"&&!(appState.customAttachmentLists||[]).some(function(x){return x.id===id;}))return showToast("القائمة المحددة غير موجودة.",true);var uploaded=null,old=(appState.customAttachments||[]).slice();try{if(status)status.textContent="جارٍ رفع الملف...";uploaded=await uploadOwnerStorageFile(file,"resources/"+t);appState.customAttachments=old.concat([{targetType:t,targetId:id,name:file.name,title:String(title&&title.value||"").trim()||file.name,url:uploaded.url,path:uploaded.path,size:file.size,addedAt:new Date().toISOString()}]);logOwnerChange("إضافة ملف للطلاب: "+file.name);await persistState(true);renderStudentAttachmentLists();renderStudentAttachments("sec-files-grid","section",appState.currentSectionId);renderStudentAttachments("lec-files-grid","lecture",appState.currentLectureId);renderStudentAttachments("exam-attachments-list","exam","");renderOwnerAttachmentsManage();renderOwnerAttachmentListsManage();if(status)status.textContent="تم رفع الملف وحفظه للطلاب.";if(title)title.value="";showToast("تم رفع الملف ونشره للطلاب.",false);}catch(e){appState.customAttachments=old;if(uploaded&&uploaded.path){try{await thermoSupabaseClient.storage.from("thermo-files").remove([uploaded.path]);}catch(ignore){}}if(status)status.textContent="فشل رفع الملف: "+e.message;showToast("فشل رفع الملف: "+e.message,true);}finally{if(input)input.value="";}}
     function renderOwnerAttachmentsManage(){var el=document.getElementById("owner-attachments-manage");if(!el)return;var rows=appState.customAttachments||[];el.innerHTML=rows.map(function(x,i){var list=(appState.customAttachmentLists||[]).find(function(v){return v.id===x.targetId;});var place=x.targetType==="list"?(list?"قائمة: "+list.name:"قائمة غير موجودة"):(x.targetType==="global"?"عام":x.targetType==="section"?"سكشن":x.targetType==="lecture"?"محاضرة":"الامتحانات");return '<p>'+escapeOwnerHtml(x.title||x.name)+' — '+escapeOwnerHtml(place)+' <button class="btn-danger btn-sm" onclick="removeStudentAttachment('+i+')">حذف</button></p>';}).join("")||"لا توجد ملفات مضافة.";}
     async function removeStudentAttachment(index){if(!ownerAuthVerified)return showToast("سجّل دخول المالك.",true);var old=(appState.customAttachments||[]).slice(),item=old[index];if(!item)return;appState.customAttachments=old.filter(function(_,i){return i!==index;});try{await persistState(true);if(item.path)await thermoSupabaseClient.storage.from("thermo-files").remove([item.path]);renderOwnerAttachmentsManage();renderOwnerAttachmentListsManage();renderStudentAttachmentLists();renderStudentAttachments("sec-files-grid","section",appState.currentSectionId);renderStudentAttachments("lec-files-grid","lecture",appState.currentLectureId);renderStudentAttachments("exam-attachments-list","exam","");showToast("تم حذف الملف.",false);}catch(e){appState.customAttachments=old;showToast("تعذر حذف الملف: "+e.message,true);}}
-    async function submitContentFeedback(type,ratingId,commentId){if(!thermoSupabaseClient)return showToast("التقييم غير متاح حاليًا.",true);var rEl=document.getElementById(ratingId),cEl=document.getElementById(commentId),id=type==="section"?appState.currentSectionId:appState.currentLectureId,rating=Number(rEl&&rEl.value),comment=String(cEl&&cEl.value||"").trim();if(!Number.isInteger(rating)||rating<1||rating>5)return showToast("اختار تقييمًا صحيحًا.",true);try{var x=await thermoSupabaseClient.from("thermo_feedback").insert({visitor_id:getThermoVisitorId(),item_type:type,item_id:String(id),rating:rating,comment:comment||null});if(x.error)throw x.error;if(cEl)cEl.value="";showToast("شكرًا، تم إرسال تقييمك.",false);}catch(e){showToast("تعذر إرسال التقييم: "+e.message,true);}}
+    async function submitContentFeedback(type,ratingId,commentId){if(!thermoSupabaseClient)return showToast("التقييم غير متاح حاليًا.",true);var rEl=document.getElementById(ratingId),cEl=document.getElementById(commentId),id=type==="section"?appState.currentSectionId:appState.currentLectureId,rating=Number(rEl&&rEl.value),comment=String(cEl&&cEl.value||"").trim();if(!Number.isInteger(rating)||rating<1||rating>5)return showToast("اختار تقييمًا صحيحًا.",true);try{var x=await thermoSupabaseClient.from("thermo_feedback").insert({visitor_id:getThermoVisitorId(),item_type:type,item_id:String(id),rating:rating,comment:comment||null});if(x.error)throw x.error;if(cEl)cEl.value="";showToast("شكرًا، تم إرسال تقييمك.",false);}catch(e){showToast("تعذر إرسال التقييم: "+friendlySupabaseMessage(e),true);}}
     function installClientErrorLogging(){if(window.__thermoErrorLogReady)return;window.__thermoErrorLogReady=true;var recent={};function send(msg){if(!thermoSupabaseClient)return;var m=String(msg||"خطأ غير محدد").slice(0,450),k=m+"|"+appState.activeView,n=Date.now();if(recent[k]&&n-recent[k]<30000)return;recent[k]=n;thermoSupabaseClient.from("thermo_client_errors").insert({visitor_id:getThermoVisitorId(),page:String(appState.activeView||"unknown"),message:m}).then(function(){},function(){});}window.addEventListener("error",function(e){send(e.message||"JavaScript error");});window.addEventListener("unhandledrejection",function(e){send(e.reason&&e.reason.message?e.reason.message:String(e.reason||"Unhandled promise rejection"));});}
-    async function loadOwnerAnalytics(){var el=document.getElementById("owner-analytics-summary");if(el)el.textContent="جارٍ التحميل...";try{if(!ownerAuthVerified||!ownerUnlocked)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_visits").select("visited_at,page_title,device_type").order("visited_at",{ascending:false}).limit(500);if(x.error)throw x.error;var rows=x.data||[],p={},d={};rows.forEach(function(v){p[v.page_title||"غير محدد"]=(p[v.page_title||"غير محدد"]||0)+1;d[v.device_type||"غير محدد"]=(d[v.device_type||"غير محدد"]||0)+1;});if(el)el.textContent="آخر "+rows.length+" زيارة. الصفحات: "+Object.keys(p).map(function(k){return k+" "+p[k];}).join(" · ")+" | الأجهزة: "+Object.keys(d).map(function(k){return k+" "+d[k];}).join(" · ");}catch(e){if(el)el.textContent="تعذر التحميل: "+e.message;}}
+    async function loadOwnerAnalytics(){var el=document.getElementById("owner-analytics-summary");if(el)el.textContent="جارٍ التحميل...";try{if(!ownerAuthVerified||!ownerUnlocked)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_visits").select("visited_at,page_title,device_type").order("visited_at",{ascending:false}).limit(500);if(x.error)throw x.error;var rows=x.data||[],p={},d={};rows.forEach(function(v){p[v.page_title||"غير محدد"]=(p[v.page_title||"غير محدد"]||0)+1;d[v.device_type||"غير محدد"]=(d[v.device_type||"غير محدد"]||0)+1;});if(el)el.textContent="آخر "+rows.length+" زيارة. الصفحات: "+Object.keys(p).map(function(k){return k+" "+p[k];}).join(" · ")+" | الأجهزة: "+Object.keys(d).map(function(k){return k+" "+d[k];}).join(" · ");}catch(e){if(el)el.textContent="تعذر التحميل: "+friendlySupabaseMessage(e);}}
     async function loadOwnerStudentNotes(){var el=document.getElementById("owner-feedback-summary"),list=document.getElementById("owner-feedback-list");if(el)el.textContent="جارٍ تحميل ملاحظات الطلاب...";if(list)list.textContent="";try{if(!ownerAuthVerified||!ownerUnlocked||!thermoSupabaseClient)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_student_notes").select("id,created_at,student_name,context,message").order("created_at",{ascending:false}).limit(300);if(x.error)throw x.error;var rows=x.data||[];if(el)el.textContent="عدد الرسائل: "+rows.length;if(list)list.innerHTML=rows.map(function(v){return '<article class="inner-card" style="margin:8px 0"><b>'+escapeOwnerHtml(v.student_name||"طالب لم يذكر اسمه")+'</b><small>'+escapeOwnerHtml(v.context)+" · "+escapeOwnerHtml(new Date(v.created_at).toLocaleString("ar-EG"))+'</small><p style="white-space:pre-wrap">'+escapeOwnerHtml(v.message)+'</p></article>';}).join("")||"لا توجد ملاحظات حتى الآن.";}catch(e){if(el)el.textContent="تعذر تحميل الملاحظات: "+e.message;}}
-    async function loadOwnerErrors(){var el=document.getElementById("owner-errors-list");try{if(!ownerAuthVerified||!ownerUnlocked)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_client_errors").select("id,page,message,created_at").order("created_at",{ascending:false}).limit(100);if(x.error)throw x.error;if(el)el.innerHTML=(x.data||[]).map(function(v){return "<p><b>"+escapeOwnerHtml(new Date(v.created_at).toLocaleString("ar-EG")+" · "+v.page)+"</b><br>"+escapeOwnerHtml(v.message)+"</p>";}).join("")||"لا توجد أخطاء.";}catch(e){if(el)el.textContent="تعذر التحميل: "+e.message;}}
-    async function clearOwnerErrors(){if(!ownerAuthVerified||!ownerUnlocked)return showToast("سجّل دخول المالك.",true);if(!confirm("مسح سجل الأخطاء بالكامل؟"))return;var x=await thermoSupabaseClient.from("thermo_client_errors").delete().neq("id",0);if(x.error)return showToast("تعذر المسح: "+x.error.message,true);loadOwnerErrors();}
+    async function loadOwnerErrors(){var el=document.getElementById("owner-errors-list");try{if(!ownerAuthVerified||!ownerUnlocked)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_client_errors").select("id,page,message,created_at").order("created_at",{ascending:false}).limit(100);if(x.error)throw x.error;if(el)el.innerHTML=(x.data||[]).map(function(v){return "<p><b>"+escapeOwnerHtml(new Date(v.created_at).toLocaleString("ar-EG")+" · "+v.page)+"</b><br>"+escapeOwnerHtml(v.message)+"</p>";}).join("")||"لا توجد أخطاء.";}catch(e){if(el)el.textContent="تعذر التحميل: "+friendlySupabaseMessage(e);}}
+    async function clearOwnerErrors(){if(!ownerAuthVerified||!ownerUnlocked)return showToast("سجّل دخول المالك.",true);if(!confirm("مسح سجل الأخطاء بالكامل؟"))return;var x=await thermoSupabaseClient.from("thermo_client_errors").delete().neq("id",0);if(x.error)return showToast("تعذر المسح: "+friendlySupabaseMessage(x.error),true);loadOwnerErrors();}
     var localAudioUrls = {};     // { 'sec-1': 'blob:...', 'lec-1': 'blob:...' }
     var localAudioNames = {};    // { 'sec-1': 'file.m4a' }
     var dhikrIndex = 0;
@@ -3215,6 +3222,22 @@
           window.lucide.createIcons();
         }
       } catch (e) {}
+    }
+
+    function friendlySupabaseMessage(error) {
+      var raw=String(error && error.message ? error.message : error || "").trim();
+      var lower=raw.toLowerCase();
+      if(!raw)return "حدث خطأ غير متوقع. حاول مرة أخرى.";
+      if(lower.includes("invalid login credentials"))return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      if(lower.includes("auth session missing") || lower.includes("session missing"))return "لا توجد جلسة دخول نشطة. سجّل الدخول من جديد.";
+      if(lower.includes("permission denied for schema private"))return "صلاحيات قاعدة البيانات غير مكتملة. أرسل تقرير الخطأ للمالك.";
+      if(lower.includes("row-level security") || lower.includes("violates row-level security"))return "العملية غير مسموح بها وفق صلاحيات الأمان.";
+      if(lower.includes("failed to fetch") || lower.includes("networkerror") || lower.includes("fetch failed"))return "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.";
+      if(lower.includes("too many requests") || lower.includes("rate limit") || lower.includes("429"))return "تم تجاوز عدد المحاولات المسموح مؤقتًا. انتظر قليلًا ثم حاول.";
+      if(lower.includes("duplicate key") || lower.includes("23505"))return "هذا السجل موجود بالفعل.";
+      if(lower.includes("jwt expired") || lower.includes("token is expired"))return "انتهت جلسة الدخول. سجّل الدخول مرة أخرى.";
+      if(lower.includes("bucket not found"))return "مساحة تخزين الملفات غير موجودة أو غير متاحة.";
+      return raw;
     }
 
     function showToast(msg, isWarning) {
@@ -3314,16 +3337,15 @@
           }
         }catch(cloudError){
           console.error(`Thermodynamics cloud save/publish failed:`,cloudError);
-          showToast(`تعذر حفظ المحتوى سحابياً أو نشره للطلاب: `+(cloudError&&cloudError.message?cloudError.message:`راجع الاتصال والصلاحيات.`),true);
-          if(requireCloudSave)throw new Error(`فشل حفظ/نشر البيانات: `+(cloudError&&cloudError.message?cloudError.message:`خطأ غير معروف`));
+          showToast(`تعذر حفظ المحتوى سحابياً أو نشره للطلاب: `+(cloudError?friendlySupabaseMessage(cloudError):`راجع الاتصال والصلاحيات.`),true);
+          if(requireCloudSave)throw new Error(`فشل حفظ/نشر البيانات: `+(cloudError?friendlySupabaseMessage(cloudError):`خطأ غير معروف`));
           return false;
         }
       }else if(requireCloudSave){
         throw new Error(`جلسة المالك غير متصلة بالتخزين السحابي. سجّل الدخول مرة أخرى.`);
       }
       try{
-        if(window.notebookAppApi&&typeof window.notebookAppApi.setAppState===`function`)await window.notebookAppApi.setAppState(state);
-        else localStorage.setItem(`thermo-2026-app-state-v2`,JSON.stringify(state));
+        localStorage.setItem(`thermo-2026-app-state-v2`,JSON.stringify(state));
       }catch(e){
         try{localStorage.setItem(`thermo-2026-app-state-v2`,JSON.stringify(state));}catch(ignored){}
       }
@@ -3390,11 +3412,7 @@
       // Local storage is only a fallback; shared student content comes from the public projection.
       try {
         var saved = null;
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-          saved = await window.notebookAppApi.getAppState();
-        } else {
-          try { saved = JSON.parse(localStorage.getItem(`thermo-2026-app-state-v2`) || `null`); } catch (ignored) {}
-        }
+        try { saved = JSON.parse(localStorage.getItem(`thermo-2026-app-state-v2`) || `null`); } catch (ignored) {}
         applyPersistedAppState(saved);
       } catch (localError) {
         console.warn(`Thermodynamics local state load failed:`, localError);
@@ -3492,20 +3510,6 @@
         document.body.removeChild(link);
         setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
         didTrigger = true;
-      } catch (e) {}
-
-      // 2. Host Notebook shim download when running inside sandboxed viewer
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
-          var shimType = safeType === `text/csv` ? `text/csv` : `text/plain`;
-          window.notebookAppApi.triggerFileDownload({
-            content: content,
-            contentType: shimType,
-            encoding: `UTF-8`,
-            filename: filename
-          });
-          didTrigger = true;
-        }
       } catch (e) {}
 
       if (didTrigger) {
@@ -4331,7 +4335,7 @@
       grid.innerHTML = visibleExams.map(function(item) {
         var rel = item.url || (`pdfs/` + item.name);
         var filesId = "exam-files-" + String(item.id).replace(/[^a-zA-Z0-9_-]/g,"-");
-        return `<div class="file-card">` +
+        return `<div class="file-card" dir="auto">` +
           `<div>` +
           `<span class="file-type-chip">` + (catLabels[item.cat] || `ملف`) + `</span>` +
           `<h4 style="margin:var(--space-sm) 0 var(--space-xs);">` + escapeOwnerHtml(item.title) + `</h4>` +
@@ -4554,17 +4558,20 @@
     function getThermoVisitorId() {
       if (thermoVisitorId) return thermoVisitorId;
       try {
-        thermoVisitorId = localStorage.getItem("thermo2026-visitor-id");
+        thermoVisitorId = localStorage.getItem("thermo2026-device-id-v2");
         if (!thermoVisitorId) {
-          if (window.crypto && typeof window.crypto.randomUUID === "function") {
-            thermoVisitorId = window.crypto.randomUUID();
-          } else {
-            var randomHex = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
-              var r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);
-            });
-            thermoVisitorId = randomHex;
+          var ua = String(navigator.userAgent || "");
+          var os = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) ? "ios" : /windows nt/i.test(ua) ? "windows" : /mac os/i.test(ua) ? "mac" : /linux/i.test(ua) ? "linux" : "other";
+          var sw = Math.min(screen.width || 0, screen.height || 0), sh = Math.max(screen.width || 0, screen.height || 0);
+          var signature = [os, getThermoDeviceType(ua), sw+"x"+sh, screen.colorDepth || 0, navigator.hardwareConcurrency || 0, navigator.deviceMemory || 0, navigator.maxTouchPoints || 0, new Date().getTimezoneOffset(), navigator.language || ""].join("|");
+          function hashPart(seed) {
+            var h = seed >>> 0;
+            for (var i=0;i<signature.length;i++) h = Math.imul(h ^ signature.charCodeAt(i), 16777619);
+            return ("00000000"+(h>>>0).toString(16)).slice(-8);
           }
-          localStorage.setItem("thermo2026-visitor-id", thermoVisitorId);
+          var hex = hashPart(2166136261)+hashPart(2246822519)+hashPart(3266489917)+hashPart(668265263);
+          thermoVisitorId = hex.slice(0,8)+"-"+hex.slice(8,12)+"-4"+hex.slice(13,16)+"-"+((parseInt(hex.slice(16,17),16)&3)|8).toString(16)+hex.slice(17,20)+"-"+hex.slice(20,32);
+          localStorage.setItem("thermo2026-device-id-v2", thermoVisitorId);
         }
       } catch (e) {
         thermoVisitorId = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
@@ -5110,7 +5117,8 @@
       var msg = document.getElementById(`owner-auth-message`);
       var copy = document.getElementById(`owner-auth-copy-diagnostic`);
       if (msg) { msg.textContent = message || ``; msg.classList.toggle(`is-visible`, !!message); }
-      if (copy) copy.hidden = true;
+      if (copy) { copy.hidden = true; copy.textContent = `نسخ تفاصيل الخطأ لإرسالها`; }
+      var passwordField = document.getElementById(`owner-auth-password`); if (passwordField) passwordField.value = ``;
       if (modal) modal.classList.add(`is-open`);
       setTimeout(function(){ var email=document.getElementById(`owner-auth-email`); if(email) email.focus(); }, 30);
     }
@@ -5236,11 +5244,18 @@
         if (!thermoSupabaseClient) throw new Error(`خدمة تسجيل الدخول غير متاحة حاليًا.`);
         var currentUser = authenticatedUser || null;
         if (!currentUser) {
-          stage = `قراءة جلسة تسجيل الدخول — auth.getUser()`;
-          var live = await thermoSupabaseClient.auth.getUser();
+          stage = `قراءة جلسة تسجيل الدخول — auth.getSession()`;
+          var sessionResult = await thermoSupabaseClient.auth.getSession();
           if (attempt !== ownerAuthAttempt) return false;
-          if (live.error) throw live.error;
-          currentUser = live.data && live.data.user ? live.data.user : null;
+          if (sessionResult.error) throw sessionResult.error;
+          var existingSession = sessionResult.data && sessionResult.data.session ? sessionResult.data.session : null;
+          if (existingSession) {
+            stage = `التحقق من المستخدم — auth.getUser()`;
+            var live = await thermoSupabaseClient.auth.getUser();
+            if (attempt !== ownerAuthAttempt) return false;
+            if (live.error) throw live.error;
+            currentUser = live.data && live.data.user ? live.data.user : null;
+          }
         }
         if (attempt !== ownerAuthAttempt) return false;
         if (!currentUser) {
@@ -5384,17 +5399,20 @@
     function getThermoVisitorId() {
       if (thermoVisitorId) return thermoVisitorId;
       try {
-        thermoVisitorId = localStorage.getItem("thermo2026-visitor-id");
+        thermoVisitorId = localStorage.getItem("thermo2026-device-id-v2");
         if (!thermoVisitorId) {
-          if (window.crypto && typeof window.crypto.randomUUID === "function") {
-            thermoVisitorId = window.crypto.randomUUID();
-          } else {
-            var randomHex = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
-              var r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);
-            });
-            thermoVisitorId = randomHex;
+          var ua = String(navigator.userAgent || "");
+          var os = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) ? "ios" : /windows nt/i.test(ua) ? "windows" : /mac os/i.test(ua) ? "mac" : /linux/i.test(ua) ? "linux" : "other";
+          var sw = Math.min(screen.width || 0, screen.height || 0), sh = Math.max(screen.width || 0, screen.height || 0);
+          var signature = [os, getThermoDeviceType(ua), sw+"x"+sh, screen.colorDepth || 0, navigator.hardwareConcurrency || 0, navigator.deviceMemory || 0, navigator.maxTouchPoints || 0, new Date().getTimezoneOffset(), navigator.language || ""].join("|");
+          function hashPart(seed) {
+            var h = seed >>> 0;
+            for (var i=0;i<signature.length;i++) h = Math.imul(h ^ signature.charCodeAt(i), 16777619);
+            return ("00000000"+(h>>>0).toString(16)).slice(-8);
           }
-          localStorage.setItem("thermo2026-visitor-id", thermoVisitorId);
+          var hex = hashPart(2166136261)+hashPart(2246822519)+hashPart(3266489917)+hashPart(668265263);
+          thermoVisitorId = hex.slice(0,8)+"-"+hex.slice(8,12)+"-4"+hex.slice(13,16)+"-"+((parseInt(hex.slice(16,17),16)&3)|8).toString(16)+hex.slice(17,20)+"-"+hex.slice(20,32);
+          localStorage.setItem("thermo2026-device-id-v2", thermoVisitorId);
         }
       } catch (e) {
         thermoVisitorId = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
@@ -5420,19 +5438,33 @@
       return "غير محدد";
     }
 
+    var thermoLastVisitLoggedAt = 0;
     async function recordPlatformVisit(viewName) {
       if (!thermoSupabaseClient) return;
+      var visitorId = getThermoVisitorId();
+      var now = Date.now();
+      var throttleKey = "thermo2026-last-visit-log:" + visitorId;
+      try {
+        var previous = Number(localStorage.getItem(throttleKey) || 0);
+        if ((now - Math.max(previous, thermoLastVisitLoggedAt)) < 30 * 60 * 1000) return;
+        localStorage.setItem(throttleKey, String(now));
+      } catch (storageError) {
+        if (now - thermoLastVisitLoggedAt < 30 * 60 * 1000) return;
+      }
+      thermoLastVisitLoggedAt = now;
       var titles = {sections:"السكاشن",lectures:"المحاضرات",exams:"الامتحانات",quiz:"اختبر نفسك"};
       try {
         var result = await thermoSupabaseClient.from("thermo_visits").insert({
-          visitor_id: getThermoVisitorId(),
+          visitor_id: visitorId,
           page: String(viewName || "sections").slice(0,80),
           page_title: String(titles[viewName] || viewName || "المنصة").slice(0,160),
           user_agent: String(navigator.userAgent || "").slice(0,500),
           device_type: getThermoDeviceType()
         });
-        if (result.error) console.warn("Visitor log unavailable:", result.error.message);
+        if (result.error) throw result.error;
       } catch (e) {
+        thermoLastVisitLoggedAt = 0;
+        try { localStorage.removeItem(throttleKey); } catch (ignored) {}
         console.warn("Visitor log unavailable:", e);
       }
     }
@@ -5440,44 +5472,48 @@
     async function loadOwnerVisits() {
       var summary = document.getElementById("owner-visits-summary");
       var list = document.getElementById("owner-visits-list");
-      if (summary) summary.textContent = "جارٍ تحميل سجل الزيارات...";
-      if (list) list.textContent = "";
+      if (summary) summary.textContent = "جارٍ تحميل الأجهزة المسجلة...";
+      if (list) list.replaceChildren();
       try {
         if (!ownerUnlocked || !ownerAuthVerified || !thermoSupabaseClient) throw new Error("يلزم تسجيل دخول المالك أولاً.");
         var result = await thermoSupabaseClient.from("thermo_visits")
           .select("visitor_id,visited_at,page,page_title,device_type,user_agent")
-          .order("visited_at",{ascending:false}).limit(250);
+          .order("visited_at",{ascending:false}).limit(1000);
         if (result.error) throw result.error;
-        var rows = result.data || [];
-        var unique = new Set(rows.map(function(row){return row.visitor_id;})).size;
-        if (summary) summary.textContent = "آخر " + rows.length + " زيارة معروضة · " + unique + " متصفحًا مميزًا ضمن النتائج.";
-        if (!list) return;
-        if (!rows.length) { list.textContent = "لا توجد زيارات مسجلة حتى الآن."; return; }
-        var table = document.createElement("table");
-        table.style.width = "100%";
-        table.style.borderCollapse = "collapse";
-        var head = document.createElement("tr");
-        ["وقت الزيارة","المعرّف","القسم","الجهاز","المتصفح"].forEach(function(label){
-          var th=document.createElement("th");th.textContent=label;th.style.padding="9px";th.style.textAlign="right";head.appendChild(th);
+        var rows = result.data || [], devices = Object.create(null);
+        rows.forEach(function(row,index){
+          var id = String(row.visitor_id || "").trim() || "unknown-" + index;
+          if (!devices[id]) devices[id] = {id:id,visits:0,firstSeen:row.visited_at||null,lastSeen:row.visited_at||null,deviceType:row.device_type||"unknown",browsers:Object.create(null),pages:Object.create(null)};
+          var device=devices[id]; device.visits++;
+          var browser=getThermoBrowserName(row.user_agent);
+          if(browser && browser!=="غير محدد") device.browsers[browser]=true;
+          var page=row.page_title||row.page||"غير محدد"; device.pages[page]=true;
+          if(row.visited_at && (!device.firstSeen || new Date(row.visited_at)<new Date(device.firstSeen))) device.firstSeen=row.visited_at;
+          if(row.visited_at && (!device.lastSeen || new Date(row.visited_at)>new Date(device.lastSeen))) {device.lastSeen=row.visited_at;device.deviceType=row.device_type||device.deviceType;}
         });
-        table.appendChild(head);
-        rows.forEach(function(row){
-          var tr=document.createElement("tr");
-          var values=[
-            row.visited_at ? new Date(row.visited_at).toLocaleString("ar-EG") : "—",
-            String(row.visitor_id || "").slice(0,8) + "…",
-            row.page_title || row.page || "—",
-            row.device_type === "mobile" ? "موبايل" : row.device_type === "tablet" ? "تابلت" : row.device_type === "desktop" ? "كمبيوتر" : "غير محدد",
-            getThermoBrowserName(row.user_agent)
-          ];
-          values.forEach(function(value){
-            var td=document.createElement("td");td.textContent=value;td.style.padding="9px";td.style.borderTop="1px solid var(--outline)";tr.appendChild(td);
-          });
-          table.appendChild(tr);
+        var grouped=Object.keys(devices).map(function(id){return devices[id];});
+        grouped.sort(function(a,b){return new Date(b.lastSeen||0)-new Date(a.lastSeen||0);});
+        if(summary) summary.textContent="عدد الأجهزة المجمّعة تقريبياً: "+grouped.length+" · إجمالي الزيارات المسجلة: "+rows.length+(rows.length>=1000?" · أحدث 1000 زيارة فقط":"");
+        if(!list)return;
+        if(!grouped.length){list.textContent="لا توجد أجهزة مسجلة حتى الآن.";return;}
+        var wrap=document.createElement("div");wrap.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px";
+        grouped.forEach(function(device,index){
+          var card=document.createElement("article");card.style.cssText="border:1px solid var(--outline);border-radius:16px;padding:14px;background:var(--surface,transparent);min-width:0";
+          var top=document.createElement("div");top.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px";
+          var name=document.createElement("strong"),type=device.deviceType==="mobile"?"موبايل":device.deviceType==="tablet"?"تابلت":device.deviceType==="desktop"?"كمبيوتر":"جهاز غير محدد";
+          name.textContent=(index+1)+". "+type;
+          var count=document.createElement("span");count.textContent=device.visits+" زيارة";count.style.cssText="font-size:12px;border-radius:20px;padding:4px 9px;background:var(--primary-container);color:var(--on-surface)";
+          top.append(name,count);card.appendChild(top);
+          var browsers=document.createElement("div");browsers.textContent="المتصفحات: "+(Object.keys(device.browsers).join("، ")||"غير محدد");browsers.style.marginBottom="7px";card.appendChild(browsers);
+          var idLine=document.createElement("div");idLine.textContent="معرّف التجميع التقريبي: "+device.id.slice(0,8)+"…";idLine.style.cssText="font-size:12px;opacity:.75;direction:ltr;text-align:right;margin-bottom:9px";card.appendChild(idLine);
+          var first=document.createElement("div");first.textContent="أول زيارة: "+(device.firstSeen?new Date(device.firstSeen).toLocaleString("ar-EG"):"—");first.style.cssText="font-size:12px;margin:5px 0";card.appendChild(first);
+          var last=document.createElement("div");last.textContent="آخر نشاط: "+(device.lastSeen?new Date(device.lastSeen).toLocaleString("ar-EG"):"—");last.style.cssText="font-size:12px;margin:5px 0";card.appendChild(last);
+          var pages=document.createElement("div");pages.textContent="الأقسام: "+Object.keys(device.pages).join("، ");pages.style.cssText="font-size:12px;line-height:1.7;margin-top:8px;padding-top:8px;border-top:1px solid var(--outline)";card.appendChild(pages);
+          wrap.appendChild(card);
         });
-        list.replaceChildren(table);
-      } catch (e) {
-        if (summary) summary.textContent = "تعذر تحميل السجل: " + (e.message || "خطأ غير معروف");
+        list.replaceChildren(wrap);
+      } catch(e) {
+        if(summary) summary.textContent="تعذر تحميل السجل: "+friendlySupabaseMessage(e);
       }
     }
 
@@ -5974,11 +6010,6 @@
       updateKPIs();
       refreshIcons();
 
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
-          window.notebookAppApi.notifyAppReady();
-        }
-      } catch (e) {}
     }
 
     if (document.readyState === `loading`) {
