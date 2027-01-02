@@ -3055,7 +3055,7 @@
     ];
 
     /* ============================================================
-       7. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+       7. APPLICATION STATE & PERSISTENCE
        ============================================================ */
     var appState = {
       activeView: `sections`,
@@ -4574,7 +4574,8 @@
           localStorage.setItem("thermo2026-device-id-v2", thermoVisitorId);
         }
       } catch (e) {
-        thermoVisitorId = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+        if (window.crypto && typeof window.crypto.randomUUID === "function") thermoVisitorId = window.crypto.randomUUID();
+        else thermoVisitorId = "00000000-0000-4000-8000-" + Math.random().toString(16).slice(2,14).padEnd(12,"0");
       }
       return thermoVisitorId;
     }
@@ -5415,7 +5416,8 @@
           localStorage.setItem("thermo2026-device-id-v2", thermoVisitorId);
         }
       } catch (e) {
-        thermoVisitorId = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+        if (window.crypto && typeof window.crypto.randomUUID === "function") thermoVisitorId = window.crypto.randomUUID();
+        else thermoVisitorId = "00000000-0000-4000-8000-" + Math.random().toString(16).slice(2,14).padEnd(12,"0");
       }
       return thermoVisitorId;
     }
@@ -6003,7 +6005,7 @@
 
       switchMainView(appState.activeView || `sections`);
       if("serviceWorker" in navigator && location.protocol === "https:"){
-        navigator.serviceWorker.register("./sw.js?v=5",{updateViaCache:"none"})
+        navigator.serviceWorker.register("./sw.js?v=6",{updateViaCache:"none"})
           .then(function(registration){if(registration&&typeof registration.update===`function`)registration.update().catch(function(){});})
           .catch(function(e){console.warn("Offline app setup unavailable:",e);});
       }
