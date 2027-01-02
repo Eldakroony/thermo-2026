@@ -16,8 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script defer src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -1505,9 +1504,9 @@
   </section>
 
   <!-- Hidden file inputs for local audio/PDF linking -->
-  <input type="file" id="single-audio-input" class="sr-only-input" accept="audio/*" onchange="handleSingleAudioSelect(this)">
-  <input type="file" id="lecture-audio-input" class="sr-only-input" accept="audio/*" onchange="handleLectureAudioSelect(this)">
-  <input type="file" id="local-pdf-input" class="sr-only-input" accept="application/pdf,.pdf" onchange="handleLocalPdfSelect(this)">
+  <input type="file" id="single-audio-input" hidden class="sr-only-input" accept="audio/*" onchange="handleSingleAudioSelect(this)">
+  <input type="file" id="lecture-audio-input" hidden class="sr-only-input" accept="audio/*" onchange="handleLectureAudioSelect(this)">
+  <input type="file" id="local-pdf-input" hidden class="sr-only-input" accept="application/pdf,.pdf" onchange="handleLocalPdfSelect(this)">
 
   <main class="page-shell">
     <!-- Main Page Header -->
@@ -4519,9 +4518,15 @@
       safeDownloadFile(`table-a2-critical-constants.csv`, lines.join(`\n`), `text/csv`);
     }
 
+    var saturationChartLoadPromise = null;
     function initSaturationChart() {
       var canvas = document.getElementById(`saturation-chart`);
-      if (!canvas || typeof window.Chart === `undefined`) return;
+      if (!canvas) return;
+      if (typeof window.Chart === `undefined`) {
+        if (!saturationChartLoadPromise) saturationChartLoadPromise = new Promise(function(resolve,reject){var script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js";script.async=true;script.onload=resolve;script.onerror=function(){saturationChartLoadPromise=null;reject(new Error("تعذر تحميل مكتبة الرسم البياني."));};document.head.appendChild(script);});
+        saturationChartLoadPromise.then(function(){initSaturationChart();}).catch(function(){var host=canvas.parentElement;if(host){var note=document.createElement("p");note.className="audio-hint";note.textContent="تعذر تحميل الرسم البياني حاليًا؛ يمكنك استخدام جدول البيانات.";host.appendChild(note);}});
+        return;
+      }
       if (saturationChartInstance) {
         saturationChartInstance.destroy();
       }
