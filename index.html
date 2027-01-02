@@ -1359,6 +1359,10 @@
     .owner-auth-card h2{margin:0;font-size:22px}.owner-auth-card p{margin:0;color:var(--on-surface-variant);line-height:1.7}
     .owner-auth-card label{font-size:13px;font-weight:700}.owner-auth-card input{width:100%;box-sizing:border-box;border:1px solid var(--outline);border-radius:10px;padding:12px;background:var(--surface-container-low);color:var(--on-surface);font:inherit;direction:ltr;text-align:left}
     .owner-auth-message{display:none;padding:10px 12px;border-radius:10px;background:var(--secondary-container);color:var(--secondary);font-size:13px;line-height:1.6}.owner-auth-message.is-visible{display:block}
+
+/* Keep owner login as a true viewport modal, never inline in the page */
+#owner-auth-modal{display:none!important;position:fixed!important;inset:0!important;z-index:10050!important;align-items:center!important;justify-content:center!important;}
+#owner-auth-modal.is-open{display:flex!important;}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#173b57">
@@ -1950,22 +1954,7 @@
     </section>
 
     <!-- Footer -->
-<section id="owner-auth-modal" class="owner-auth-overlay" role="dialog" aria-modal="true" aria-labelledby="owner-auth-title">
-      <form class="owner-auth-card" onsubmit="authenticateOwner(event)">
-        <div>
-          <span class="eyebrow">THERMO 2026 · OWNER ACCESS</span>
-          <h2 id="owner-auth-title">تسجيل دخول المالك</h2>
-        </div>
-        <p>الدخول متاح لحساب المالك المعتمد فقط. لا يوجد إنشاء حساب من هذه الصفحة.</p>
-        <div class="field-group"><label for="owner-auth-email">البريد الإلكتروني</label><input id="owner-auth-email" type="email" autocomplete="username" required></div>
-        <div class="field-group"><label for="owner-auth-password">كلمة المرور</label><input id="owner-auth-password" type="password" autocomplete="current-password" required></div>
-        <div id="owner-auth-message" class="owner-auth-message" role="alert"></div>
-        <div class="utility-actions">
-          <button class="btn-primary" id="owner-auth-submit" type="submit">تسجيل الدخول</button>
-          <button class="btn-secondary" type="button" onclick="hideOwnerLogin()">إلغاء</button>
-        </div>
-      </form>
-    </section>
+
 
     <!-- Secret Hidden Owner Mode Panel (Unlocked via 5 clicks on 2026 or Ctrl+Shift+M) -->
     <section id="owner-panel" class="owner-panel" aria-label="وضع المالك السري" hidden>
@@ -5596,5 +5585,22 @@
       initPlatform();
     }
   </script>
+
+<section id="owner-auth-modal" class="owner-auth-overlay" role="dialog" aria-modal="true" aria-labelledby="owner-auth-title">
+      <form class="owner-auth-card" onsubmit="authenticateOwner(event)">
+        <div>
+          <span class="eyebrow">THERMO 2026 · OWNER ACCESS</span>
+          <h2 id="owner-auth-title">تسجيل دخول المالك</h2>
+        </div>
+        <p>الدخول متاح لحساب المالك المعتمد فقط. لا يوجد إنشاء حساب من هذه الصفحة.</p>
+        <div class="field-group"><label for="owner-auth-email">البريد الإلكتروني</label><input id="owner-auth-email" type="email" autocomplete="username" required></div>
+        <div class="field-group"><label for="owner-auth-password">كلمة المرور</label><input id="owner-auth-password" type="password" autocomplete="current-password" required></div>
+        <div id="owner-auth-message" class="owner-auth-message" role="alert"></div>
+        <div class="utility-actions">
+          <button class="btn-primary" id="owner-auth-submit" type="submit">تسجيل الدخول</button>
+          <button class="btn-secondary" type="button" onclick="hideOwnerLogin()">إلغاء</button>
+        </div>
+      </form>
+    </section>
 </body>
 </html>
