@@ -1378,6 +1378,243 @@
   text-align: right;
   white-space: normal;
 }
+
+/* Owner dashboard — clean, responsive administration layout */
+#owner-panel.is-open {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#owner-panel > * { min-width: 0; box-sizing: border-box; }
+#owner-panel .owner-header {
+  display: grid;
+  grid-template-columns: minmax(220px, .85fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 20px;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: 22px;
+}
+#owner-panel .owner-header > div:first-child {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+#owner-panel .owner-header .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0;
+  padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--outline-variant));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  font-size: 12px;
+  letter-spacing: .01em;
+}
+#owner-panel .owner-header h2 {
+  margin: 0 !important;
+  font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+  line-height: 1.55;
+}
+#owner-panel .owner-header .utility-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+#owner-panel .owner-header .utility-actions button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  line-height: 1.55;
+  white-space: normal;
+}
+#owner-panel .owner-security-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0;
+  border-radius: 15px;
+  padding: 13px 16px;
+  font-size: 13px;
+}
+#owner-panel .owner-security-strip strong { white-space: nowrap; }
+#owner-panel > .inner-card,
+#owner-panel .owner-admin-pane.is-active,
+#owner-panel .owner-edit-panel.is-visible {
+  width: 100%;
+  min-width: 0;
+  margin: 0 !important;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--outline-variant);
+  border-radius: 18px;
+  background: var(--surface-container-low);
+  box-shadow: 0 6px 20px rgba(20, 30, 55, .045);
+  box-sizing: border-box;
+}
+#owner-panel .owner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+#owner-panel .owner-grid > .owner-edit-panel.is-visible {
+  grid-column: 1 / -1;
+}
+#owner-panel .owner-edit-panel.is-visible,
+#owner-panel .owner-admin-pane.is-active {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--outline-variant));
+  box-shadow: 0 10px 28px rgba(20, 30, 55, .065);
+}
+#owner-panel h3 {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--outline-variant);
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+#owner-panel h4 {
+  margin: 18px 0 10px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+#owner-panel p { line-height: 1.8; }
+#owner-panel .owner-status {
+  margin: 10px 0;
+  padding: 11px 13px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
+  line-height: 1.75;
+}
+#owner-panel .field-group { margin-block: 14px; }
+#owner-panel .field-label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 750;
+  line-height: 1.65;
+}
+#owner-panel .text-input,
+#owner-panel .select-input,
+#owner-panel .textarea-input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 11px;
+}
+#owner-panel .text-input,
+#owner-panel .select-input { min-height: 44px; }
+#owner-panel .textarea-input {
+  min-height: 105px;
+  line-height: 1.8;
+}
+#owner-panel input[type="file"] { padding: 9px; }
+#owner-panel #owner-edit-target {
+  min-height: 52px;
+  padding: 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--outline-variant));
+  background: var(--surface);
+  font-size: 15px;
+}
+#owner-panel .owner-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+  align-items: end;
+}
+#owner-panel .owner-admin-grid > div {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 14px;
+  background: var(--surface);
+}
+#owner-panel .owner-admin-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 12px 0;
+}
+#owner-panel .owner-admin-actions button,
+#owner-panel .owner-admin-actions label,
+#owner-panel > .owner-grid button,
+#owner-panel .owner-admin-pane button {
+  min-height: 40px;
+  border-radius: 11px;
+  line-height: 1.5;
+}
+#owner-panel hr {
+  height: 1px;
+  margin: 20px 0;
+  border: 0;
+  background: var(--outline-variant);
+}
+#owner-panel .owner-log {
+  max-width: 100%;
+  max-height: 280px;
+  padding: 13px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 13px;
+  background: var(--surface);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+#owner-panel .owner-log + .owner-log { margin-top: 10px; }
+#owner-panel button:focus-visible,
+#owner-panel input:focus-visible,
+#owner-panel select:focus-visible,
+#owner-panel textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 38%, transparent);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  #owner-panel .owner-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #owner-panel .owner-header .utility-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  #owner-panel.is-open { gap: 12px; padding: 11px; }
+  #owner-panel .owner-header,
+  #owner-panel > .inner-card,
+  #owner-panel .owner-admin-pane.is-active,
+  #owner-panel .owner-edit-panel.is-visible {
+    padding: 14px;
+    border-radius: 15px;
+  }
+  #owner-panel .owner-header .utility-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #owner-panel .owner-header .utility-actions button {
+    width: 100%;
+    font-size: 13px;
+  }
+  #owner-panel .owner-security-strip {
+    padding: 11px 12px;
+    font-size: 12px;
+  }
+  #owner-panel .owner-security-strip strong { white-space: normal; }
+  #owner-panel .owner-admin-grid,
+  #owner-panel .owner-grid { grid-template-columns: minmax(0, 1fr); }
+  #owner-panel .owner-admin-actions { align-items: stretch; }
+  #owner-panel .owner-admin-actions button,
+  #owner-panel .owner-admin-actions label { flex: 1 1 100%; text-align: center; }
+}
+
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#173b57">
