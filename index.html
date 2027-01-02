@@ -2939,7 +2939,7 @@
           ownerAuthVerified = false; ownerUnlocked = false;
           setOwnerAudioControlsVisibility(false);
           var ownerPanel = document.getElementById("owner-panel");
-          if (ownerPanel) ownerPanel.classList.remove("is-open");
+          if (ownerPanel) { ownerPanel.classList.remove("is-open"); ownerPanel.hidden = true; }
         }
       });
     }
@@ -4865,16 +4865,8 @@
       try {
         var login = await thermoSupabaseClient.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
         if (login.error) throw login.error;
-        var allowed = await verifyOwnerRole(login.data.user);
-        if (!allowed) {
-          await thermoSupabaseClient.auth.signOut();
-          throw new Error(`الحساب صحيح لكنه غير مسجل كمالك لهذه المنصة. اطلب إضافة حسابك إلى قائمة المالكين.`);
-        }
-        ownerAuthVerified = true;
-        await loadOwnerCloudState();
-        if (password) password.value=``;
-        hideOwnerLogin();
         await openOwnerPanelAfterAuth();
+        if (ownerUnlocked && password) password.value=``;
       } catch (err) {
         showOwnerLogin(err && err.message ? err.message : `فشل تسجيل الدخول. راجع البيانات وحاول مرة أخرى.`);
       } finally {
@@ -4891,54 +4883,70 @@
     }
 
     async function openOwnerPanelAfterAuth() {
-      // Re-check identity and the allowlisted owner record immediately before exposing controls.
+      // Use one authoritative identity/role check for both existing sessions and fresh logins.
       try {
+        if (!thermoSupabaseClient) throw new Error(`خدمة تسجيل الدخول غير متاحة حاليًا.`);
         var live = await thermoSupabaseClient.auth.getUser();
-        if (live.error || !live.data || !live.data.user || !(await verifyOwnerRole(live.data.user))) {
-          throw new Error("تعذر تأكيد صلاحية المالك. سجّل الدخول مجددًا.");
+        if (live.error) throw live.error;
+        if (!live.data || !live.data.user) {
+          ownerAuthVerified = false;
+          ownerUnlocked = false;
+          setOwnerAudioControlsVisibility(false);
+          var emptyPanel = document.getElementById(`owner-panel`);
+          if (emptyPanel) { emptyPanel.classList.remove(`is-open`); emptyPanel.hidden = true; }
+          showOwnerLogin();
+          return false;
         }
+        var allowed = await verifyOwnerRole(live.data.user);
+        if (!allowed) throw new Error(`هذا الحساب غير مصرح له بإدارة المنصة.`);
+
+        ownerAuthVerified = true;
+        await loadOwnerCloudState();
+
+        ownerAuthVerified = true;
+        ownerUnlocked = true;
+        setOwnerAudioControlsVisibility(true);
+        var panel = document.getElementById(`owner-panel`);
+        if (panel) { panel.hidden = false; panel.classList.add(`is-open`); }
+        hideOwnerLogin();
+        populateOwnerSectionSelect();
+        populateOwnerContentManager();
+        populateOwnerLectureEditor(); populateOwnerExamEditor();
+        var note = document.getElementById(`owner-exam-note`); if (note) note.value = appState.ownerExamNote || ``;
+        var st = document.getElementById(`owner-site-title`); if (st && appState.ownerSettings.title) st.value = appState.ownerSettings.title;
+        var sn = document.getElementById(`owner-site-notice`); if (sn && appState.ownerSettings.notice) sn.value = appState.ownerSettings.notice;
+        renderOwnerChangeLog();
+        showToast(`تم التحقق من حساب المالك وفتح لوحة الإدارة.`, false);
+        return true;
       } catch (authError) {
         ownerAuthVerified = false;
         ownerUnlocked = false;
         setOwnerAudioControlsVisibility(false);
+        var failedPanel = document.getElementById(`owner-panel`);
+        if (failedPanel) { failedPanel.classList.remove(`is-open`); failedPanel.hidden = true; }
         if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut(); } catch (ignored) {} }
-        return showOwnerLogin(authError && authError.message ? authError.message : "تعذر التحقق من حساب المالك.");
+        showOwnerLogin(authError && authError.message ? authError.message : `تعذر التحقق من حساب المالك.`);
+        return false;
       }
-      ownerAuthVerified = true;
-      setOwnerAudioControlsVisibility(true);
-      ownerUnlocked = true;
-      var panel = document.getElementById(`owner-panel`);
-      if (panel) { panel.hidden = false; panel.classList.add(`is-open`); }
-      populateOwnerSectionSelect();
-      populateOwnerContentManager();
-      populateOwnerLectureEditor(); populateOwnerExamEditor(); 
-      var note = document.getElementById(`owner-exam-note`); if (note) note.value = appState.ownerExamNote || ``;
-      var st = document.getElementById(`owner-site-title`); if (st && appState.ownerSettings.title) st.value = appState.ownerSettings.title;
-      var sn = document.getElementById(`owner-site-notice`); if (sn && appState.ownerSettings.notice) sn.value = appState.ownerSettings.notice;
-      renderOwnerChangeLog();
-      showToast(`تم التحقق من حساب المالك وفتح لوحة الإدارة.`, false);
     }
 
     async function openOwnerMode() {
-      if (!thermoSupabaseClient) return showOwnerLogin(`خدمة تسجيل الدخول غير متاحة حاليًا. تحقق من اتصال الإنترنت.`);
-      try {
-        var current = await thermoSupabaseClient.auth.getUser();
-        if (current.error) throw current.error;
-        if (!current.data.user) { ownerAuthVerified=false; return showOwnerLogin(); }
-        var allowed = await verifyOwnerRole(current.data.user);
-        if (!allowed) {
-          await thermoSupabaseClient.auth.signOut();
-          ownerAuthVerified=false;
-          return showOwnerLogin(`هذا الحساب غير مصرح له بإدارة المنصة.`);
-        }
-        ownerAuthVerified=true;
-        await loadOwnerCloudState();
-        hideOwnerLogin();
-        await openOwnerPanelAfterAuth();
-      } catch (err) {
-        ownerAuthVerified=false;
-        showOwnerLogin(err && err.message ? err.message : `تعذر التحقق من صلاحية المالك.`);
-      }
+      return openOwnerPanelAfterAuth();
+    }
+
+    async function cancelOwnerLogin() {
+      ownerClicks = 0;
+      if (ownerClickTimer) { clearTimeout(ownerClickTimer); ownerClickTimer = null; }
+      ownerAuthVerified = false;
+      ownerUnlocked = false;
+      setOwnerAudioControlsVisibility(false);
+      var panel = document.getElementById(`owner-panel`);
+      if (panel) { panel.classList.remove(`is-open`); panel.hidden = true; }
+      var password = document.getElementById(`owner-auth-password`);
+      if (password) password.value = ``;
+      hideOwnerLogin();
+      if (thermoSupabaseClient) { try { await thermoSupabaseClient.auth.signOut(); } catch (error) { console.warn(`Owner sign-out failed:`, error); } }
+      showToast(`تم إلغاء الدخول وإغلاق وضع المالك.`, false);
     }
 
     async function closeOwnerMode() {
@@ -5597,7 +5605,7 @@
         <div id="owner-auth-message" class="owner-auth-message" role="alert"></div>
         <div class="utility-actions">
           <button class="btn-primary" id="owner-auth-submit" type="submit">تسجيل الدخول</button>
-          <button class="btn-secondary" type="button" onclick="hideOwnerLogin()">إلغاء</button>
+          <button class="btn-secondary" type="button" onclick="cancelOwnerLogin()">إلغاء</button>
         </div>
       </form>
     </section>
