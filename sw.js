@@ -1,5 +1,5 @@
 /* Thermo Academy offline shell and stale-while-revalidate cache. */
-const CACHE_NAME = "thermo-academy-shell-v4";
+const CACHE_NAME = "thermo-academy-shell-v5";
 const APP_ROOT = new URL(".", self.registration.scope).pathname;
 const APP_URL = new URL(APP_ROOT, self.location.origin).href;
 const SHELL_URLS = [APP_URL, APP_URL + "index.html", APP_URL + "manifest.webmanifest"];
