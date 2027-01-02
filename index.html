@@ -1493,7 +1493,7 @@
       <div class="dhikr-controls">
         <button type="button" id="site-notifications-btn" class="icon-pill-btn" onclick="toggleSiteNotifications()" aria-expanded="false" aria-controls="site-notifications-panel" title="مركز الإشعارات">🔔 <span>الإشعارات</span><span id="site-notifications-dot" class="notification-dot" hidden></span></button>
         <button type="button" id="theme-toggle-btn" class="icon-pill-btn" onclick="toggleTheme()" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span id="theme-toggle-icon" aria-hidden="true">🌙</span><span class="theme-toggle-label" id="theme-toggle-label">الوضع الليلي</span></button>
-        <div class="global-account-menu-wrap" style="position:relative;display:inline-flex"><button type="button" id="global-account-menu-btn" class="btn-soft btn-sm" aria-haspopup="true" aria-expanded="false" onclick="toggleGlobalAccountMenu()">حسابي / تسجيل الدخول</button><div id="global-account-menu" class="inner-card" hidden style="position:absolute;top:calc(100% + 8px);right:0;z-index:1302;min-width:190px"><button type="button" class="btn-soft btn-sm" style="width:100%" onclick="openGlobalAccountAction(1)">تسجيل الدخول</button><button type="button" class="btn-soft btn-sm" style="width:100%" onclick="openGlobalAccountAction(2)">إنشاء حساب جديد</button></div></div>
+        
       </div>
     </div>
   </div>
@@ -1590,221 +1590,6 @@
       <button type="button" class="btn-secondary btn-sm" onclick="hideToast()">إغلاق</button>
     </div>
 
-    <section id="owner-auth-modal" class="owner-auth-overlay" role="dialog" aria-modal="true" aria-labelledby="owner-auth-title">
-      <form class="owner-auth-card" onsubmit="authenticateOwner(event)">
-        <div>
-          <span class="eyebrow">THERMO 2026 · OWNER ACCESS</span>
-          <h2 id="owner-auth-title">تسجيل دخول المالك</h2>
-        </div>
-        <p>الدخول متاح لحساب المالك المعتمد فقط. لا يوجد إنشاء حساب من هذه الصفحة.</p>
-        <div class="field-group"><label for="owner-auth-email">البريد الإلكتروني</label><input id="owner-auth-email" type="email" autocomplete="username" required></div>
-        <div class="field-group"><label for="owner-auth-password">كلمة المرور</label><input id="owner-auth-password" type="password" autocomplete="current-password" required></div>
-        <div id="owner-auth-message" class="owner-auth-message" role="alert"></div>
-        <div class="utility-actions">
-          <button class="btn-primary" id="owner-auth-submit" type="submit">تسجيل الدخول</button>
-          <button class="btn-secondary" type="button" onclick="hideOwnerLogin()">إلغاء</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Secret Hidden Owner Mode Panel (Unlocked via 5 clicks on 2026 or Ctrl+Shift+M) -->
-    <section id="owner-panel" class="owner-panel" aria-label="وضع المالك السري">
-      <div class="owner-header">
-        <div>
-          <span class="eyebrow">لوحة الإدارة الخاصة — وضع المالك</span>
-          <h2 style="margin:0;">تعديل المحتوى ومسارات الملفات والتصدير المتقدم</h2>
-        </div>
-        <div class="utility-actions">
-          <button type="button" class="btn-primary btn-sm" onclick="openOwnerStudentNotesPanel()">ملاحظات ورسائل الطلاب</button>
-          <button type="button" class="btn-primary btn-sm" onclick="exportOwnerConfig()">تصدير إعدادات المنصة (.txt)</button>
-          <button type="button" class="btn-danger btn-sm" onclick="resetOwnerOverrides(this)">استعادة الإعدادات الأصلية</button>
-          <button type="button" class="btn-secondary btn-sm" onclick="closeOwnerMode()">إغلاق وضع المالك</button>
-          <button type="button" class="btn-danger btn-sm" onclick="logoutOwner()">تسجيل الخروج</button>
-        </div>
-      </div>
-
-      <div class="owner-security-strip" role="status">
-        <span class="owner-security-dot" aria-hidden="true"></span>
-        <span><strong>وضع المالك نشط</strong> — تم التحقق من جلسة Supabase ومن وجود الحساب في قائمة المالكين. صلاحيات التعديل والرفع والحذف تُفرض من قاعدة البيانات، وليس من إخفاء الواجهة فقط.</span>
-      </div>
-
-      <div class="inner-card" style="margin-bottom:14px;">
-        <h3 style="margin:0 0 10px;">ماذا تريد أن تعدل؟</h3>
-        <label class="field-label" for="owner-edit-target">اختر نوع التعديل</label>
-        <select id="owner-edit-target" class="select-input" onchange="switchOwnerEditTarget(this.value)">
-          <option value="">اختر العملية المطلوبة</option>
-          <option value="section">تعديل سكشن</option>
-          <option value="lecture">تعديل محاضرة</option>
-          <option value="dhikr">إضافة ذكر أو تنبيه</option>
-          <option value="content">إضافة أو إدارة محتوى (سكاشن ومحاضرات)</option>
-          <option value="files">إدارة الملفات</option>
-          <option value="exams">إدارة وتعديل الامتحانات</option>
-          <option value="questions">إدارة وتعديل الأسئلة</option>
-          <option value="settings">إعدادات الموقع</option>
-          <option value="backup">النسخ الاحتياطي وسجل التعديلات</option>
-          <option value="visits">سجل زوار المنصة</option>
-          <option value="analytics">إحصائيات الاستخدام</option><option value="feedback">ملاحظات ورسائل الطلاب</option><option value="errors">سجل أخطاء المنصة</option><option value="security">مراجعة الصلاحيات</option><option value="forum">إدارة منتدى الطلاب</option>
-        </select>
-        <p class="owner-status">اختار العملية المطلوبة، وهيظهر الجزء الخاص بيها فقط.</p>
-      </div>
-      <div class="owner-grid">
-        <div id="owner-section-edit-panel" class="inner-card owner-edit-panel">
-          <h3 style="margin:0;">تعديل السكشن المحدد</h3>
-          <div class="field-group">
-            <label class="field-label" for="owner-section-select">اختر السكشن</label>
-            <select id="owner-section-select" class="select-input" onchange="loadOwnerSectionFields()"></select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="owner-section-title">عنوان السكشن</label>
-            <input type="text" id="owner-section-title" class="text-input">
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="owner-section-audio">مسار ملف الصوت (مجلد audio/)</label>
-            <input type="text" id="owner-section-audio" class="text-input" dir="ltr">
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="owner-section-summary">ملخص السكشن</label>
-            <textarea id="owner-section-summary" class="textarea-input"></textarea>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="owner-section-transcript">التفريغ النصي الكامل (كل فقرة في سطر مستقل)</label>
-            <textarea id="owner-section-transcript" class="textarea-input" rows="9"></textarea>
-            <div class="field-group" style="margin-top:8px;">
-              <label class="field-label" for="owner-transcript-file">استيراد التفريغ من ملف TXT أو Word</label>
-              <input id="owner-transcript-file" class="text-input" type="file" accept=".txt,.md,.docx,text/plain">
-              <button type="button" class="btn-soft btn-sm" onclick="importOwnerTranscriptFile()">تحميل نص الملف داخل خانة التفريغ</button>
-              <p class="audio-hint" style="margin:0;">اختَر الملف ثم اضغط تحميل النص. بعد مراجعته اضغط «حفظ تعديلات السكشن» لحفظه للطلاب.</p>
-            </div>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="owner-section-files">ملفات السكشن (اسم كل PDF في سطر)</label>
-            <textarea id="owner-section-files" class="textarea-input" rows="3" dir="ltr"></textarea>
-          </div>
-          <hr>
-          <h4>إدارة فيديوهات السكشن</h4>
-          <p class="owner-status">اختَر السكشن من القائمة بالأعلى، ثم أضف عنوان الفيديو ورابط YouTube أو Vimeo أو رابط ملف فيديو مباشر MP4/WebM. التغييرات تُحفظ فورًا وتظهر للطلاب.</p>
-          <div class="field-group"><label class="field-label" for="owner-section-video-title">عنوان الفيديو</label><input id="owner-section-video-title" class="text-input" maxlength="120" placeholder="مثال: شرح القانون الأول"></div>
-          <div class="field-group"><label class="field-label" for="owner-section-video-url">رابط الفيديو</label><input id="owner-section-video-url" class="text-input" type="url" dir="ltr" placeholder="https://..."></div>
-          <div class="owner-admin-actions"><button type="button" class="btn-primary btn-sm" onclick="addOwnerSectionVideo()">إضافة الفيديو</button></div>
-          <div id="owner-section-videos-manage" class="owner-log">لا توجد فيديوهات مضافة.</div>
-          <button type="button" class="btn-primary btn-sm" onclick="saveOwnerSectionEdit()">حفظ تعديلات السكشن</button>
-        </div>
-
-        <div id="owner-lecture-edit-panel" class="inner-card owner-edit-panel">
-          <h3 style="margin:0;">تعديل محاضرة موجودة</h3>
-          <div class="field-group">
-            <label class="field-label" for="owner-lecture-edit-item">اختر المحاضرة</label><select id="owner-lecture-edit-item" class="select-input" onchange="loadOwnerLectureFields()"></select>
-          </div>
-          <div class="field-group"><label class="field-label" for="owner-lecture-edit-title">عنوان المحاضرة</label><input id="owner-lecture-edit-title" class="text-input"></div>
-          <div class="field-group"><label class="field-label" for="owner-lecture-edit-summary">ملخص المحاضرة</label><textarea id="owner-lecture-edit-summary" class="textarea-input"></textarea></div>
-          <div class="field-group"><label class="field-label" for="owner-lecture-edit-transcript">التفريغ (كل فقرة في سطر مستقل)</label><textarea id="owner-lecture-edit-transcript" class="textarea-input" rows="5"></textarea></div>
-          <div class="field-group"><label class="field-label" for="owner-lecture-edit-points">النقاط الرئيسية (كل نقطة في سطر)</label><textarea id="owner-lecture-edit-points" class="textarea-input" rows="3"></textarea></div>
-          <button class="btn-primary btn-sm" type="button" onclick="saveOwnerLectureEdit()">حفظ تعديلات المحاضرة</button>
-          <p class="owner-status">التعديلات تُحفظ في قاعدة البيانات وتُنشر للطلاب بعد تأكيد نجاح الحفظ السحابي.</p>
-        </div>
-
-        <div id="owner-dhikr-edit-panel" class="inner-card owner-edit-panel">
-          <h3 style="margin:0;">إضافة ذكر أو تنبيه للشريط العلوي</h3>
-          <div class="field-group">
-            <label class="field-label" for="owner-dhikr-type">التصنيف</label>
-            <select id="owner-dhikr-type" class="select-input">
-              <option value="آية قرآنية">آية قرآنية</option>
-              <option value="حديث شريف">حديث شريف</option>
-              <option value="تذكير">تذكير</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="owner-dhikr-text">النص</label>
-            <textarea id="owner-dhikr-text" class="textarea-input"></textarea>
-          </div>
-          <button type="button" class="btn-soft btn-sm" onclick="addOwnerDhikr()">إضافة للشريط العلوي</button>
-          <p class="audio-hint" style="margin:0;">
-            جميع التعديلات تُحفظ تلقائياً في حالة الجلسة وتنعكس فوراً في الواجهة دون ظهور أي أزرار إدارية للمستخدم العادي.
-          </p>
-        </div>
-      </div>
-      <div id="owner-pane-content" class="owner-admin-pane inner-card">
-        <div id="owner-content-management-panel" class="owner-edit-panel">
-        <h3>إدارة المحتوى</h3>
-        <div class="owner-admin-grid">
-          <div><label class="field-label" for="owner-new-section-title">إضافة سكشن جديد</label><input id="owner-new-section-title" class="text-input" placeholder="عنوان السكشن"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerSection()">إضافة السكشن</button></div></div>
-          <div><label class="field-label" for="owner-new-lecture-title">إضافة محاضرة جديدة</label><input id="owner-new-lecture-title" class="text-input" placeholder="عنوان المحاضرة"><div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="addOwnerLecture()">إضافة المحاضرة</button></div></div>
-        </div>
-        <div class="owner-admin-actions"><button class="btn-danger btn-sm" onclick="toggleCurrentSectionVisibility()">إخفاء / إظهار السكشن المحدد</button><button class="btn-danger btn-sm" onclick="deleteCurrentCustomSection()">حذف السكشن المضاف</button></div>
-        <hr><h4>التحكم في أي عنصر بالمنصة</h4><p class="owner-status">الإخفاء قابل للاستعادة. حذف العناصر الأصلية يؤرشفها مع إمكانية استعادتها، وحذف العناصر المضافة يزيلها من المحتوى.</p>
-        <div class="owner-admin-grid"><div><label class="field-label" for="owner-manage-type">نوع المحتوى</label><select id="owner-manage-type" class="select-input" onchange="populateOwnerContentManager()"><option value="sections">السكاشن</option><option value="lectures">المحاضرات</option><option value="exams">الامتحانات</option><option value="quiz">الأسئلة</option></select></div><div><label class="field-label" for="owner-manage-item">العنصر</label><select id="owner-manage-item" class="select-input"></select></div></div><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="toggleManagedContent()">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="deleteManagedContent()">حذف</button><button type="button" class="btn-soft btn-sm" onclick="restoreManagedContent()">استعادة</button></div>
-      </div>
-        </div>
-      </div>
-      <div id="owner-pane-files" class="owner-admin-pane inner-card owner-edit-panel">
-        <h3>إدارة قوائم ومرفقات الطلاب</h3><p class="owner-status">أنشئ قوائم بأسماء من اختيارك، ثم أضف الملفات داخل القائمة المناسبة. القوائم الفارغة لا تظهر للطلاب.</p>
-        <div class="inner-card" style="margin:12px 0;padding:14px;border:1px solid var(--outline-variant);border-radius:12px">
-          <h4>إنشاء قائمة جديدة</h4>
-          <div class="field-group"><label class="field-label" for="owner-attachment-list-name">اسم القائمة</label><input id="owner-attachment-list-name" class="text-input" maxlength="80" placeholder="مثال: مراجع إضافية أو ملفات المراجعة"></div>
-          <button type="button" class="btn-primary btn-sm" onclick="createOwnerAttachmentList()">إنشاء القائمة</button>
-          <div id="owner-attachment-lists-manage" class="owner-log" style="margin-top:12px">لا توجد قوائم مضافة.</div>
-        </div>
-        <h4>إضافة ملف داخل قائمة</h4>
-        <div class="field-group"><label class="field-label" for="owner-attachment-target-type">مكان ظهور الملف</label><select id="owner-attachment-target-type" class="select-input" onchange="populateAttachmentTargets()"><option value="list">داخل قائمة مخصصة</option><option value="section">داخل سكشن محدد</option><option value="lecture">داخل محاضرة محددة</option><option value="exam">داخل قسم الامتحانات والمراجعات</option></select></div>
-        <div class="field-group" id="owner-attachment-target-wrap" hidden><label class="field-label" for="owner-attachment-target">اختر المكان</label><select id="owner-attachment-target" class="select-input"></select></div>
-        <div class="field-group"><label class="field-label" for="owner-attachment-title">اسم أو وصف الملف (اختياري)</label><input id="owner-attachment-title" class="text-input" maxlength="120" placeholder="مثال: ورقة قوانين أو حل مسائل"></div>
-        <div class="field-group"><label class="field-label" for="owner-attachment-input">اختيار الملف</label><input id="owner-attachment-input" class="text-input" type="file" onchange="uploadStudentAttachment(this)"></div>
-        <div id="owner-attachment-status" class="owner-status" aria-live="polite">لم يتم اختيار ملف بعد.</div><h4>الملفات المضافة</h4><div id="owner-attachments-manage" class="owner-log">لا توجد ملفات مضافة.</div>
-      </div>
-      <div id="owner-pane-exams" class="owner-admin-pane inner-card">
-        <div id="owner-exam-management-panel" class="owner-edit-panel">
-        <h3>إدارة الامتحانات والأسئلة</h3>
-        <p class="owner-status">يمكن تعديل بيانات الامتحانات والأسئلة الحالية واستبدال ملفات PDF من هنا، بالإضافة إلى إضافة عناصر جديدة وإخفائها أو حذفها واستعادتها.</p>
-        <div class="inner-card" style="margin:12px 0;padding:14px;border:1px solid var(--outline-variant);border-radius:12px;"><h4>إخفاء أو حذف امتحان موجود</h4><label class="field-label" for="owner-exam-manage-item">اختر الامتحان</label><select id="owner-exam-manage-item" class="select-input"></select><div class="owner-admin-actions"><button type="button" class="btn-secondary btn-sm" onclick="runOwnerExamControl('hide')">إخفاء / إظهار</button><button type="button" class="btn-danger btn-sm" onclick="runOwnerExamControl('delete')">حذف الامتحان</button><button type="button" class="btn-soft btn-sm" onclick="runOwnerExamControl('restore')">استعادة</button></div></div>
-        <hr><h4>تعديل امتحان موجود أو استبدال ملفه</h4>
-        <label class="field-label" for="owner-exam-edit-item">اختر الامتحان</label><select id="owner-exam-edit-item" class="select-input" onchange="loadOwnerExamFields()"></select>
-        <label class="field-label" for="owner-exam-edit-title">عنوان الامتحان</label><input id="owner-exam-edit-title" class="text-input">
-        <label class="field-label" for="owner-exam-edit-category">التصنيف</label><select id="owner-exam-edit-category" class="select-input"><option value="mid">ميدتيرم</option><option value="final">فاينال</option><option value="review">مراجعة</option></select>
-        <label class="field-label" for="owner-exam-edit-desc">وصف الملف</label><textarea id="owner-exam-edit-desc" class="textarea-input"></textarea>
-        <label class="field-label" for="owner-exam-edit-file">استبدال ملف PDF (اختياري)</label><input id="owner-exam-edit-file" class="text-input" type="file" accept="application/pdf,.pdf">
-        <button class="btn-primary btn-sm" type="button" onclick="saveOwnerExamEdit()">حفظ تعديلات الامتحان</button>
-        <div class="owner-admin-grid"><div><label class="field-label" for="owner-exam-title">عنوان الامتحان</label><input id="owner-exam-title" class="text-input" placeholder="امتحان فاينال 2026"></div><div><label class="field-label" for="owner-exam-pdf-file">ملف الامتحان PDF</label><input id="owner-exam-pdf-file" class="text-input" type="file" accept="application/pdf,.pdf"></div><div><label class="field-label" for="owner-exam-category">التصنيف</label><select id="owner-exam-category" class="select-input"><option value="mid">ميدتيرم</option><option value="final">فاينال</option><option value="review">مراجعة</option></select></div></div>
-        <label class="field-label" for="owner-exam-desc">وصف الملف</label><textarea id="owner-exam-desc" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerExam()">إضافة الامتحان</button>
-        <label class="field-label" for="owner-exam-note">ملاحظات إدارية</label><textarea id="owner-exam-note" class="textarea-input" placeholder="ملاحظات أو بيانات تنظيمية..."></textarea><button class="btn-secondary btn-sm" onclick="saveOwnerExamNote()">حفظ الملاحظات</button>
-        </div>
-        <div id="owner-question-management-panel" class="owner-edit-panel">
-        <hr><h4>تعديل سؤال موجود</h4>        <hr><h4>تعديل سؤال موجود</h4>
-        <label class="field-label" for="owner-quiz-edit-item">اختر السؤال</label><select id="owner-quiz-edit-item" class="select-input" onchange="loadOwnerQuizFields()"></select>
-        <label class="field-label" for="owner-quiz-edit-question">نص السؤال</label><textarea id="owner-quiz-edit-question" class="textarea-input"></textarea>
-        <div class="owner-admin-grid"><input id="owner-quiz-edit-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-edit-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-edit-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-edit-opt4" class="text-input" placeholder="الاختيار الرابع"></div>
-        <label class="field-label" for="owner-quiz-edit-answer">الإجابة الصحيحة</label><select id="owner-quiz-edit-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select>
-        <label class="field-label" for="owner-quiz-edit-explanation">تفسير الإجابة</label><textarea id="owner-quiz-edit-explanation" class="textarea-input"></textarea>
-        <button class="btn-primary btn-sm" type="button" onclick="saveOwnerQuizEdit()">حفظ تعديلات السؤال</button>
-        <hr><h4>إضافة سؤال لاختبر نفسك</h4><label class="field-label" for="owner-quiz-question">نص السؤال</label><textarea id="owner-quiz-question" class="textarea-input"></textarea><div class="owner-admin-grid"><input id="owner-quiz-opt1" class="text-input" placeholder="الاختيار الأول"><input id="owner-quiz-opt2" class="text-input" placeholder="الاختيار الثاني"><input id="owner-quiz-opt3" class="text-input" placeholder="الاختيار الثالث"><input id="owner-quiz-opt4" class="text-input" placeholder="الاختيار الرابع"></div><label class="field-label" for="owner-quiz-answer">رقم الإجابة الصحيحة</label><select id="owner-quiz-answer" class="select-input"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select><label class="field-label" for="owner-quiz-explanation">تفسير الإجابة</label><textarea id="owner-quiz-explanation" class="textarea-input"></textarea><button class="btn-primary btn-sm" onclick="addOwnerQuizQuestion()">إضافة السؤال</button>
-      </div>
-        </div>
-      </div>
-      <div id="owner-pane-settings" class="owner-admin-pane inner-card owner-edit-panel">
-        <h3>إعدادات الموقع</h3>
-        <div class="field-group"><label class="field-label" for="owner-site-title">عنوان المنصة</label><input id="owner-site-title" class="text-input" value="Thermo Academy"></div>
-        <div class="field-group"><label class="field-label" for="owner-site-notice">تنبيه يظهر أعلى لوحة الإدارة</label><textarea id="owner-site-notice" class="textarea-input" placeholder="اكتب تنبيهًا إداريًا"></textarea></div>
-        <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="saveOwnerSiteSettings()">حفظ الإعدادات</button><button class="btn-secondary btn-sm" onclick="removeOwnerDhikr()">حذف آخر ذكر مضاف</button></div>
-      </div>
-      <div id="owner-pane-visits" class="owner-admin-pane inner-card owner-edit-panel">
-        <h3>سجل زوار المنصة</h3>
-        <p class="owner-status">يعرض الزيارات ومعرّفًا عشوائيًا للمتصفح ونوع الجهاز ووقت الزيارة. لا نجمع أسماء أو عناوين IP.</p>
-        <div class="owner-admin-actions"><button type="button" class="btn-primary btn-sm" onclick="loadOwnerVisits()">تحديث السجل</button></div>
-        <div id="owner-visits-summary" class="owner-log" aria-live="polite">اضغط تحديث السجل لعرض البيانات.</div>
-        <div id="owner-visits-list" class="owner-log" style="overflow-x:auto;">لا توجد بيانات معروضة.</div>
-      </div>
-      <div id="owner-pane-analytics" class="owner-admin-pane inner-card owner-edit-panel"><h3>إحصائيات الاستخدام</h3><p class="owner-status">ملخص آخر 500 زيارة، وليس عدد الأشخاص الحقيقيين.</p><button class="btn-primary btn-sm" onclick="loadOwnerAnalytics()">تحديث الإحصائيات</button><div id="owner-analytics-summary" class="owner-log">اضغط تحديث.</div></div>
-      <div id="owner-pane-feedback" class="owner-admin-pane inner-card owner-edit-panel"><h3>ملاحظات ورسائل الطلاب</h3><p class="owner-status">الرسائل لا يراها إلا المالك.</p><button class="btn-primary btn-sm" onclick="loadOwnerStudentNotes()">تحديث الملاحظات</button><div id="owner-feedback-summary" class="owner-log">اضغط تحديث.</div><div id="owner-feedback-list" class="owner-log"></div></div>
-      <div id="owner-pane-forum" class="owner-admin-pane inner-card owner-edit-panel"><h3>إدارة منتدى الطلاب</h3><p class="owner-status">مراجعة الموضوعات وإخفاء أو حذف المحتوى المخالف.</p><button class="btn-primary btn-sm" onclick="loadOwnerForumModeration()">تحديث القائمة</button><div id="owner-forum-moderation-list" class="owner-log">اضغط تحديث.</div></div>
-      <div id="owner-pane-errors" class="owner-admin-pane inner-card owner-edit-panel"><h3>سجل أخطاء المنصة</h3><p class="owner-status">رسائل مختصرة دون stack trace أو بيانات شخصية.</p><button class="btn-primary btn-sm" onclick="loadOwnerErrors()">تحديث السجل</button><button class="btn-danger btn-sm" onclick="clearOwnerErrors()">مسح السجل</button><div id="owner-errors-list" class="owner-log">اضغط تحديث.</div></div>
-      <div id="owner-pane-security" class="owner-admin-pane inner-card owner-edit-panel"><h3>مراجعة الصلاحيات</h3><p class="owner-status">دخول المالك عبر Supabase Auth والتحقق من وجود الحساب في thermo_admins. بيانات الإدارة محمية بسياسات RLS.</p><button class="btn-primary btn-sm" onclick="verifyOwnerPermissions()">فحص الصلاحية الآن</button><div id="owner-security-status" class="owner-log">لم يتم الفحص بعد.</div></div>
-      <div id="owner-pane-backup" class="owner-admin-pane inner-card owner-edit-panel">
-        <h3>النسخ الاحتياطي وسجل التعديلات</h3>
-        <p class="owner-status">النسخة الاحتياطية تشمل تعديلات المالك والتقدم والأسئلة المضافة والإعدادات المحفوظة في المتصفح.</p>
-        <div class="owner-admin-actions"><button class="btn-primary btn-sm" onclick="downloadOwnerBackup()">تنزيل نسخة احتياطية JSON</button><button type="button" class="btn-secondary btn-sm" onclick="restoreLastPublishedSnapshot()">التراجع عن آخر نشر</button><label class="btn-secondary btn-sm" for="owner-backup-import">استعادة نسخة JSON</label><input id="owner-backup-import" type="file" accept="application/json,.json" hidden onchange="restoreOwnerBackup(this)"></div>
-        <h4>آخر التعديلات</h4><div id="owner-change-log" class="owner-log">لا توجد تعديلات مسجلة.</div>
-      </div>
-    </section>
-
     <!-- Primary Navigation Bar + Batch Link / Export Controls -->
     <nav class="nav-bar-wrap" aria-label="التنقل الرئيسي">
       <div class="segmented-nav" role="tablist">
@@ -1824,11 +1609,7 @@
           <i data-lucide="video" aria-hidden="true"></i>
           <span>الفيديوهات</span>
         </button>
-        <button type="button" id="tab-btn-forum" class="nav-tab forum-float-btn" aria-label="افتح منتدى الطلاب" title="منتدى الطلاب" onclick="openForumView()"><i data-lucide="message-circle" aria-hidden="true"></i><span class="forum-float-label">المنتدى</span></button>
-        <button type="button" id="tab-btn-quiz" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-quiz" onclick="switchMainView('quiz')">
-          <i data-lucide="check-circle-2" aria-hidden="true"></i>
-          <span>اختبر نفسك</span>
-        </button>
+
 
       </div>
 
@@ -2032,18 +1813,6 @@
       <div class="tile" style="display:grid;gap:var(--space-md);">
         <div><span class="eyebrow">مكتبة الفيديوهات</span><h2 style="margin:0;">الفيديوهات التعليمية</h2><p class="audio-hint">كل الفيديوهات المضافة للسكاشن، مرتبة حسب السكشن.</p></div>
         <div id="all-section-videos-list" class="cards-grid"></div>
-      </div>
-    </section>
-
-    <section id="view-forum" class="view-section" role="tabpanel" tabindex="0" aria-label="منتدى الطلاب">
-      <div class="tile forum-shell">
-        <div class="forum-heading"><div><span class="eyebrow">مجتمع طلاب الديناميكا الحرارية</span><h2 style="margin:0">منتدى الطلاب</h2><p class="audio-hint">اسأل وناقش المسائل مع زملائك. النشر متاح بدون حساب.</p></div><button type="button" class="btn-secondary btn-sm" onclick="loadForumPosts()">تحديث المنتدى</button></div>
-        <div class="forum-account-strip"><div><strong id="forum-account-status">تقدر تشارك فورًا من غير تسجيل.</strong><p class="audio-hint" id="forum-account-hint">التسجيل اختياري، وتقدر تدير حسابك من أعلى الصفحة.</p></div><div class="utility-actions"><button id="forum-signout-btn" class="btn-secondary btn-sm" hidden onclick="forumSignOut()">تسجيل الخروج</button></div></div>
-        <div id="forum-auth-panel" class="inner-card" hidden><div class="forum-heading"><h3 id="forum-auth-title">إنشاء حساب اختياري</h3><button class="btn-secondary btn-sm" onclick="hideForumAuth()">إغلاق</button></div><div class="field-group" id="forum-auth-name-wrap"><label class="field-label" for="forum-auth-name">الاسم الظاهر</label><input id="forum-auth-name" class="text-input" maxlength="60" placeholder="اسمك أو اسم مستعار"></div><div class="field-group"><label class="field-label" for="forum-auth-email">البريد الإلكتروني</label><input id="forum-auth-email" class="text-input" type="email" autocomplete="email"></div><div class="field-group"><label class="field-label" for="forum-auth-password">كلمة المرور</label><input id="forum-auth-password" class="text-input" type="password" minlength="8" autocomplete="new-password" placeholder="8 أحرف على الأقل"></div><p id="forum-auth-message" class="owner-status" aria-live="polite"></p><div class="utility-actions"><button id="forum-auth-submit" class="btn-primary btn-sm" onclick="submitForumAuth()">إنشاء الحساب</button><button class="btn-soft btn-sm" onclick="showForumAuth('signin')">لدي حساب بالفعل</button></div></div>
-        <div class="forum-compose inner-card"><h3 style="margin-top:0">ابدأ موضوعًا جديدًا</h3><div class="forum-compose-grid"><div class="field-group"><label class="field-label" for="forum-author-name">اسمك أو اسم مستعار</label><input id="forum-author-name" class="text-input" maxlength="60" placeholder="مثال: أحمد"></div><div class="field-group"><label class="field-label" for="forum-category">التصنيف</label><select id="forum-category" class="select-input"><option>عام</option><option>أسئلة المحاضرات</option><option>حل المسائل</option><option>الامتحانات</option></select></div></div><div class="field-group"><label class="field-label" for="forum-post-title">عنوان الموضوع</label><input id="forum-post-title" class="text-input" maxlength="140" placeholder="اكتب عنوانًا واضحًا"></div><div class="field-group"><label class="field-label" for="forum-post-body">التفاصيل</label><textarea id="forum-post-body" class="textarea-input" rows="4" maxlength="4000" placeholder="اكتب سؤالك أو فكرتك..."></textarea></div><input id="forum-honeypot" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><button id="forum-post-submit" class="btn-primary" onclick="submitForumPost()">نشر الموضوع</button><p class="audio-hint">ممنوع نشر الإساءة أو البيانات الشخصية. يقدر المالك إخفاء أو حذف المشاركات المخالفة.</p></div>
-        <div class="forum-list-heading"><h3 style="margin:0">مناقشات الطلاب</h3><div class="forum-filters"><select id="forum-filter-category" class="select-input" onchange="loadForumPosts()"><option value="">كل التصنيفات</option><option>عام</option><option>أسئلة المحاضرات</option><option>حل المسائل</option><option>الامتحانات</option></select><input id="forum-search" class="text-input" type="search" placeholder="ابحث في الموضوعات..." oninput="filterForumPosts()"></div></div>
-        <div id="forum-posts-list" class="forum-posts-list" aria-live="polite">جارٍ تحميل المنتدى...</div>
-        <div id="forum-owner-moderation" class="inner-card" hidden><div class="forum-heading"><h3>إدارة المنتدى — المالك</h3><button class="btn-secondary btn-sm" onclick="loadOwnerForumModeration()">تحديث</button></div><p class="audio-hint">إخفاء الموضوع يجعله غير ظاهر للطلاب، والحذف نهائي.</p><div id="forum-owner-list"></div></div>
       </div>
     </section>
 
@@ -2286,35 +2055,6 @@
       </div>
     </section>
 
-    <!-- VIEW 4: TEST YOURSELF QUIZ -->
-    <section id="view-quiz" class="view-section" role="tabpanel" aria-label="اختبر نفسك">
-      <div class="tile quiz-shell">
-        <div class="audio-meta-row">
-          <div>
-            <span class="eyebrow">تقييم الفهم التفاعلي</span>
-            <h2 style="margin:0;">اختبر نفسك في مفاهيم ومسائل الثيرمودايناميك</h2>
-          </div>
-          <div class="utility-actions">
-            <button type="button" class="btn-soft btn-sm" onclick="startQuizExam()">بدء محاكاة اختبار</button>
-            <button type="button" class="btn-primary btn-sm" onclick="submitQuizExam()">تصحيح الاختبار</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="exitQuizExam()">إنهاء المحاكاة</button>
-            <button type="button" class="btn-primary btn-sm" onclick="exportQuizReport()">تنزيل تقرير النتيجة (.txt)</button>
-            <button type="button" id="quiz-reset-btn" class="btn-danger btn-sm" onclick="resetQuizAnswers(this)">إعادة ضبط الاختبار</button>
-          </div>
-        </div>
-
-        <div class="filter-chips">
-          <button type="button" id="qcat-all" class="chip-btn is-active" onclick="setQuizCategory('all')">جميع الأسئلة (12)</button>
-          <button type="button" id="qcat-basics" class="chip-btn" onclick="setQuizCategory('basics')">الأساسيات والجداول</button>
-          <button type="button" id="qcat-firstlaw" class="chip-btn" onclick="setQuizCategory('firstlaw')">القانون الأول والشغل</button>
-          <button type="button" id="qcat-secondlaw" class="chip-btn" onclick="setQuizCategory('secondlaw')">القانون الثاني والدورات</button>
-        </div>
-
-        <p id="quiz-exam-result" class="audio-hint" aria-live="polite"></p>
-        <div id="quiz-questions-container" class="quiz-shell"></div>
-      </div>
-    </section>
-
     <section class="tile" aria-label="ملاحظات الطلاب"><h3 style="margin:0">ملاحظاتك واقتراحاتك</h3><p class="audio-hint">اكتب أي مشكلة أو اقتراح أو طلب محتوى، وستصل رسالتك للمالك فقط.</p>
       <div class="field-group"><label class="field-label" for="student-note-name">اسمك (اختياري)</label><input id="student-note-name" class="text-input" maxlength="80" placeholder="اسمك أو اتركه فارغًا"></div>
       <div class="field-group"><label class="field-label" for="student-note-context">المكان المرتبط بالملاحظة</label><input id="student-note-context" class="text-input" maxlength="160" placeholder="مثال: سكشن 3 أو المنصة عامة" value="عام"></div>
@@ -2322,11 +2062,11 @@
       <button type="button" class="btn-primary btn-sm" onclick="submitStudentNote()">إرسال للمالك</button>
     </section>
 
-    <!-- Footer with discreet 2026 trigger (5 clicks unlocks secret owner mode) -->
+    <!-- Footer -->
     <footer class="site-footer">
       <div>Thermo Academy — منصة تعليمية للديناميكا الحرارية</div>
       <div>
-        العام الدراسي <span id="owner-year-trigger" class="year-trigger" onclick="handleYearTriggerClick()" title="">2026</span> · جميع الحقوق التعليمية محفوظة للطلبة والباحثين
+        العام الدراسي <span>2026</span> · جميع الحقوق التعليمية محفوظة للطلبة والباحثين
       </div>
     </footer>
   </main>
@@ -3613,7 +3353,7 @@
 
     function switchMainView(viewName) {
       appState.activeView = viewName;
-      var views = [`sections`, `lectures`, `exams`, `videos`, `forum`, `quiz`];
+      var views = [`sections`, `lectures`, `exams`, `videos`];
       for (var i = 0; i < views.length; i++) {
         var v = views[i];
         var secEl = document.getElementById(`view-` + v);
@@ -3621,12 +3361,10 @@
         if (secEl) secEl.classList.toggle(`is-active`, v === viewName);
         if (btnEl) { btnEl.classList.toggle(`is-active`, v === viewName); btnEl.setAttribute("aria-selected", v === viewName ? "true" : "false"); }
       }
-      if (viewName === `quiz`) renderQuiz();
       if (viewName === `exams`) {
         setTimeout(initSaturationChart, 50);
       }
       if (viewName === `videos`) renderAllSectionVideos();
-      if (viewName === `forum`) { refreshForumAccountUI(); loadForumPosts(); }
       recordPlatformVisit(viewName);
       persistState();
     }
