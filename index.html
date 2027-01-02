@@ -2723,108 +2723,6 @@
     ];
 
     /* ============================================================
-       6. DATA: QUIZ QUESTIONS (TEST YOURSELF)
-       ============================================================ */
-    var QUIZ_DATA = [
-      {
-        id: `q1`,
-        cat: `basics`,
-        q: `عند تقسيم نظام حراري متجانس إلى نصفين متماثلين، أي الخواص التالية ينقسم إلى النصف؟`,
-        opts: [`درجة الحرارة (T) والضغط (P)`, `الحجم الكلي (V) والكتلة (m)`, `الكثافة (ρ) والضغط (P)`, `جميع الخواص تنقسم للنصف`],
-        ans: 1,
-        exp: `الحجم والكتلة خواص شاملة (Extensive Properties) تعتمد على كمية المادة فتنقسم للنصف، بينما T و P و ρ خواص مركزة (Intensive) لا تتغير بتقسيم النظام.`
-      },
-      {
-        id: `q2`,
-        cat: `basics`,
-        q: `إذا كانت درجة حرارة الماء 60°C والحجم النوعي له أقل من القيمة الجدولية vf (v < vf)، فما حالة الماء؟`,
-        opts: [`بخار محمص (Superheated Vapor)`, `خليط مشبع (Saturated Mixture)`, `سائل مضغوط/مبرد (Compressed / Subcooled Liquid)`, `نقطة حرجة (Critical Point)`],
-        ans: 2,
-        exp: `عند مقارنة الحجم النوعي المعطى عند درجة الحرارة: إذا كان v < vf فالمادة في طور السائل المضغوط أو المبرد (Subcooled / Compressed Liquid).`
-      },
-      {
-        id: `q3`,
-        cat: `basics`,
-        q: `لماذا لا ترتفع درجة غليان الماء عند 100°C إذا كان الإناء مفتوحاً ونسحب الهواء أو نضغط من فوقه؟`,
-        opts: [`لأن الماء سائل غير قابل للانضغاط بنسبة 100%`, `لأن الضغط أو التفريغ يتطلب وعاءً مغلقاً (Closed Container) لعزل السطح عن الجو`, `لأن البخار يختفي عند 100°C`, `لأن الحرارة النوعية تصبح صفراً`],
-        ans: 1,
-        exp: `كما وُضح في سكشن 2: في الإناء المفتوح يتساوى السطح دائماً مع الضغط الجوي، لذا يتطلب رفع الضغط أو عمل Vacuum وعاءً مغلقاً.`
-      },
-      {
-        id: `q4`,
-        cat: `basics`,
-        q: `ما الغازان اللذان يمكن معاملتهما كغاز مثالي (Ideal Gas) بسهولة في الظروف الاعتيادية كما ورد في سكشن 5؟`,
-        opts: [`الماء والفريون R-134a`, `النيتروجين N2 وثاني أكسيد الكربون CO2`, `الأمونيا المشبعة فقط`, `بخار الماء عند النقطة الحرجة`],
-        ans: 1,
-        exp: `الهواء الجوي يتكون من 78% نيتروجين N2، ويُعامل N2 و CO2 كغازين مثاليين في مسائل الأسطوانة والضغط المنخفض نسبياً.`
-      },
-      {
-        id: `q5`,
-        cat: `firstlaw`,
-        q: `حسب قاعدة الإشارات المعتمدة في سكشن 8، ما إشارة الشغل لكل من التوربينة (Turbine) والضاغط (Compressor)؟`,
-        opts: [`التوربينة سالبة والضاغط موجب`, `التوربينة موجبة (شغل خارج) والضاغط سالب (شغل داخل)`, `كلاهما موجب دائماً`, `كلاهما سالب دائماً`],
-        ans: 1,
-        exp: `التوربينة تعطي شغلاً مفيداً للخارج (W_out > 0)، بينما يستهلك الضاغط أو المضخة شغلاً من الخارج (W_in < 0).`
-      },
-      {
-        id: `q6`,
-        cat: `firstlaw`,
-        q: `في مسألة البخار الأديباتية عند 300 kPa: إذا كانت m = 0.80645 kg و u1 = 2772.6 kJ/kg و u2 = 2468.21 kJ/kg، فكم يبلغ الشغل الخارج؟`,
-        opts: [`-245.46 kJ`, `+245.46 kJ`, `+304.39 kJ`, `صفر لأنها أديباتية`],
-        ans: 1,
-        exp: `من القانون الأول 0 = m(u2 - u1) + W، إذن W = -0.80645 * (2468.21 - 2772.6) = +245.46 kJ.`
-      },
-      {
-        id: `q7`,
-        cat: `firstlaw`,
-        q: `إذا تضاعفت استطالة نابض خطي معامله k_s = 500 N/m إلى Δx = 100 mm، فما الشغل المبذول؟`,
-        opts: [`50 J`, `25 J`, `2.5 J`, `5.0 J`],
-        ans: 2,
-        exp: `Δx = 0.1 m، إذن W = 0.5 * k_s * (Δx)² = 0.5 * 500 * 0.01 = 2.5 J (بينما القوة النهائية F = 50 N).`
-      },
-      {
-        id: `q8`,
-        cat: `firstlaw`,
-        q: `عند حل مسألة بالون مرن مغلق يتغير حجمه مع تمدد الغاز، ما الكمية الثابتة يقيناً بين الحالتين؟`,
-        opts: [`الضغط الداخلي P`, `الحجم V`, `الكتلة m (Control Mass)`, `درجة الحرارة T`],
-        ans: 2,
-        exp: `البالون المغلق يمنع تسرب المائع، لذا فالكتلة m ثابتة (m1 = m2) رغم تغير الحجم والضغط ودرجة الحرارة.`
-      },
-      {
-        id: `q9`,
-        cat: `secondlaw`,
-        q: `في التكييف عندما تكون الغرفة 22°C والشارع 40°C، ما وظيفة التكييف ديناميكياً؟`,
-        opts: [`سحب حرارة QL من الغرفة وطرد حرارة أكبر QH للشارع باستخدام شغل الضاغط`, `توليد شغل كهربائي من فرق الحرارتين`, `تجميد الهواء دون طرد حرارة للخارج`, `إلغاء القانون الثاني`],
-        ans: 0,
-        exp: `التكييف يعمل كمضخة تبريد (Refrigerator): يسحب حرارة QL من الحيز البارد (22°C) ويلقي QH = QL + W_in للوسط الساخن (40°C).`
-      },
-      {
-        id: `q10`,
-        cat: `secondlaw`,
-        q: `لماذا يُوصَل الضاغط مباشرة على عمود التوربينة في دورة التوربينة الغازية بينما تُدار المضخة كهربائياً في محطة البخار؟`,
-        opts: [`لأن شغل الضاغط كبير جداً مقارنة بشغل المضخة الصغيرة`, `لأن المضخة لا تعمل بالكهرباء`, `لأن البخار لا يمر بالتوربينة`, `لتقليل سرعة الفوهة`],
-        ans: 0,
-        exp: `شغل ضخ السائل (v·ΔP) صغير جداً مقارنة بشغل ضغط الغازات، لذا فإن توصيل الضاغط ميكانيكياً مباشرة يوفر فواقد التحويل الكهربائي.`
-      },
-      {
-        id: `q11`,
-        cat: `secondlaw`,
-        q: `ما وظيفة الناشر (Diffuser) في مقدمة محرك الطائرة النفاثة قبل الضاغط؟`,
-        opts: [`تخفيض الضغط لزيادة السرعة`, `تحويل جزء من طاقة حركة الهواء الداخل إلى ضغط لتخفيف العبء عن الضاغط`, `حرق الوقود`, `تكثيف البخار`],
-        ans: 1,
-        exp: `الناشر يستغل سرعة اندفاع الهواء نحو المحرك فيرفع ضغطه قبل دخوله الضاغط، وفقاً لمعادلة h + V²/2 = h0.`
-      },
-      {
-        id: `q12`,
-        cat: `secondlaw`,
-        q: `من جدول الثوابت الحرجة (Table A.2)، ما الضغط الحرج ودرجة الحرارة الحرجة للماء (H2O)؟`,
-        opts: [`Tc = 374.1 K, Pc = 2.21 MPa`, `Tc = 647.3 K, Pc = 22.12 MPa`, `Tc = 405.5 K, Pc = 11.35 MPa`, `Tc = 344.5 K, Pc = 4.90 MPa`],
-        ans: 1,
-        exp: `حسب جدول Table A.2: للماء H2O تكون Tc = 647.3 K (أي 374.15°C) و Pc = 22.12 MPa.`
-      }
-    ];
-
-    /* ============================================================
        7. APPLICATION STATE & PERSISTENCE (notebookAppApi)
        ============================================================ */
     var appState = {
@@ -2863,7 +2761,7 @@
     function openStudentHub(){document.querySelectorAll(".view-section").forEach(function(x){x.hidden=true;});document.querySelector(".nav-bar-wrap").hidden=true;document.getElementById("student-hub").hidden=false;renderStudentHub();window.scrollTo({top:0,behavior:"smooth"});}
     function closeStudentHub(){document.getElementById("student-hub").hidden=true;document.querySelectorAll(".view-section").forEach(function(x){x.hidden=false;});document.querySelector(".nav-bar-wrap").hidden=false;switchMainView(appState.activeView||"sections");}
     function saveStudentProfile(){var e=document.getElementById("student-display-name");studentLocalState.name=e?e.value.trim():"";saveStudentLocalState();}
-    function renderStudentHub(){var n=document.getElementById("student-display-name");if(n&&n.value!==studentLocalState.name)n.value=studentLocalState.name;var done=Object.keys(appState.completedSections||{}).filter(function(k){return appState.completedSections[k];}).length;var total=SECTIONS_DATA.length+(appState.customSections||[]).length;var qs=QUIZ_DATA.concat(appState.customQuiz||[]),correct=0;qs.forEach(function(q){var ov=(appState.ownerOverrides&&appState.ownerOverrides[q.id])||{};if(appState.quizAnswers[q.id]===((ov.ans!==undefined)?ov.ans:q.ans))correct++;});var a=document.getElementById("student-progress-sections"),b=document.getElementById("student-progress-correct"),c=document.getElementById("student-favorite-count");if(a)a.textContent=done+" / "+total;if(b)b.textContent=correct+" / "+qs.length;if(c)c.textContent=studentLocalState.favorites.length;var recent=document.getElementById("student-last-viewed");if(recent){var last=studentLocalState.lastViewed;recent.innerHTML=last?'<div class="student-favorite-item"><span>'+escapeOwnerHtml(last.title||last.id)+'</span><button class="btn-secondary btn-sm" onclick="openStudentFavorite(\''+last.type+'\',\''+last.id+'\')">متابعة</button></div>':'<p class="audio-hint">لم تفتح محتوى بعد.</p>';}var list=document.getElementById("student-favorites-list");if(list)list.innerHTML=studentLocalState.favorites.length?studentLocalState.favorites.map(function(f){return '<div class="student-favorite-item"><span>'+escapeOwnerHtml(f.title||f.id)+'</span><button class="btn-secondary btn-sm" onclick="openStudentFavorite(\''+f.type+'\',\''+f.id+'\')">فتح</button><button class="favorite-star" onclick="toggleStudentFavorite(\''+f.type+'\',\''+f.id+'\')">★</button></div>';}).join(""):'<p class="audio-hint">لا توجد عناصر محفوظة بعد. اضغط ☆ بجوار المحتوى لإضافته.</p>';}
+    function renderStudentHub(){var n=document.getElementById("student-display-name");if(n&&n.value!==studentLocalState.name)n.value=studentLocalState.name;var done=Object.keys(appState.completedSections||{}).filter(function(k){return appState.completedSections[k];}).length;var total=SECTIONS_DATA.length+(appState.customSections||[]).length;var a=document.getElementById("student-progress-sections"),c=document.getElementById("student-favorite-count");if(a)a.textContent=done+" / "+total;if(c)c.textContent=studentLocalState.favorites.length;var recent=document.getElementById("student-last-viewed");if(recent){var last=studentLocalState.lastViewed;recent.innerHTML=last?'<div class="student-favorite-item"><span>'+escapeOwnerHtml(last.title||last.id)+'</span><button class="btn-secondary btn-sm" onclick="openStudentFavorite(\''+last.type+'\',\''+last.id+'\')">متابعة</button></div>':'<p class="audio-hint">لم تفتح محتوى بعد.</p>';}var list=document.getElementById("student-favorites-list");if(list)list.innerHTML=studentLocalState.favorites.length?studentLocalState.favorites.map(function(f){return '<div class="student-favorite-item"><span>'+escapeOwnerHtml(f.title||f.id)+'</span><button class="btn-secondary btn-sm" onclick="openStudentFavorite(\''+f.type+'\',\''+f.id+'\')">فتح</button><button class="favorite-star" onclick="toggleStudentFavorite(\''+f.type+'\',\''+f.id+'\')">★</button></div>';}).join(""):'<p class="audio-hint">لا توجد عناصر محفوظة بعد. اضغط ☆ بجوار المحتوى لإضافته.</p>';}
     function openStudentFavorite(type,id){closeStudentHub();if(type==="section"){switchMainView("sections");selectSection(id);}else if(type==="lecture"){switchMainView("lectures");selectLecture(id);}else if(type==="quiz"){switchMainView("quiz");var e=document.querySelector("[data-question-id=\""+id+"\"]");if(e)e.scrollIntoView({behavior:"smooth"});}}
     loadStudentLocalState();
     function toggleStudyHelp(force){var p=document.getElementById("study-help-panel");if(!p)return;p.hidden=force===undefined?!p.hidden:!force;if(!p.hidden)p.scrollIntoView({behavior:"smooth",block:"start"});}
@@ -2947,7 +2845,6 @@
     async function loadOwnerStudentNotes(){var el=document.getElementById("owner-feedback-summary"),list=document.getElementById("owner-feedback-list");if(el)el.textContent="جارٍ تحميل ملاحظات الطلاب...";if(list)list.textContent="";try{if(!ownerAuthVerified||!ownerUnlocked||!thermoSupabaseClient)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_student_notes").select("id,created_at,student_name,context,message").order("created_at",{ascending:false}).limit(300);if(x.error)throw x.error;var rows=x.data||[];if(el)el.textContent="عدد الرسائل: "+rows.length;if(list)list.innerHTML=rows.map(function(v){return '<article class="inner-card" style="margin:8px 0"><b>'+escapeOwnerHtml(v.student_name||"طالب لم يذكر اسمه")+'</b><small>'+escapeOwnerHtml(v.context)+" · "+escapeOwnerHtml(new Date(v.created_at).toLocaleString("ar-EG"))+'</small><p style="white-space:pre-wrap">'+escapeOwnerHtml(v.message)+'</p></article>';}).join("")||"لا توجد ملاحظات حتى الآن.";}catch(e){if(el)el.textContent="تعذر تحميل الملاحظات: "+e.message;}}
     async function loadOwnerErrors(){var el=document.getElementById("owner-errors-list");try{if(!ownerAuthVerified||!ownerUnlocked)throw Error("سجّل دخول المالك.");var x=await thermoSupabaseClient.from("thermo_client_errors").select("id,page,message,created_at").order("created_at",{ascending:false}).limit(100);if(x.error)throw x.error;if(el)el.innerHTML=(x.data||[]).map(function(v){return "<p><b>"+escapeOwnerHtml(new Date(v.created_at).toLocaleString("ar-EG")+" · "+v.page)+"</b><br>"+escapeOwnerHtml(v.message)+"</p>";}).join("")||"لا توجد أخطاء.";}catch(e){if(el)el.textContent="تعذر التحميل: "+e.message;}}
     async function clearOwnerErrors(){if(!ownerAuthVerified||!ownerUnlocked)return showToast("سجّل دخول المالك.",true);if(!confirm("مسح سجل الأخطاء بالكامل؟"))return;var x=await thermoSupabaseClient.from("thermo_client_errors").delete().neq("id",0);if(x.error)return showToast("تعذر المسح: "+x.error.message,true);loadOwnerErrors();}
-    async function verifyOwnerPermissions(){var el=document.getElementById("owner-security-status");try{var x=await thermoSupabaseClient.auth.getUser();if(x.error||!x.data||!x.data.user)throw Error("لا توجد جلسة Auth صالحة.");var ok=await verifyOwnerRole(x.data.user);ownerAuthVerified=!!ok;if(!ok)throw Error("الحساب غير موجود في thermo_admins.");if(el)el.textContent="سليم: جلسة Auth صالحة والحساب معتمد في thermo_admins. سياسات RLS مفعّلة، والقراءة الإدارية محصورة بالمالك.";}catch(e){ownerAuthVerified=false;if(el)el.textContent="فشل الفحص: "+e.message;}}
     var localAudioUrls = {};     // { 'sec-1': 'blob:...', 'lec-1': 'blob:...' }
     var localAudioNames = {};    // { 'sec-1': 'file.m4a' }
     var dhikrIndex = 0;
@@ -2962,7 +2859,6 @@
           { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } }
         )
       : null;
-    function getForumVisitorToken(){var token="";try{token=localStorage.getItem("thermo2026-forum-visitor-token")||"";}catch(e){}if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)){token="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var v=Math.random()*16|0;return (c==="x"?v:(v&3|8)).toString(16);});try{localStorage.setItem("thermo2026-forum-visitor-token",token);}catch(e){}}return token;}
     var saturationChartInstance = null;
 
     function refreshIcons() {
@@ -3930,16 +3826,10 @@
         return !!appState.completedSections[s.id];
       }).map(function(s) { return `- ` + s.num + `: ` + s.title; });
 
-      var score = 0;
-      for (var i = 0; i < QUIZ_DATA.length; i++) {
-        if (appState.quizAnswers[QUIZ_DATA[i].id] === QUIZ_DATA[i].ans) score++;
-      }
-
       var report = `تقرير التقدم في مادة الديناميكا الحرارية (2026)\n` +
         `=============================================\n` +
         `السكاشن المكتملة (` + completedList.length + ` / ` + SECTIONS_DATA.length + `):\n` +
-        (completedList.length ? completedList.join(`\n`) : `لم يتم تحديد سكاشن مكتملة بعد.`) + `\n\n` +
-        `نتيجة اختبر نفسك: ` + score + ` / ` + QUIZ_DATA.length + `\n`;
+        (completedList.length ? completedList.join(`\n`) : `لم يتم تحديد سكاشن مكتملة بعد.`) + `\n`;
       safeDownloadFile(`thermo-study-progress.txt`, report, `text/plain`);
     }
 
@@ -4359,7 +4249,7 @@
 
     async function recordPlatformVisit(viewName) {
       if (!thermoSupabaseClient) return;
-      var titles = {sections:"السكاشن",lectures:"المحاضرات",exams:"الامتحانات",quiz:"اختبر نفسك"};
+      var titles = {sections:"السكاشن",lectures:"المحاضرات",exams:"الامتحانات"};
       try {
         var result = await thermoSupabaseClient.from("thermo_visits").insert({
           visitor_id: getThermoVisitorId(),
@@ -4830,63 +4720,6 @@
         renderExamsGrid();populateOwnerExamEditor();showToast(`فشل حفظ الامتحان: `+(e.message||''),true);
       }
     }
-    function populateOwnerQuizEditor(){
-      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel)return;
-      var all=QUIZ_DATA.concat(appState.customQuiz||[]);
-      sel.innerHTML=all.map(function(x){var ov=(appState.ownerOverrides&&appState.ownerOverrides[x.id])||{};return '<option value="'+escapeOwnerHtml(x.id)+'">'+escapeOwnerHtml((ov.q||x.q||x.id).slice(0,100))+'</option>';}).join('');
-      loadOwnerQuizFields();
-    }
-    function loadOwnerQuizFields(){
-      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel)return;
-      var all=QUIZ_DATA.concat(appState.customQuiz||[]),base=all.find(function(x){return x.id===sel.value;});if(!base)return;
-      var item=Object.assign({},base,(appState.ownerOverrides&&appState.ownerOverrides[base.id])||{});
-      var q=document.getElementById(`owner-quiz-edit-question`),ans=document.getElementById(`owner-quiz-edit-answer`),ex=document.getElementById(`owner-quiz-edit-explanation`);
-      if(q)q.value=item.q||'';if(ans)ans.value=String(item.ans||0);if(ex)ex.value=item.exp||'';
-      for(var i=1;i<=4;i++){var o=document.getElementById(`owner-quiz-edit-opt`+i);if(o)o.value=(item.opts||[])[i-1]||'';}
-    }
-    async function saveOwnerQuizEdit(){
-      var sel=document.getElementById(`owner-quiz-edit-item`);if(!sel||!sel.value)return showToast(`اختر سؤالاً أولاً.`,true);
-      var id=sel.value,q=document.getElementById(`owner-quiz-edit-question`),ans=document.getElementById(`owner-quiz-edit-answer`),ex=document.getElementById(`owner-quiz-edit-explanation`),opts=[1,2,3,4].map(function(i){var el=document.getElementById(`owner-quiz-edit-opt`+i);return el?el.value.trim():'';});
-      if(!q||!q.value.trim()||opts.some(function(x){return !x;}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);
-      var had=Object.prototype.hasOwnProperty.call(appState.ownerOverrides,id),old=Object.assign({},appState.ownerOverrides[id]||{}),log=(appState.ownerChangeLog||[]).slice();
-      appState.ownerOverrides[id]=Object.assign({},old,{q:q.value.trim(),opts:opts,ans:Number(ans?ans.value:0),exp:ex?ex.value.trim():''});
-      logOwnerChange(`تعديل سؤال `+id);
-      try{await persistState(true);renderQuiz();populateOwnerQuizEditor();showToast(`تم حفظ تعديل السؤال ونشره للطلاب.`,false);}
-      catch(e){if(had)appState.ownerOverrides[id]=old;else delete appState.ownerOverrides[id];appState.ownerChangeLog=log;renderQuiz();populateOwnerQuizEditor();showToast(`فشل حفظ السؤال: `+(e.message||''),true);}
-    }
-
-    function switchOwnerAdminPane(name,btn){document.querySelectorAll(`.owner-admin-pane`).forEach(function(p){p.classList.remove(`is-active`)});document.querySelectorAll(`.owner-admin-tabs button`).forEach(function(b){b.classList.remove(`is-active`)});var pane=document.getElementById(`owner-pane-`+name);if(pane)pane.classList.add(`is-active`);if(btn)btn.classList.add(`is-active`);}
-    async function addOwnerSection(){var el=document.getElementById(`owner-new-section-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان السكشن أولاً.`,true);var id=`custom-sec-`+Date.now();appState.customSections.push({id:id,num:`سكشن إضافي`,title:title,topic:`محتوى مضاف`,audioFile:``,summary:``,keyPoints:[],formulas:[],transcript:[],files:[]});appState.ownerOverrides[id]={};appState.currentSectionId=id;try{await persistState(true);populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();logOwnerChange(`إضافة سكشن: `+title);if(el)el.value=``;showToast(`تمت إضافة السكشن ونشره للطلاب.`,false);}catch(e){appState.customSections=appState.customSections.filter(function(x){return x.id!==id;});delete appState.ownerOverrides[id];showToast(`فشل حفظ السكشن سحابياً: `+(e.message||``),true);}}
-    async function addOwnerLecture(){var el=document.getElementById(`owner-new-lecture-title`),title=el?el.value.trim():``;if(!title)return showToast(`اكتب عنوان المحاضرة أولاً.`,true);var item={id:`custom-lec-`+Date.now(),num:`محاضرة إضافية`,title:title,audioFile:``,summary:``,points:[],transcript:[],files:[]};appState.customLectures.push(item);try{await persistState(true);if(el)el.value=``;logOwnerChange(`إضافة محاضرة: `+title);renderLecturesList();populateOwnerLectureEditor();showToast(`تم حفظ المحاضرة ونشرها للطلاب.`,false);}catch(e){appState.customLectures=appState.customLectures.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ المحاضرة سحابياً: `+(e.message||``),true);}}
-    async function toggleCurrentSectionVisibility(){var id=appState.currentSectionId,old=!!appState.hiddenSections[id];appState.hiddenSections[id]=!old;try{await persistState(true);logOwnerChange((appState.hiddenSections[id]?`إخفاء `:`إظهار `)+id);renderSectionsList();showToast(`تم تحديث ظهور السكشن ونشر التغيير.`,false);}catch(e){appState.hiddenSections[id]=old;showToast(`فشل حفظ التغيير: `+(e.message||``),true);}}
-    async function deleteCurrentCustomSection(){var id=appState.currentSectionId;if(id.indexOf(`custom-sec-`)!==0)return showToast(`الحذف متاح للسكاشن المضافة من لوحة الإدارة فقط.`,true);if(!confirm(`حذف السكشن المضاف نهائيًا؟`))return;var old=appState.customSections.slice(),oldOverrides=appState.ownerOverrides[id];appState.customSections=appState.customSections.filter(function(x){return x.id!==id});delete appState.ownerOverrides[id];try{await persistState(true);logOwnerChange(`حذف `+id);appState.currentSectionId=SECTIONS_DATA[0].id;populateOwnerSectionSelect();renderSectionsList();renderCurrentSectionDetail();showToast(`تم حذف السكشن ونشر التغيير.`,false);}catch(e){appState.customSections=old;if(oldOverrides!==undefined)appState.ownerOverrides[id]=oldOverrides;showToast(`فشل حذف السكشن سحابياً: `+(e.message||``),true);}}
-    async function uploadOwnerStorageFile(file,folder){if(!ownerAuthVerified||!ownerUnlocked||!thermoSupabaseClient)throw new Error(`سجّل دخول المالك أولاً.`);if(!file)throw new Error(`اختر ملفاً أولاً.`);var safeName=file.name.normalize(`NFKD`).replace(/[^a-zA-Z0-9._-]/g,`_`).replace(/_+/g,`_`); if (!safeName || safeName === `.m4a` || safeName === `.mp3`) safeName = `audio-recording` + (file.name.match(/\.[a-zA-Z0-9]{1,8}$/) || [``])[0];var unique=(window.crypto&&typeof window.crypto.randomUUID===`function`)?window.crypto.randomUUID():String(Date.now())+`-`+Math.random().toString(36).slice(2);var path=folder+`/`+unique+`-`+safeName;var uploaded=await thermoSupabaseClient.storage.from(`thermo-files`).upload(path,file,{cacheControl:`3600`,upsert:false,contentType:file.type||`application/octet-stream`});if(uploaded.error)throw uploaded.error;var publicResult=thermoSupabaseClient.storage.from(`thermo-files`).getPublicUrl(path);if(!publicResult||!publicResult.data||!publicResult.data.publicUrl)throw new Error(`تم رفع الملف لكن تعذر إنشاء رابط العرض العام.`);return {path:path,url:publicResult.data.publicUrl,name:file.name};}
-    function previewOwnerFile(input,kind){var f=input&&input.files&&input.files[0],out=document.getElementById(`owner-file-status`);if(!f||!out)return;out.textContent=`${kind===`audio`?`صوت`:`PDF`}: ${f.name} — ${(f.size/1024/1024).toFixed(2)} MB. اختر زر الرفع من لوحة المالك لحفظ الملف سحابياً.`;if(kind===`audio`&&f.type.indexOf(`audio/`)===0){var url=URL.createObjectURL(f);var a=document.createElement(`audio`);a.controls=true;a.src=url;out.appendChild(document.createElement(`br`));out.appendChild(a);}}
-        async function addOwnerExam() {
-      var title=document.getElementById(`owner-exam-title`),fileInput=document.getElementById(`owner-exam-pdf-file`),file=fileInput&&fileInput.files?fileInput.files[0]:null,cat=document.getElementById(`owner-exam-category`),desc=document.getElementById(`owner-exam-desc`);
-      if(!title||!title.value.trim()||!file)return showToast(`اكتب عنوان الامتحان واختر ملف PDF.`,true);
-      if(file.type!==`application/pdf`&&!/\.pdf$/i.test(file.name))return showToast(`الملف يجب أن يكون بصيغة PDF.`,true);
-      if(file.size>50*1024*1024)return showToast(`حجم الملف أكبر من 50 MB.`,true);
-      var uploaded=null,item=null,oldLog=(appState.ownerChangeLog||[]).slice();
-      try {
-        showToast(`جارٍ رفع ملف الامتحان إلى التخزين السحابي...`,false);
-        uploaded=await uploadOwnerStorageFile(file,`exams`);
-        item={id:`owner-exam-`+Date.now(),title:title.value.trim(),name:uploaded.name,url:uploaded.url,storagePath:uploaded.path,cat:cat?cat.value:`review`,desc:desc?desc.value.trim():``};
-        appState.customExams.push(item);
-        logOwnerChange(`إضافة امتحان: `+title.value.trim());
-        await persistState(true);
-        renderExamsGrid();populateOwnerContentManager();populateOwnerExamEditor();title.value=``;fileInput.value=``;if(desc)desc.value=``;
-        showToast(`تم رفع الامتحان وحفظ رابطه للطلاب.`,false);
-      } catch(error) {
-        if(item)appState.customExams=appState.customExams.filter(function(x){return x.id!==item.id;});
-        appState.ownerChangeLog=oldLog;
-        if(uploaded&&uploaded.path){try{await thermoSupabaseClient.storage.from(`thermo-files`).remove([uploaded.path]);}catch(cleanupError){console.warn(`Exam file cleanup failed:`,cleanupError);}}
-        renderExamsGrid();populateOwnerContentManager();
-        console.error(`Thermodynamics exam upload failed:`,error);
-        showToast(`فشل رفع الامتحان ولم يتم اعتماده: `+(error&&error.message?error.message:`خطأ غير معروف`),true);
-      }
-    }
-    async function addOwnerQuizQuestion(){var q=document.getElementById(`owner-quiz-question`),opts=[1,2,3,4].map(function(i){return document.getElementById(`owner-quiz-opt`+i).value.trim()}),ans=document.getElementById(`owner-quiz-answer`),ex=document.getElementById(`owner-quiz-explanation`);if(!q||!q.value.trim()||opts.some(function(x){return !x}))return showToast(`أكمل السؤال والاختيارات الأربعة.`,true);var item={id:`owner-q-`+Date.now(),cat:`firstlaw`,q:q.value.trim(),opts:opts,ans:Number(ans.value),exp:ex?ex.value.trim():``};appState.customQuiz.push(item);try{await persistState(true);logOwnerChange(`إضافة سؤال لاختبر نفسك`);renderQuiz();populateOwnerQuizEditor();showToast(`تمت إضافة السؤال ونشره للطلاب.`,false);}catch(e){appState.customQuiz=appState.customQuiz.filter(function(x){return x.id!==item.id;});showToast(`فشل حفظ السؤال سحابياً: `+(e.message||``),true);}}
     async function saveOwnerExamNote(){var el=document.getElementById(`owner-exam-note`),old=appState.ownerExamNote;appState.ownerExamNote=el?el.value:``;try{await persistState(true);logOwnerChange(`تحديث ملاحظات الامتحانات`);showToast(`تم حفظ الملاحظات ونشرها للطلاب.`,false);}catch(e){appState.ownerExamNote=old;showToast(`فشل حفظ الملاحظات: `+(e.message||``),true);}}
     async function saveOwnerSiteSettings(){var t=document.getElementById(`owner-site-title`),n=document.getElementById(`owner-site-notice`),old=appState.ownerSettings;appState.ownerSettings={title:t?t.value.trim():``,notice:n?n.value.trim():``};try{await persistState(true);if(appState.ownerSettings.title)document.title=appState.ownerSettings.title;logOwnerChange(`تحديث إعدادات المنصة`);showToast(`تم حفظ الإعدادات ونشرها للطلاب.`,false);}catch(e){appState.ownerSettings=old;showToast(`فشل حفظ الإعدادات: `+(e.message||``),true);}}
     async function removeOwnerDhikr(){if(!appState.customDhikrs.length)return showToast(`لا توجد أذكار مضافة للحذف.`,true);var old=appState.customDhikrs.slice();appState.customDhikrs.pop();try{await persistState(true);dhikrIndex=0;renderDhikr();logOwnerChange(`حذف آخر ذكر مضاف`);showToast(`تم حذف الذكر ونشر التغيير.`,false);}catch(e){appState.customDhikrs=old;showToast(`فشل حفظ حذف الذكر: `+(e.message||``),true);}}
