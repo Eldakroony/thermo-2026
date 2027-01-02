@@ -2140,7 +2140,7 @@
     <footer class="site-footer">
       <div>Thermo Academy — منصة تعليمية للديناميكا الحرارية</div>
       <div>
-        العام الدراسي <span id="owner-year-trigger" class="year-trigger" onclick="handleYearTriggerClick()" title="اضغط خمس مرات لفتح وضع المالك">2026</span> · جميع الحقوق التعليمية محفوظة للطلبة والباحثين
+        العام الدراسي <span id="owner-year-trigger" class="year-trigger" onclick="handleYearTriggerClick()" >2026</span> · جميع الحقوق التعليمية محفوظة للطلبة والباحثين
       </div>
     </footer>
   </main>
@@ -3113,8 +3113,7 @@
           .upsert({ id: 1, state: getPersistableAppState(), updated_at: new Date().toISOString() }, { onConflict: `id` });
         if (seed.error) throw seed.error;
       }
-      // Republish the allowlisted student-facing projection from the authoritative owner state.
-      await publishPublicCourseState();
+      // The student-facing projection is published when the owner saves changes; do not write it again on login.
     }
 
     async function loadInitialState() {
