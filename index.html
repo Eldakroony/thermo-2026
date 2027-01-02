@@ -4820,7 +4820,8 @@
         await openOwnerPanelAfterAuth();
       } catch (err) {
         ownerAuthVerified=false;
-        showOwnerLogin(err && err.message ? err.message : `تعذر التحقق من صلاحية المالك.`);
+        var missingSession = err && /auth session missing|session missing/i.test(String(err.message || ""));
+        showOwnerLogin(missingSession ? "" : (err && err.message ? err.message : `تعذر التحقق من صلاحية المالك.`));
       }
     }
 
