@@ -1912,22 +1912,22 @@
           
           <!-- Sub-menu required by user: Audio & Summary | Full Transcript | Real Linked Files -->
           <div class="sub-tabs" role="tablist" aria-label="القائمة الفرعية للسكشن">
-            <button type="button" id="subtab-audio" class="sub-tab-btn is-active" onclick="switchSectionSubTab('audio')">
+            <button type="button" id="subtab-audio" class="sub-tab-btn is-active" role="tab" aria-selected="true" aria-controls="subpane-audio" onclick="switchSectionSubTab('audio')">
               <i data-lucide="play-circle" aria-hidden="true"></i>
               <span>مشغل الصوت والملخص</span>
             </button>
-            <button type="button" id="subtab-transcript" class="sub-tab-btn" onclick="switchSectionSubTab('transcript')">
+            <button type="button" id="subtab-transcript" class="sub-tab-btn" role="tab" aria-selected="false" aria-controls="subpane-transcript" onclick="switchSectionSubTab('transcript')">
               <i data-lucide="align-right" aria-hidden="true"></i>
               <span>التفريغ النصي الكامل</span>
             </button>
-            <button type="button" id="subtab-files" class="sub-tab-btn" onclick="switchSectionSubTab('files')">
+            <button type="button" id="subtab-files" class="sub-tab-btn" role="tab" aria-selected="false" aria-controls="subpane-files" onclick="switchSectionSubTab('files')">
               <i data-lucide="paperclip" aria-hidden="true"></i>
               <span>الملفات والمراجع المرتبطة</span>
             </button>
           </div>
 
           <!-- Sub-pane 1: Audio Player + Summary -->
-          <div id="subpane-audio" class="sub-pane is-active">
+          <div id="subpane-audio" class="sub-pane is-active" role="tabpanel" tabindex="0">
             <div class="inner-card">
               <div class="audio-meta-row">
                 <div>
@@ -1977,7 +1977,7 @@
           </div>
 
           <!-- Sub-pane 2: Full Transcript -->
-          <div id="subpane-transcript" class="sub-pane">
+          <div id="subpane-transcript" class="sub-pane" role="tabpanel" tabindex="0">
             <div class="inner-card">
               <div class="audio-meta-row">
                 <h3 style="margin:0;">التفريغ النصي الكامل للسكشن</h3>
@@ -1997,7 +1997,7 @@
           </div>
 
           <!-- Sub-pane 3: Real Linked Files (PDFs, References, Slides) -->
-          <div id="subpane-files" class="sub-pane">
+          <div id="subpane-files" class="sub-pane" role="tabpanel" tabindex="0">
             <div class="inner-card">
               <div class="audio-meta-row">
                 <div>
@@ -2028,14 +2028,14 @@
     </section>
 
     <!-- VIEW: ALL SECTION VIDEOS -->
-    <section id="view-videos" class="view-section" aria-label="قائمة الفيديوهات">
+    <section id="view-videos" class="view-section" role="tabpanel" tabindex="0" aria-label="قائمة الفيديوهات">
       <div class="tile" style="display:grid;gap:var(--space-md);">
         <div><span class="eyebrow">مكتبة الفيديوهات</span><h2 style="margin:0;">الفيديوهات التعليمية</h2><p class="audio-hint">كل الفيديوهات المضافة للسكاشن، مرتبة حسب السكشن.</p></div>
         <div id="all-section-videos-list" class="cards-grid"></div>
       </div>
     </section>
 
-    <section id="view-forum" class="view-section" aria-label="منتدى الطلاب">
+    <section id="view-forum" class="view-section" role="tabpanel" tabindex="0" aria-label="منتدى الطلاب">
       <div class="tile forum-shell">
         <div class="forum-heading"><div><span class="eyebrow">مجتمع طلاب الديناميكا الحرارية</span><h2 style="margin:0">منتدى الطلاب</h2><p class="audio-hint">اسأل وناقش المسائل مع زملائك. النشر متاح بدون حساب.</p></div><button type="button" class="btn-secondary btn-sm" onclick="loadForumPosts()">تحديث المنتدى</button></div>
         <div class="forum-account-strip"><div><strong id="forum-account-status">تقدر تشارك فورًا من غير تسجيل.</strong><p class="audio-hint" id="forum-account-hint">التسجيل اختياري، وتقدر تدير حسابك من أعلى الصفحة.</p></div><div class="utility-actions"><button id="forum-signout-btn" class="btn-secondary btn-sm" hidden onclick="forumSignOut()">تسجيل الخروج</button></div></div>
@@ -2048,7 +2048,7 @@
     </section>
 
     <!-- VIEW 2: LECTURES MODULE -->
-    <section id="view-lectures" class="view-section" aria-label="قسم المحاضرات">
+    <section id="view-lectures" class="view-section" role="tabpanel" tabindex="0" aria-label="قسم المحاضرات">
       <div class="workspace-grid">
         <aside class="sidebar-panel" aria-label="قائمة المحاضرات">
           <div class="archive-heading">
@@ -2125,7 +2125,7 @@
     </section>
 
     <!-- VIEW 3: PREVIOUS EXAMS, WORKED PROBLEMS & TABLES -->
-    <section id="view-exams" class="view-section" aria-label="الامتحانات السابقة والجداول">
+    <section id="view-exams" class="view-section" role="tabpanel" tabindex="0" aria-label="الامتحانات السابقة والجداول">
       <div class="tile" style="display:grid; gap:var(--space-md);">
         <div class="audio-meta-row">
           <div>
