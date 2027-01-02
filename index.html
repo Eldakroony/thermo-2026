@@ -2923,7 +2923,7 @@
       ? window.supabase.createClient(
           `https://ldqjimndchrhuofnyhrb.supabase.co`,
           `sb_publishable_aKe6SKVvIAmvrL8-cWtnDg_5PXr8jWo`,
-          { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } }
+          { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } }
         )
       : null;
     var saturationChartInstance = null;
@@ -4964,7 +4964,7 @@
       document.querySelectorAll('.owner-admin-pane').forEach(function(pane){pane.classList.remove('is-active');});
       if(!target)return;
       if(target==="files"){populateAttachmentTargets();renderOwnerAttachmentsManage();}
-      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},questions:{pane:'exams',panel:'owner-question-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'},analytics:{pane:'analytics',panel:'owner-pane-analytics'},feedback:{pane:'feedback',panel:'owner-pane-feedback'},errors:{pane:'errors',panel:'owner-pane-errors'},security:{pane:'security',panel:'owner-pane-security'}};
+      var routes={section:{panel:'owner-section-edit-panel'},lecture:{panel:'owner-lecture-edit-panel'},dhikr:{panel:'owner-dhikr-edit-panel'},content:{pane:'content',panel:'owner-content-management-panel'},files:{pane:'files',panel:'owner-pane-files'},exams:{pane:'exams',panel:'owner-exam-management-panel'},settings:{pane:'settings',panel:'owner-pane-settings'},backup:{pane:'backup',panel:'owner-pane-backup'},visits:{pane:'visits',panel:'owner-pane-visits'},analytics:{pane:'analytics',panel:'owner-pane-analytics'},feedback:{pane:'feedback',panel:'owner-pane-feedback'},errors:{pane:'errors',panel:'owner-pane-errors'},security:{pane:'security',panel:'owner-pane-security'}};
       var route=routes[target];if(!route)return;
       if(route.pane)switchOwnerAdminPane(route.pane,null);
       var panel=document.getElementById(route.panel);if(panel)panel.classList.add('is-visible');
