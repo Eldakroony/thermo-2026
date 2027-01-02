@@ -3828,17 +3828,18 @@
       if (!grid) return;
       grid.innerHTML = sec.files.map(function(file, idx) {
         var relPath = `pdfs/` + file.name;
+        var encodedPath = `pdfs/` + encodeURIComponent(file.name);
         return `<div class="file-card">` +
           `<div>` +
           `<div class="file-card-head">` +
           `<span class="file-type-chip">` + file.type + `</span>` +
           `</div>` +
-          `<h4 style="margin:var(--space-sm) 0 var(--space-xs); word-break:break-word;">` + file.name + `</h4>` +
+          `<h4 dir="auto" style="margin:var(--space-sm) 0 var(--space-xs); word-break:break-word;">` + file.name + `</h4>` +
           `<p style="margin:0; color:var(--on-surface-variant); font-size:var(--label-size);">` + file.desc + `</p>` +
-          `<div class="mono-path" style="margin-top:var(--space-sm);">` + relPath + `</div>` +
+          `<div class="mono-path" dir="auto" style="margin-top:var(--space-sm);">` + relPath + `</div>` +
           `</div>` +
           `<div class="file-actions">` +
-          `<a class="btn-primary btn-sm" href="` + relPath + `" download="` + file.name + `">تنزيل PDF</a>` +
+          `<a class="btn-primary btn-sm" href="` + encodedPath + `" download="` + file.name + `">تنزيل PDF</a>` +
           `<button type="button" class="btn-soft btn-sm" onclick="previewRelativePdf('` + relPath + `', '` + file.name + `')">معاينة</button>` +
           `<button type="button" class="btn-secondary btn-sm" onclick="downloadFileNoteCard('` + file.name + `', '` + file.desc + `')">بطاقة المرجع (.txt)</button>` +
           `</div>` +
@@ -4323,15 +4324,16 @@
       if (filesEl) {
         filesEl.innerHTML = lec.files.map(function(f) {
           var rel = `pdfs/` + f.name;
+          var encodedRel = `pdfs/` + encodeURIComponent(f.name);
           return `<div class="file-card">` +
             `<div>` +
             `<span class="file-type-chip">` + f.type + `</span>` +
-            `<h4 style="margin:var(--space-sm) 0 var(--space-xs); word-break:break-word;">` + f.name + `</h4>` +
+            `<h4 dir="auto" style="margin:var(--space-sm) 0 var(--space-xs); word-break:break-word;">` + f.name + `</h4>` +
             `<p style="margin:0; color:var(--on-surface-variant); font-size:var(--label-size);">` + f.desc + `</p>` +
-            `<div class="mono-path" style="margin-top:var(--space-sm);">` + rel + `</div>` +
+            `<div class="mono-path" dir="auto" style="margin-top:var(--space-sm);">` + rel + `</div>` +
             `</div>` +
             `<div class="file-actions">` +
-            `<a class="btn-primary btn-sm" href="` + rel + `" download="` + f.name + `">تنزيل PDF</a>` +
+            `<a class="btn-primary btn-sm" href="` + encodedRel + `" download="` + f.name + `">تنزيل PDF</a>` +
             `<button type="button" class="btn-secondary btn-sm" onclick="downloadFileNoteCard('` + f.name + `', '` + f.desc + `')">بطاقة المرجع (.txt)</button>` +
             `</div>` +
             `</div>`;
